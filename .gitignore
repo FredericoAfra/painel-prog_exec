@@ -1,0 +1,30 @@
+# ai-kit: base para todo projeto. Instalado como .gitignore; no update so entram as linhas que faltarem.
+# Segredos
+.env
+.env.*
+!.env.exemplo
+!.env.example
+*.pem
+*.key
+# Claude Code: preferencias locais
+.claude/settings.local.json
+# Sistema e Office
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# Node
+node_modules/
+
+# painel web (Supabase + hospedagem estatica)
+config.js
+supabase/.temp/
+supabase/.branches/
+.vercel/
+.netlify/
+dados/bruto/

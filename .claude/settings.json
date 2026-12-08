@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/secrets/**)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)"
+    ]
+  },
+  "model": "opusplan",
+  "enabledPlugins": {
+    "ai-kit@ai-projects-template": true
+  },
+  "extraKnownMarketplaces": {
+    "ai-projects-template": {
+      "source": {
+        "source": "directory",
+        "path": "C:\\Users\\User\\OneDrive - Amper Elinsa\\Documentos\\PARA-AE\\01-PROJETOS\\AI.Projects.Template"
+      }
+    }
+  }
+}

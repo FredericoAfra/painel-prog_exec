@@ -1,0 +1,10 @@
+{
+  "profile": "core",
+  "marketplace": "local",
+  "tipo": "painel-web",
+  "kitVersion": "3.3.2",
+  "files": {
+    ".ai-kit/.gitignore": "64478661a53c4430"
+  },
+  "updatedAt": "2026-12-08T18:02:18"
+}
