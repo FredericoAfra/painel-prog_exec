@@ -1,0 +1,730 @@
+{
+  "projeto": "painel-prog_exec — F8 Bot de report diário (trilha paralela)",
+  "objetivo": "Pasta autocontida bot-report-diario/ (copiável para pendrive) com um bot do Telegram em Python só com a biblioteca padrão, por long-polling, em que o usuário inicia o report por comando a qualquer hora (um por NOTA) e que às 18:00 (America/Belem, configurável) lembra só quem ainda não reportou no dia, coletando o report diário com 15 campos de texto livre e opcionais (modo perguntas e modo formulário, configuráveis em campos.json), grava tudo em SQLite local (mensagem bruta sempre), exporta CSV e faz backup; `python bot-report-diario/testar.py` sai com código 0 sem internet; LEIAME.md com instalação no servidor (Windows e Linux) e serviço de inicialização; instalação e piloto conferidos pelo usuário no servidor e no Telegram reais.",
+  "branch": "feat/bot-report-diario",
+  "verificacaoGeral": [
+    "python bot-report-diario/testar.py",
+    "python bot-report-diario/bot_report.py --verificar --env bot-report-diario/.env.exemplo --sem-token"
+  ],
+  "tarefas": [
+    {
+      "id": "T01",
+      "titulo": "Criar a branch feat/bot-report-diario",
+      "descricao": "Já feito pelo orquestrador: o worktree painel-prog_exec-bot está na branch feat/bot-report-diario, criada da main (PRD D19). Nada a fazer.",
+      "dependeDe": [],
+      "arquivos": [],
+      "pontos": 0,
+      "tamanho": "P",
+      "agente": "executor-leve",
+      "modelo": "haiku",
+      "esforco": "low",
+      "motivoEsforco": "já existe",
+      "criterios": [
+        "git branch --show-current imprime feat/bot-report-diario"
+      ],
+      "verificacao": [
+        "git branch --show-current"
+      ],
+      "prd": [
+        "D19"
+      ],
+      "comUsuario": false,
+      "status": "dispensada",
+      "tentativas": 0,
+      "notas": "Branch feat/bot-report-diario já criada pelo orquestrador em worktree próprio (09/12/2026)."
+    },
+    {
+      "id": "T02",
+      "titulo": "Esqueleto da pasta, tipo Envio e executor de testes",
+      "descricao": "Trabalhar SOMENTE em bot-report-diario/ (raiz do worktree). NUNCA tocar no diretório ../painel-prog_exec. Regras de toda a F8 (valem para T02–T16): Python >= 3.10 só com a biblioteca padrão (nenhum pip install); textos em pt-BR; sem token, nomes ou matrículas reais em código, testes ou exemplos (use 'Fulano Teste', matrícula '000000', placa 'AAA0A00', IDs 111111111/222222222/999999999). Criar: (1) requirements.txt só com comentários: '# Sem dependências: só a biblioteca padrão do Python >= 3.10. Ver LEIAME.md > Instalação offline.'; (2) .gitignore local com as linhas: .env, dados/, dist/, wheelhouse/, backups/, __pycache__/, *.pyc, *.sqlite3, *.db, *.csv, *.log; (3) botreport/__init__.py com __version__ = '0.1.0'; (4) botreport/tipos.py com @dataclass Envio(chat_id: int, texto: str, teclado: list[list[str]] | None = None, remover_teclado: bool = False, documento: str | None = None, legenda: str | None = None) — 'teclado' é um ReplyKeyboard de botões de texto, 'documento' é caminho de arquivo a enviar com sendDocument; (5) testes/__init__.py vazio; (6) testar.py: insere a pasta do próprio script no início de sys.path, faz os.chdir para ela, roda unittest discover em testes/ (padrão test_*.py) com verbosidade 2; argumentos opcionais são nomes de módulo (ex.: 'python testar.py test_banco' roda só testes/test_banco.py); sai com código 0 se tudo passou e 1 caso contrário; nunca acessa a rede; (7) testes/test_esqueleto.py: importa botreport e botreport.tipos e cria um Envio.",
+      "dependeDe": [
+        "T01"
+      ],
+      "arquivos": [
+        "bot-report-diario/requirements.txt",
+        "bot-report-diario/.gitignore",
+        "bot-report-diario/botreport/__init__.py",
+        "bot-report-diario/botreport/tipos.py",
+        "bot-report-diario/testes/__init__.py",
+        "bot-report-diario/testar.py",
+        "bot-report-diario/testes/test_esqueleto.py"
+      ],
+      "pontos": 1,
+      "tamanho": "P",
+      "agente": "executor-leve",
+      "modelo": "haiku",
+      "esforco": "low",
+      "motivoEsforco": "arquivos triviais e especificados",
+      "criterios": [
+        "python bot-report-diario/testar.py sai com código 0 rodado da raiz do worktree e de dentro de bot-report-diario/",
+        "python bot-report-diario/testar.py test_esqueleto roda só esse módulo",
+        "requirements.txt não tem nenhuma linha que não seja comentário ou vazia"
+      ],
+      "verificacao": [
+        "python bot-report-diario/testar.py",
+        "python bot-report-diario/testar.py test_esqueleto"
+      ],
+      "prd": [
+        "F8",
+        "D21"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Conferido pelo orquestrador: python bot-report-diario/testar.py → 3 testes OK, exit 0. Não verificado em Python 3.10 (máquina tem 3.15)."
+    },
+    {
+      "id": "T03",
+      "titulo": "Configuração (.env) e fuso horário",
+      "descricao": "Criar botreport/config.py, botreport/tempo.py, .env.exemplo e testes/test_config_tempo.py. (A) tempo.py: fuso(nome: str) -> tzinfo: tenta zoneinfo.ZoneInfo(nome); se ZoneInfoNotFoundError (Windows sem o pacote tzdata) e nome == 'America/Belem', devolve datetime.timezone(timedelta(hours=-3), 'America/Belem') (Belém não tem horário de verão); outro nome sem base → ValueError em pt-BR. agora(tz) -> datetime com fuso. fmt_data(d) -> 'dd/mm/aaaa'; fmt_data_hora(dt) -> 'dd/mm/aaaa hh:mm'; iso(dt) -> ISO 8601 com offset (ex.: '2026-12-14T06:00:00-03:00'). (B) config.py: ler_env(caminho) -> dict: linhas CHAVE=VALOR, ignora vazias e '#', remove aspas simples/duplas externas, aceita BOM; variáveis já existentes em os.environ PREVALECEM sobre o arquivo. @dataclass Config com: token (str), admin_ids (frozenset[int]), fuso (str), lembrete_hora (datetime.time), lembrete_dias (frozenset[int], 0=segunda … 6=domingo), lembrete_ate (time), lembrete_repetir (time | None), modo ('perguntas' | 'formulario' | 'ambos'), autorizacao ('lista' | 'aberta'), dados_dir (Path), backup_dir (Path), backup_hora (time), backup_manter_dias (int), campos_arquivo (Path), log_nivel (str). __repr__ e __str__ mascaram o token ('***'). carregar_config(base_dir: Path, caminho_env: Path | None = None, exigir_token: bool = True) -> Config; caminhos relativos são relativos a base_dir; acumula todos os problemas e levanta ErroConfig(mensagem pt-BR com a lista), e a mensagem NUNCA contém o valor do token. Variáveis e padrões: TELEGRAM_TOKEN (obrigatório se exigir_token; formato ^\\d+:[A-Za-z0-9_-]{30,}$), ADMIN_IDS (inteiros separados por vírgula; pelo menos 1 se exigir_token), FUSO=America/Belem, LEMBRETE_HORA=18:00, LEMBRETE_DIAS=seg,ter,qua,qui,sex,sab (aceita seg ter qua qui sex sab dom, sem acento e minúsculas), LEMBRETE_ATE=22:00 (deve ser > LEMBRETE_HORA), LEMBRETE_REPETIR= (vazio = desligado; ex. 20:00; se preenchido, deve ficar entre LEMBRETE_HORA e LEMBRETE_ATE), MODO=ambos, AUTORIZACAO=lista, DADOS_DIR=dados, BACKUP_DIR=dados/backups, BACKUP_HORA=23:30, BACKUP_MANTER_DIAS=30, CAMPOS_ARQUIVO=campos.json, LOG_NIVEL=INFO. Horas no formato HH:MM. (C) .env.exemplo com TODAS as variáveis acima, TELEGRAM_TOKEN= e ADMIN_IDS= vazios, cada uma com comentário curto em pt-BR, mais comentário sobre HTTPS_PROXY (variável padrão, lida pelo urllib, para rede com proxy) e aviso 'copie para .env; nunca envie o .env para o git ou por mensagem'. (D) Testes: valores padrão; os.environ prevalece; dias 'seg,sab' → {0,5}; LEMBRETE_ATE <= LEMBRETE_HORA → ErroConfig; LEMBRETE_REPETIR fora do intervalo → ErroConfig; padrões LEMBRETE_HORA 18:00 e LEMBRETE_ATE 22:00; token inválido → ErroConfig cuja mensagem não contém o texto do token; repr(config) não contém o token; fuso('America/Belem') dá offset -03:00 em 14/12/2026; fallback testado simulando ZoneInfoNotFoundError (unittest.mock.patch); fmt_data(date(2026,12,14)) == '14/12/2026'.",
+      "dependeDe": [
+        "T02"
+      ],
+      "arquivos": [
+        "bot-report-diario/botreport/config.py",
+        "bot-report-diario/botreport/tempo.py",
+        "bot-report-diario/.env.exemplo",
+        "bot-report-diario/testes/test_config_tempo.py"
+      ],
+      "pontos": 2,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "segredo (mascarar token) e fuso no Windows",
+      "criterios": [
+        "python bot-report-diario/testar.py test_config_tempo passa",
+        ".env.exemplo lista as 15 variáveis da descrição, com TELEGRAM_TOKEN e ADMIN_IDS vazios",
+        "Nenhuma mensagem de erro, repr ou str expõe o token"
+      ],
+      "verificacao": [
+        "python bot-report-diario/testar.py test_config_tempo"
+      ],
+      "prd": [
+        "F8",
+        "R24",
+        "R25",
+        "D21",
+        "D22"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO: 16 testes; padrões 18:00/22:00; token não vaza. Plano dizia 14 variáveis; são 15 (corrigido). BAIXA: renomear test_exemplo_lista_14_variaveis para _15_. Não verificado em Python 3.10 nem Windows sem tzdata real."
+    },
+    {
+      "id": "T04",
+      "titulo": "Definição dos campos (campos.json) e carregador",
+      "descricao": "Criar campos.json, botreport/campos.py e testes/test_campos.py. (A) campos.json (UTF-8, versionado, sem dados pessoais): {\"versao\": \"2026-12-09-a\", \"mensagens\": {\"lembrete\": \"Boa tarde! Ainda não recebemos seu report de hoje ({data}). Envie /{cmd_report} para responder campo a campo ou /{cmd_formulario} para preencher de uma vez. Faça um report para cada NOTA. Se não houve atividade hoje, ignore esta mensagem.\", \"repeticao\": \"Lembrete: o report de hoje ({data}) ainda não chegou. Envie /{cmd_report} ou /{cmd_formulario}.\", \"inicio_perguntas\": \"Vamos lá. Responda com texto; envie 'pular' para deixar em branco, /voltar para o campo anterior, /cancelar para desistir.\", \"inicio_formulario\": \"Copie a mensagem abaixo, preencha depois dos dois-pontos o que souber e envie de volta.\", \"enviado\": \"Report registrado. Obrigado! Se houver outra NOTA hoje, envie /{cmd_novo}.\"}, \"comandos\": {\"report\": [\"report\", \"novo\"], \"formulario\": [\"formulario\"]}, \"campos\": [ ... ]}. Seção 'comandos' (D22): nomes dos comandos que INICIAM um report, sem a barra; o primeiro de cada lista é o mostrado no menu e nas mensagens; nas mensagens, {cmd_report} = comandos.report[0], {cmd_novo} = comandos.report[1] se existir (senão o [0]), {cmd_formulario} = comandos.formulario[0], {data} = dd/mm/aaaa. Os demais comandos (/start, /ajuda, /meuid, /cancelar, /corrigir, /voltar, /pular e os de admin) são fixos. Os 15 campos, NESTA ordem, cada um com chave, rotulo, pergunta, apelidos (lista, pode ser vazia), multilinha (bool) e ativo (true): equipe/EQUIPE; setor/SETOR; encarregado/ENCARREGADO(A), apelidos [ENCARREGADO, ENCARREGADA]; municipio/MUNICÍPIO; localidade/LOCALIDADE; nota/NOTA; componentes/COMPONENTES, multilinha true, pergunta 'Nome e matrícula de cada COMPONENTE (pessoas contratadas), um por linha.'; cliente/CLIENTE; placa/PLACA; km_inicial/KM INICIAL; km_final/KM FINAL; hora_inicial/HORA INICIAL; hora_final/HORA FINAL; status_obra/STATUS DA OBRA, apelidos [STATUS]; observacoes/OBSERVAÇÕES, apelidos [OBS, OBSERVACAO], multilinha true. Perguntas no formato 'Qual a EQUIPE?' etc. (B) campos.py: normalizar(texto) -> str (remove acentos via unicodedata NFKD, maiúsculas, troca espaços múltiplos por um, strip). @dataclass Campo(chave, rotulo, pergunta, apelidos, multilinha, ativo). @dataclass Campos(versao, mensagens: dict, lista: list[Campo] só os ativos, na ordem do arquivo). @dataclass Campos ganha comandos: dict[str, list[str]] e o método mensagem(nome, **valores) -> str (str.format com os marcadores acima; marcador desconhecido → ErroCampos ao carregar, testado com valores de exemplo). carregar_campos(caminho) -> Campos; valida e levanta ErroCampos (pt-BR) se: JSON inválido; versao vazia; chave fora de ^[a-z][a-z0-9_]*$ ou repetida; rótulo/apelido repetido depois de normalizar; nenhum campo ativo; faltar mensagem 'lembrete', 'repeticao', 'inicio_perguntas', 'inicio_formulario' ou 'enviado'; seção 'comandos' sem as chaves 'report' e 'formulario', lista vazia, nome fora de ^[a-z0-9_]{1,32}$, nome repetido entre as listas ou igual a um comando fixo (start, ajuda, meuid, cancelar, corrigir, voltar, pular, autorizar, remover, usuarios, exportar). Para o usuário testar variações, basta editar o arquivo e trocar 'versao' (cada report guarda a versão, R21). (C) Testes: o campos.json real carrega com 15 campos na ordem acima; normalizar('Município ') == 'MUNICIPIO'; chave repetida, apelido igual a rótulo de outro campo e zero ativos → ErroCampos; campo com ativo false some da lista; mensagem('lembrete', data='14/12/2026') contém '/report' e '14/12/2026'; comando 'cancelar' em comandos.report → ErroCampos.",
+      "dependeDe": [
+        "T02"
+      ],
+      "arquivos": [
+        "bot-report-diario/campos.json",
+        "bot-report-diario/botreport/campos.py",
+        "bot-report-diario/testes/test_campos.py"
+      ],
+      "pontos": 1,
+      "tamanho": "P",
+      "agente": "executor-leve",
+      "modelo": "haiku",
+      "esforco": "low",
+      "motivoEsforco": "esquema totalmente especificado",
+      "criterios": [
+        "python bot-report-diario/testar.py test_campos passa",
+        "campos.json tem exatamente os 15 rótulos do pedido, na ordem: EQUIPE, SETOR, ENCARREGADO(A), MUNICÍPIO, LOCALIDADE, NOTA, COMPONENTES, CLIENTE, PLACA, KM INICIAL, KM FINAL, HORA INICIAL, HORA FINAL, STATUS DA OBRA, OBSERVAÇÕES",
+        "campos.json tem a seção 'comandos' com report = [report, novo] e formulario = [formulario]"
+      ],
+      "verificacao": [
+        "python bot-report-diario/testar.py test_campos"
+      ],
+      "prd": [
+        "F8",
+        "R21",
+        "R24",
+        "D22"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO: 15 campos na ordem, nenhum obrigatório, validações testadas. BAIXAS: \"pergunta\" não validada (vazia/não texto); cmd_novo na validação usa [-1] e na execução [1] (diverge com 3 nomes em report)."
+    },
+    {
+      "id": "T05",
+      "titulo": "Banco SQLite local (mensagens, usuários, sessões, reports, lembretes)",
+      "descricao": "Criar botreport/banco.py e testes/test_banco.py (sqlite3 da biblioteca padrão; uma conexão, uso em uma só thread). Constante NOME_BANCO = 'relatorios.sqlite3' (o app abre config.dados_dir / NOME_BANCO). abrir(caminho: Path) -> Banco: cria a pasta, PRAGMA journal_mode=WAL e foreign_keys=ON, cria o esquema se não existir e grava meta.schema_versao='1'. Esquema: meta(chave TEXT PRIMARY KEY, valor TEXT); mensagens(id INTEGER PRIMARY KEY, update_id INTEGER UNIQUE NOT NULL, tipo TEXT NOT NULL, chat_id INTEGER, user_id INTEGER, user_nome TEXT, texto TEXT, data_telegram TEXT, recebida_em TEXT NOT NULL, json_bruto TEXT NOT NULL); usuarios(user_id INTEGER PRIMARY KEY, nome TEXT, username TEXT, autorizado INTEGER NOT NULL DEFAULT 0, autorizado_por INTEGER, autorizado_em TEXT, criado_em TEXT NOT NULL); sessoes(user_id INTEGER PRIMARY KEY, estado_json TEXT NOT NULL, atualizada_em TEXT NOT NULL); reports(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, data_referencia TEXT NOT NULL (AAAA-MM-DD), iniciado_em TEXT NOT NULL, enviado_em TEXT NOT NULL, modo TEXT NOT NULL, campos_versao TEXT NOT NULL, valores_json TEXT NOT NULL (objeto chave→texto), texto_nao_reconhecido TEXT, substitui_id INTEGER REFERENCES reports(id), mensagem_ids TEXT NOT NULL DEFAULT '[]'); lembretes(user_id INTEGER NOT NULL, data TEXT NOT NULL, tipo TEXT NOT NULL ('principal'|'repeticao'), enviado_em TEXT NOT NULL, ok INTEGER NOT NULL, erro TEXT, PRIMARY KEY(user_id, data, tipo)). Datas/horas em ISO com offset (tempo.iso). Métodos de Banco: gravar_mensagem(update: dict, recebida_em: str) -> int | None (tipo = primeira chave entre message, edited_message, callback_query, senão 'outro'; extrai chat_id, user_id, nome (first_name + last_name), texto (text ou caption ou callback data), data_telegram (campo date convertido para ISO); json_bruto = json.dumps(update, ensure_ascii=False); update_id repetido → não duplica e devolve None); get_offset() -> int (0 se não houver) / set_offset(n); upsert_usuario(user_id, nome, username, agora) (não mexe em autorizado); autorizar(user_id, por, agora) (cria o usuário se não existir); desautorizar(user_id); esta_autorizado(user_id) -> bool; listar_usuarios() -> list[dict]; listar_autorizados() -> list[dict]; ler_sessao(user_id) -> dict | None; gravar_sessao(user_id, estado: dict, agora); apagar_sessao(user_id); gravar_report(user_id, data_referencia, iniciado_em, enviado_em, modo, campos_versao, valores: dict, texto_nao_reconhecido, substitui_id, mensagem_ids: list[int]) -> int; report(id) -> dict | None; ultimo_report(user_id, data_referencia: str | None = None) -> dict | None (o de maior id que não foi substituído por outro; com data, só daquela data); reports_periodo(de: str, ate: str, apenas_vigentes=True) -> list[dict] (data_referencia entre de e ate inclusive; vigente = nenhum outro report tem substitui_id = id); tem_report(user_id, data) -> bool; lembrete_enviado(user_id, data, tipo) -> bool; registrar_lembrete(user_id, data, tipo, enviado_em, ok, erro=None) (INSERT OR REPLACE); meta_get(chave) / meta_set(chave, valor); fechar(). Dicts devolvidos já trazem valores_json e mensagem_ids decodificados (chaves 'valores' e 'mensagem_ids'). Testes com banco em tempfile.TemporaryDirectory: update repetido não duplica; JSON bruto com acentos preservado; offset persiste após fechar e reabrir; report corrigido (substitui_id) deixa só o novo em reports_periodo(apenas_vigentes=True) e os dois com False; lembrete_enviado após registrar; sessão grava/lê/apaga.",
+      "dependeDe": [
+        "T02"
+      ],
+      "arquivos": [
+        "bot-report-diario/botreport/banco.py",
+        "bot-report-diario/testes/test_banco.py"
+      ],
+      "pontos": 3,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "esquema e persistência de dados de campo",
+      "criterios": [
+        "python bot-report-diario/testar.py test_banco passa",
+        "Toda mensagem gravada guarda o JSON original completo (R23)",
+        "Correção cria versão nova e mantém a antiga (R22)"
+      ],
+      "verificacao": [
+        "python bot-report-diario/testar.py test_banco"
+      ],
+      "prd": [
+        "F8",
+        "R20",
+        "R22",
+        "R23"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 1,
+      "notas": "1ª: REPROVADO (cadeia de correções). Corrigido e reverificado APROVADO (64 testes, probes próprios). BAIXA: checagem \"já substituído\" sem UNIQUE parcial em substitui_id (corrida só com 2 processos; bot é 1 thread) — considerar índice único parcial."
+    },
+    {
+      "id": "T06",
+      "titulo": "Cliente da Bot API (urllib) e Telegram falso para testes",
+      "descricao": "Criar botreport/telegram_api.py, testes/falso_telegram.py e testes/test_telegram_api.py. Fonte: https://core.telegram.org/bots/api (Bot API 10.5 em 09/12/2026); conferir lá nomes de métodos e parâmetros, não inventar. (A) telegram_api.py, só urllib.request/json: class TelegramAPI(token: str, base='https://api.telegram.org'). Chamada POST para f'{base}/bot{token}/{metodo}' com corpo JSON; resposta {ok, result} → devolve result; ok false → ErroTelegram(metodo, codigo=error_code, descricao, retry_after=parameters.retry_after se houver); falha de rede/timeout/HTTP sem JSON → ErroRede(metodo, descrição). NENHUMA mensagem de exceção, log ou repr contém a URL ou o token (montar a mensagem só com o nome do método). Proxy: urllib já respeita HTTPS_PROXY; não desligar. Métodos: get_me(); get_webhook_info(); get_updates(offset: int, timeout: int = 25) → usa allowed_updates ['message','edited_message','callback_query'] e timeout de socket = timeout + 10; send_message(chat_id, texto, teclado=None, remover_teclado=False) → se teclado, reply_markup {keyboard: [[{text}]...], resize_keyboard: true, one_time_keyboard: false}; se remover_teclado, reply_markup {remove_keyboard: true}; texto > 4096 caracteres é dividido em várias mensagens (quebra em fim de linha quando possível) e o teclado vai só na última; sem parse_mode (texto puro); send_document(chat_id, caminho, legenda=None) → multipart/form-data montado à mão (boundary aleatório; campos chat_id, caption, document com filename); set_my_commands(comandos: list[tuple[str, str]]); enviar(envio: Envio) → despacha para send_document ou send_message. (B) testes/falso_telegram.py: class FalsoTelegram com os mesmos métodos públicos; atributos updates (lista a devolver em get_updates, filtrando update_id >= offset), enviadas (lista de Envio ou dict registrados), webhook_url='' e falhar_proximo (exceção a levantar na próxima chamada). Funções auxiliares: msg(user_id, texto, update_id, nome='Fulano Teste', username='fulano_teste', data=None) → dict no formato real de Update com message.from, message.chat (type 'private', id = user_id), message.date (unix) e message.text; editada(...) → mesmo formato com edited_message. (C) Testes sem rede: substituir urllib.request.urlopen por mock e conferir URL/corpo montados, divisão de texto de 9000 caracteres em 3 mensagens com teclado só na última, ErroTelegram com retry_after a partir de {'ok': false, 'error_code': 429, 'parameters': {'retry_after': 7}}, que str(ErroRede) e str(ErroTelegram) não contêm o token, e que o corpo multipart contém o nome do arquivo.",
+      "dependeDe": [
+        "T02"
+      ],
+      "arquivos": [
+        "bot-report-diario/botreport/telegram_api.py",
+        "bot-report-diario/testes/falso_telegram.py",
+        "bot-report-diario/testes/test_telegram_api.py"
+      ],
+      "pontos": 3,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "integração externa e multipart sem biblioteca",
+      "criterios": [
+        "python bot-report-diario/testar.py test_telegram_api passa sem acesso à rede",
+        "Nenhum import fora da biblioteca padrão",
+        "Token ausente de mensagens de erro"
+      ],
+      "verificacao": [
+        "python bot-report-diario/testar.py test_telegram_api"
+      ],
+      "prd": [
+        "F8",
+        "D21"
+      ],
+      "verificacaoReal": [
+        "Conferido em T18 (verificar_conexao.py no servidor com o token real)."
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO: 13 testes, sem rede, token não vaza, nomes da Bot API conferidos na doc oficial. BAIXAS: filename sem escape no multipart; caption >1024; texto vazio; limite 4096 em UTF-16. Não testado contra Telegram real nem com proxy real."
+    },
+    {
+      "id": "T07",
+      "titulo": "Modo formulário: gerar modelo e interpretar o texto devolvido",
+      "descricao": "Criar botreport/formulario.py e testes/test_formulario.py (usa campos.normalizar e Campos de T04). gerar_modelo(campos) -> str: uma linha por campo ativo, na ordem, 'RÓTULO: ' (com o rótulo original, acentos incluídos). interpretar(texto, campos) -> tuple[dict, str]: devolve (valores chave→texto, texto_nao_reconhecido). Regras: percorre linha a linha; uma linha 'começa um campo' se, depois de normalizar, começa por um rótulo ou apelido normalizado seguido de ':' ou '-' ou '=' (espaços opcionais antes do separador); testar rótulos do MAIS LONGO para o mais curto (KM INICIAL antes de KM, se existir); o valor é o resto da linha sem espaços nas pontas (pode ser vazio); linhas seguintes sem rótulo são acrescentadas ao campo corrente com '\\n' (vale para qualquer campo; essencial para COMPONENTES e OBSERVAÇÕES); linhas antes do primeiro rótulo vão para texto_nao_reconhecido; rótulo repetido acrescenta ao valor existente com '\\n' (nada se perde); campos não citados não entram no dict (vazio = não informado); remove linhas vazias no fim de cada valor; tem_rotulo(texto, campos) -> bool (True se ao menos uma linha começa um campo). Exemplos obrigatórios nos testes: (1) 'EQUIPE: EQ 05\\nPLACA: AAA0A00\\nKM INICIAL: 12.345' → {'equipe':'EQ 05','placa':'AAA0A00','km_inicial':'12.345'}, nao_reconhecido ''; (2) 'municipio - Belém' → {'municipio':'Belém'}; (3) 'ENCARREGADA: Fulana Teste' → {'encarregado': 'Fulana Teste'}; (4) 'Bom dia\\nCOMPONENTES:\\nFulano Teste 000000\\nBeltrano Teste 000001\\nOBS: chuva' → componentes 'Fulano Teste 000000\\nBeltrano Teste 000001', observacoes 'chuva', nao_reconhecido 'Bom dia'; (5) o próprio gerar_modelo(campos) devolvido sem alteração → dict com as 15 chaves e todos os valores ''; (6) 'KM FINAL: doze mil' → aceito como texto (R21).",
+      "dependeDe": [
+        "T04"
+      ],
+      "arquivos": [
+        "bot-report-diario/botreport/formulario.py",
+        "bot-report-diario/testes/test_formulario.py"
+      ],
+      "pontos": 2,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "regras de análise de texto com bordas",
+      "criterios": [
+        "python bot-report-diario/testar.py test_formulario passa com os 6 exemplos da descrição",
+        "Nenhum trecho do texto de entrada é descartado (está em algum valor ou em texto_nao_reconhecido)"
+      ],
+      "verificacao": [
+        "python bot-report-diario/testar.py test_formulario"
+      ],
+      "prd": [
+        "F8",
+        "R21",
+        "R23"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO: 12 testes, 14 probes sem perda de texto. MÉDIA (segue a descrição, mas o responsável deve saber): linha com rótulo desconhecido ou sem separador é anexada ao campo anterior (ex.: \"FOO: bar\" vira parte de EQUIPE). BAIXAS: recuo perdido; casamento por prefixo faz linha \"Nota - Fulano\" em COMPONENTES virar campo NOTA."
+    },
+    {
+      "id": "T08",
+      "titulo": "Exportação CSV e backup do banco",
+      "descricao": "Criar botreport/exportacao.py, exportar.py, backup.py e testes/test_exportacao.py. (A) exportacao.py: exportar_reports_csv(banco, campos, de: date, ate: date, destino: Path, apenas_vigentes=True, tz) -> Path: colunas, nesta ordem: id, data_referencia (dd/mm/aaaa), enviado_em (dd/mm/aaaa hh:mm, fuso da config), user_id, usuario (nome em usuarios), modo, campos_versao, substitui_id, depois uma coluna por campo ativo de campos.json com o RÓTULO como cabeçalho, depois colunas extras para chaves presentes nos reports mas ausentes da configuração atual (cabeçalho = chave; ordenadas), por fim texto_nao_reconhecido; valor ausente = vazio. CSV com separador ';', codificação 'utf-8-sig' (BOM, para o Excel em pt-BR abrir com acentos), csv.QUOTE_MINIMAL, quebras de linha dentro do valor preservadas (entre aspas), newline='' ao abrir. exportar_mensagens_csv(banco, de, ate, destino, tz) -> Path: id, update_id, tipo, recebida_em, user_id, user_nome, texto (sem o JSON bruto). fazer_backup(caminho_banco, backup_dir, agora, manter_dias) -> Path: usa sqlite3.Connection.backup para backup_dir/relatorios_AAAA-MM-DD_HHMM.sqlite3, roda PRAGMA integrity_check na cópia (deve ser 'ok', senão levanta erro e não apaga nada), e só então apaga em backup_dir os arquivos com o padrão relatorios_*.sqlite3 mais antigos que manter_dias (nunca outros arquivos). (B) exportar.py (CLI, roda de dentro da pasta ou com caminho): python exportar.py [--de AAAA-MM-DD] [--ate AAAA-MM-DD] [--todas-versoes] [--mensagens] [--env CAMINHO]; padrão = do dia 1 do mês corrente até hoje (fuso da config); destino dados/exportacoes/reports_<de>_<ate>.csv (ou mensagens_...); imprime o caminho e o número de linhas; carrega a config com exigir_token=False. (C) backup.py: python backup.py [--env CAMINHO] → faz o backup e imprime o caminho. (D) Testes com banco temporário: 2 reports (um corrigido), exportação vigente tem 1 linha e com --todas-versoes 2; cabeçalho começa com BOM e usa ';'; valor com ';' e com quebra de linha volta igual ao ler com csv.reader; campo desativado na config aparece como coluna extra pela chave; backup íntegro e arquivo de backup antigo (mtime ajustado com os.utime) apagado, arquivo com outro nome preservado.",
+      "dependeDe": [
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "arquivos": [
+        "bot-report-diario/botreport/exportacao.py",
+        "bot-report-diario/exportar.py",
+        "bot-report-diario/backup.py",
+        "bot-report-diario/testes/test_exportacao.py"
+      ],
+      "pontos": 2,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "dados pessoais e retenção de backup",
+      "criterios": [
+        "python bot-report-diario/testar.py test_exportacao passa",
+        "O CSV abre no Excel pt-BR com colunas separadas e acentos corretos (conferência manual em T19)",
+        "Backup nunca apaga arquivo que não siga o padrão relatorios_*.sqlite3"
+      ],
+      "verificacao": [
+        "python bot-report-diario/testar.py test_exportacao"
+      ],
+      "prd": [
+        "F8",
+        "R21",
+        "R22",
+        "D21"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 1,
+      "notas": "1ª: INCOMPLETO (MÉDIA: injeção de fórmula no CSV). Corrigido com _seguro() (apóstrofo em = + - @ tab CR, só texto de usuário) e is_file() no backup; reconferido pelo orquestrador: suíte 105 OK e probe direto de _seguro. BAIXAS: exportacao usa banco._c privado; retenção compara mtime. Não verificado: abrir no Excel pt-BR (T19), backup com bot gravando (WAL)."
+    },
+    {
+      "id": "T09",
+      "titulo": "Agenda: lembrete das 18:00 só para quem não reportou, repetição e backup diário",
+      "descricao": "Criar botreport/agenda.py e testes/test_agenda.py. Funções puras (sem rede; o app envia e registra). lembretes_devidos(banco, config, campos, agora) -> list[tuple[int, str, Envio]] com (user_id, tipo, envio). Regras (R24), com agora no fuso da config: hoje = agora.date().isoformat(); se agora.weekday() não está em config.lembrete_dias → []; Um usuário está PENDENTE hoje se: está autorizado (banco.listar_autorizados(); IDs de ADMIN_IDS só se também estiverem autorizados no banco), NÃO tem report com data_referencia = hoje (banco.tem_report) e NÃO tem sessão aberta iniciada hoje (banco.ler_sessao(user_id) com data_referencia == hoje). PRINCIPAL: se config.lembrete_hora <= agora.time() < config.lembrete_ate, para cada pendente sem banco.lembrete_enviado(user_id, hoje, 'principal') → Envio(chat_id=user_id, texto=campos.mensagem('lembrete', data=fmt_data(hoje)), teclado com os comandos de início conforme config.modo: 'perguntas' só ['/'+comandos.report[0]], 'formulario' só ['/'+comandos.formulario[0]], 'ambos' os dois, um por linha). Quem não está pendente não recebe e NADA é registrado (se a sessão for cancelada antes do limite, ainda recebe). REPETIÇÃO (só se config.lembrete_repetir): se lembrete_repetir <= agora.time() < lembrete_ate, para cada pendente que recebeu o principal hoje e não tem 'repeticao' hoje → Envio com campos.mensagem('repeticao', data=...). backup_devido(banco, config, agora) -> bool: True se agora.time() >= config.backup_hora e meta 'ultimo_backup_data' != hoje (o app grava meta_set('ultimo_backup_data', hoje) após backup bem-sucedido). Testes (banco temporário; usuários autorizados A, B e C e 1 não autorizado; seg 14/12/2026; A tem report de hoje feito às 10:12; C tem sessão aberta iniciada hoje às 17:50): 17:59 → nenhum; 18:00 → só B; após registrar B, 18:05 → nenhum; C cancela a sessão (apagar_sessao) → C recebe no ciclo seguinte; usuário autorizado às 19:00 sem report → recebe às 19:00; 22:00 com LEMBRETE_ATE=22:00 → nenhum para quem não recebeu; report de A com data de ontem não conta (A sem report hoje recebe); domingo 13/12/2026 18:00 → nenhum; LEMBRETE_REPETIR=20:00 → às 20:00 só quem recebeu o principal e continua sem report recebe, uma vez; quem reportou entre 18:00 e 20:00 não recebe a repetição; teclado com /report e /formulario no modo 'ambos'; backup_devido falso às 23:29, verdadeiro às 23:30, falso depois de meta_set.",
+      "dependeDe": [
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "arquivos": [
+        "bot-report-diario/botreport/agenda.py",
+        "bot-report-diario/testes/test_agenda.py"
+      ],
+      "pontos": 2,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "horários e fuso; evitar lembrete duplicado",
+      "criterios": [
+        "python bot-report-diario/testar.py test_agenda passa com todos os casos da descrição",
+        "Quem já tem report com data de hoje nunca recebe lembrete (R24, D22)",
+        "Horários sempre comparados no fuso America/Belem"
+      ],
+      "verificacao": [
+        "python bot-report-diario/testar.py test_agenda"
+      ],
+      "prd": [
+        "F8",
+        "R24",
+        "D22"
+      ],
+      "verificacaoReal": [
+        "Conferido em T19: às 18:00 o lembrete chega só no celular de quem não reportou no dia."
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO: 15 testes, 25+ probes próprios (17:59, 18:00, 22:00, domingo, repetição 20:00, fuso, backup 23:30). Dois pontos de integração (MÉDIA) repassados a T10/T12: sessão deve gravar data_referencia em estado_json; lembrete_enviado ignora ok → só registrar_lembrete(ok=True) após envio bem-sucedido (ou tratar retentativa). BAIXA: tzdata ausente nesta máquina (fallback UTC-3 correto); suíte tem 103 testes, não 95."
+    },
+    {
+      "id": "T10",
+      "titulo": "Conversa do usuário: modo perguntas, formulário, confirmação e correção",
+      "descricao": "Criar botreport/conversa.py e testes/test_conversa.py. class Conversa(banco, campos, config, relogio) com tratar(update: dict, mensagem_id: int) -> list[Envio]; não chama a API (o app envia) e não grava a mensagem bruta (o app já gravou e passa em mensagem_id o id devolvido por banco.gravar_mensagem). Só trata chats privados (chat.type == 'private'); grupos → []. edited_message → só registra (nada a responder) — a mensagem bruta já está guardada (R23). Sempre faz banco.upsert_usuario. AUTORIZAÇÃO (R25): usuário em config.admin_ids é tratado como autorizado; com config.autorizacao == 'aberta', /start autoriza o usuário (autorizado_por = 0); com 'lista', não autorizado recebe 'Você ainda não está autorizado. Seu ID é <id>. Envie este número ao administrador.' para qualquer mensagem (inclusive /start e /meuid) e nada mais acontece; na PRIMEIRA mensagem de um não autorizado (usuário recém-criado), devolve também um Envio para cada admin: 'Pedido de acesso: <nome> (@username) ID <id>. Para liberar: /autorizar <id>'. COMANDOS (aceitar também '/cmd@NomeDoBot'; a ajuda lista os nomes configurados): /start e /ajuda → texto de ajuda com os comandos disponíveis no modo; /meuid → 'Seu ID é <id>'; comandos de INÍCIO lidos de campos.comandos (padrão: report e novo → modo perguntas; formulario → modo formulário), aceitos a QUALQUER hora do dia (D22), sem depender do lembrete; um comando de início pedido num modo não permitido por config.modo cai no modo permitido; ao confirmar um report, a mensagem 'enviado' convida a fazer outro para a próxima NOTA (um report por NOTA, vários por dia); /cancelar → apaga a sessão, 'Report cancelado. Nada foi gravado.'; /corrigir → carrega o último report vigente do usuário com data_referencia = hoje (R20) para a etapa de confirmação, com substitui_id = id dele; sem report hoje → 'Você ainda não enviou report hoje.'. ESTADO (banco.gravar_sessao, JSON): {etapa: 'perguntando'|'aguardando_formulario'|'confirmando'|'editando_campo', modo, indice, valores: {}, texto_nao_reconhecido: '', data_referencia, iniciado_em, substitui_id, mensagem_ids: [], campo_em_edicao}. Iniciar report com sessão aberta → descarta a anterior e avisa. MODO PERGUNTAS: envia campos.mensagens['inicio_perguntas'] e a pergunta do 1º campo; teclado [['Pular']] mais ['Repetir anterior'] quando o último report vigente do usuário (qualquer data) tem valor não vazio nesse campo — 'Repetir anterior' copia esse valor; resposta de texto → valores[chave] = texto.strip(); 'pular', 'Pular', '-' ou '/pular' → valores[chave] = ''; /voltar → volta um campo (no 1º, repete a pergunta); após o último campo → etapa 'confirmando'. MODO FORMULÁRIO: envia campos.mensagens['inicio_formulario'] e, em mensagem separada, formulario.gerar_modelo(campos); etapa 'aguardando_formulario'; o próximo texto é interpretado com formulario.interpretar → valores e texto_nao_reconhecido → 'confirmando'. Texto de usuário autorizado SEM sessão: se config.modo permite formulário e formulario.tem_rotulo(texto) → trata como formulário preenchido (cria sessão com modo 'formulario' e vai para 'confirmando'); senão responde a ajuda curta. CONFIRMAÇÃO: mostra resumo numerado '1. EQUIPE: EQ 05' … com '—' para vazio, mais 'Texto não reconhecido: …' se houver, e o teclado [['Confirmar'], ['Cancelar']] com a instrução 'Envie o número de um campo para corrigi-lo.'; 'Confirmar' (ou 'confirmar', 'ok', 'sim') → banco.gravar_report(... modo, campos.versao, valores com TODAS as chaves ativas, vazias como '', mensagem_ids ...), apaga a sessão, responde campos.mensagens['enviado'] + ' (nº <id>, data dd/mm/aaaa)' e remove o teclado; número válido → etapa 'editando_campo' com a pergunta daquele campo (aceita 'pular'); depois volta ao resumo; 'Cancelar' → como /cancelar. Report com todos os campos vazios é gravado se confirmado (R21). data_referencia = data de iniciado_em no fuso (R20). Todas as mensagens de texto do usuário durante a sessão têm o mensagem_id acrescentado em mensagem_ids. Testes ponta a ponta com FalsoTelegram.msg() e relógio fixo (seg 14/12/2026 08:00 America/Belem): (1) fluxo completo modo perguntas com 2 'pular' → report com 15 chaves, 2 vazias; (2) /voltar no 3º campo reapresenta o 2º; (3) formulário colado sem sessão → confirmação → gravado com modo 'formulario'; (4) número 9 na confirmação corrige PLACA; (5) /corrigir cria report novo com substitui_id e reports_periodo vigente tem 1 linha; (6) não autorizado → 1 resposta com o ID + 1 aviso para cada admin só na primeira vez; (7) 'Repetir anterior' copia o valor do report anterior; (8) iniciado 23:50 e confirmado 00:05 do dia seguinte → data_referencia do dia do início; (9) /cancelar não grava nada; (10) mensagem em grupo → []; (11) /novo às 09:00 e de novo às 15:00 → 2 reports independentes com a mesma data_referencia; (12) com campos.comandos.report = ['rdo'], '/rdo' inicia o modo perguntas e '/report' responde a ajuda. | INTEGRAÇÃO (achado do verificador da T09): ao abrir uma sessão, gravar em estado_json a chave data_referencia (data local de início do report), pois botreport/agenda.py usa essa chave para não mandar lembrete a quem está no meio de um report hoje; cobrir com teste de integração agenda+sessão. | PARSER (achado da T07): linhas com rótulo desconhecido são anexadas ao campo anterior; mostrar na confirmação do formulário o que foi lido por campo e o texto_nao_reconhecido, para o usuário corrigir.",
+      "dependeDe": [
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07"
+      ],
+      "arquivos": [
+        "bot-report-diario/botreport/conversa.py",
+        "bot-report-diario/testes/test_conversa.py"
+      ],
+      "pontos": 4,
+      "tamanho": "G",
+      "agente": "executor",
+      "modelo": "opus",
+      "esforco": "high",
+      "motivoEsforco": "máquina de estados central com muitas bordas; erro aqui perde report de campo",
+      "criterios": [
+        "python bot-report-diario/testar.py test_conversa passa com os 12 casos da descrição",
+        "Nenhum campo obrigatório; 'pular' deixa vazio (R21)",
+        "Correção cria versão nova (R22); data de referência = início (R20)",
+        "Report iniciado por comando a qualquer hora; vários por dia, um por NOTA (D22)"
+      ],
+      "verificacao": [
+        "python bot-report-diario/testar.py test_conversa"
+      ],
+      "prd": [
+        "F8",
+        "R20",
+        "R21",
+        "R22",
+        "R23",
+        "R25",
+        "D22"
+      ],
+      "verificacaoReal": [
+        "Conferido em T19 com usuários reais no Telegram."
+      ],
+      "comUsuario": false,
+      "status": "pendente",
+      "tentativas": 0,
+      "notas": "P21/P22 respondidas em 09/12/2026 (D22). Data do report atrasado (depois da meia-noite) segue a premissa R20 até a resposta de P25."
+    },
+    {
+      "id": "T11",
+      "titulo": "Comandos de administrador (autorizar, remover, usuários, exportar)",
+      "descricao": "Criar botreport/admin.py e testes/test_admin.py. tratar_admin(update, banco, config, campos, relogio) -> list[Envio] | None: devolve None se a mensagem não for um comando de admin OU se o remetente não estiver em config.admin_ids (aí a Conversa responde normalmente). Comandos (aceitar '/cmd@NomeDoBot'): /autorizar <id> → banco.autorizar(id, por=admin, agora), responde 'ID <id> autorizado.' e envia ao usuário autorizado 'Acesso liberado. Você receberá o lembrete diário. Envie /report para começar.'; id não numérico → mensagem de uso; /remover <id> → desautorizar, responde 'ID <id> removido.'; /usuarios → lista 'ID | nome | @username | autorizado sim/não | último report dd/mm/aaaa ou —', ordenada por nome, dividida pelo cliente se longa; /exportar [AAAA-MM-DD AAAA-MM-DD] → exportacao.exportar_reports_csv no período (padrão: mês corrente até hoje) para dados/exportacoes/ e devolve Envio(chat_id=admin, texto='', documento=<caminho>, legenda='Reports de dd/mm/aaaa a dd/mm/aaaa: N linhas'); datas inválidas → mensagem de uso. O documento contém dados pessoais e só vai para quem está em ADMIN_IDS. Testes: não admin enviando /autorizar → None; admin autoriza → esta_autorizado True e 2 Envios (admin e usuário); /remover; /usuarios contém o ID; /exportar gera arquivo existente e Envio com documento.",
+      "dependeDe": [
+        "T03",
+        "T05",
+        "T06",
+        "T08"
+      ],
+      "arquivos": [
+        "bot-report-diario/botreport/admin.py",
+        "bot-report-diario/testes/test_admin.py"
+      ],
+      "pontos": 2,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "controle de acesso e envio de dados pessoais",
+      "criterios": [
+        "python bot-report-diario/testar.py test_admin passa",
+        "Só IDs de ADMIN_IDS executam comandos de admin (R25)"
+      ],
+      "verificacao": [
+        "python bot-report-diario/testar.py test_admin"
+      ],
+      "prd": [
+        "F8",
+        "R25",
+        "D21"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO: 113 testes; probes de não-admin, grupo, IDs maliciosos, path traversal, edited_message. BAIXA: sufixo @OutroBot é descartado sem conferir o nome (admin em grupo com outro bot pode disparar comando endereçado ao outro); tratar_admin ainda não é chamado por nenhum módulo (integração em T10/T12)."
+    },
+    {
+      "id": "T12",
+      "titulo": "Laço principal (long-polling) e ponto de entrada bot_report.py",
+      "descricao": "Criar botreport/app.py, bot_report.py e testes/test_app.py. Uma thread só (evita problemas de SQLite entre threads). (A) app.py: class App(config, campos, api, banco, relogio) com ciclo() e executar(parar: threading.Event). Início de executar: api.get_webhook_info(); se 'url' não vazia → loga erro 'Este token tem webhook configurado (provável uso pela F3). Use um bot separado para o report diário.' e encerra com código 2 (NÃO apagar o webhook); api.set_my_commands com o primeiro nome de cada lista de campos.comandos (padrão report, novo, formulario — 'novo' com descrição 'Outro report (outra NOTA)') mais cancelar, corrigir, meuid, ajuda; loga @username de get_me. ciclo(): updates = api.get_updates(offset=banco.get_offset(), timeout=25); para cada update em ordem: (1) mid = banco.gravar_mensagem(update, iso(agora)) PRIMEIRO (R23); (2) se mid não é None: envios = admin.tratar_admin(...) ou, se None, conversa.tratar(update, mid); (3) envia cada Envio com api.enviar; ErroTelegram 403 (usuário bloqueou o bot) → loga e segue; outros erros de envio → loga e segue (a mensagem bruta está guardada); (4) banco.set_offset(update_id + 1) — offset só avança depois de gravar. Depois dos updates: agenda.lembretes_devidos → envia → banco.registrar_lembrete(ok=True/False, erro) — falha também é registrada para não insistir em loop (o próximo dia tenta de novo); se agenda.backup_devido → exportacao.fazer_backup(...) e meta_set('ultimo_backup_data', hoje); erro de backup → log de erro, sem parar o bot. executar(): repete ciclo() até parar.is_set(); ErroRede → espera crescente 5, 10, 20, 40, 60, 60… s (volta a 5 após sucesso), usando parar.wait(segundos); ErroTelegram 409 (outra instância usando o mesmo token) → loga 'Outra instância do bot está rodando com este token' e espera 60 s; 429 → espera retry_after. (B) Log: dados/logs/bot.log com logging.handlers.RotatingFileHandler (1 MB × 10) + console; horário no fuso da config; um logging.Filter que substitui o token por '***' em qualquer registro; nunca logar texto de report em nível INFO (só ids e contagens; texto só em DEBUG). (C) Trava de instância única: abrir dados/bot.lock e travar com msvcrt.locking (Windows) ou fcntl.flock (Linux) sem bloquear; já travado → mensagem 'O bot já está rodando nesta pasta.' e código 3 (o sistema libera a trava se o processo morrer). (D) bot_report.py: python bot_report.py [--env CAMINHO] [--verificar] [--sem-token] [--uma-vez]. --env é relativo ao diretório atual (padrão: <pasta do script>/.env); os caminhos DENTRO do .env (DADOS_DIR, BACKUP_DIR, CAMPOS_ARQUIVO) são relativos à pasta do script (base_dir de carregar_config). Mesma regra em exportar.py, backup.py e verificar_conexao.py. --verificar: carrega config (exigir_token = not --sem-token) e campos.json, abre/cria o banco, imprime um resumo (modo, horários, nº de campos, versão dos campos, pasta de dados; token mascarado) e sai 0, ou imprime os erros e sai 1, sem rede. --uma-vez: um ciclo e sai (diagnóstico). Sem opção: roda até SIGINT/SIGTERM (Ctrl+C) → parar.set() e encerra limpo (fecha banco, solta trava). (E) Testes com FalsoTelegram e relógio fixo: update de /start de admin → mensagem gravada, resposta enviada, offset avançado; falha de envio não impede o offset de avançar e a mensagem bruta fica gravada; ErroRede no get_updates não derruba (executar com parar acionado após 2 ciclos); às 18:00, lembrete enviado e registrado uma vez em 2 ciclos só para o usuário sem report no dia; webhook_url preenchida → código 2; o filtro de log troca o token por '***'; 'python bot_report.py --verificar --env .env.exemplo --sem-token' sai 0 (via subprocess, com DADOS_DIR apontando para pasta temporária). | INTEGRAÇÃO (achado do verificador da T09): botreport/banco.py lembrete_enviado considera enviado qualquer linha registrada, ignorando a coluna ok; chame registrar_lembrete SOMENTE depois de envio bem-sucedido ao Telegram (falha de rede não pode marcar o lembrete como enviado), com teste. | ACHADO (T11): ao rotear comandos, ignorar comandos com sufixo @NomeDeOutroBot (comparar com o username obtido por getMe) e garantir que tratar_admin (botreport/admin.py) seja chamado antes da conversa; cobrir com teste de integração (não-admin nada, admin em grupo responde no privado).",
+      "dependeDe": [
+        "T06",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "arquivos": [
+        "bot-report-diario/botreport/app.py",
+        "bot-report-diario/bot_report.py",
+        "bot-report-diario/testes/test_app.py"
+      ],
+      "pontos": 3,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "integra todos os módulos; robustez de rede e trava",
+      "criterios": [
+        "python bot-report-diario/testar.py passa inteiro (todos os módulos)",
+        "python bot-report-diario/bot_report.py --verificar --env bot-report-diario/.env.exemplo --sem-token sai com código 0",
+        "Offset só avança depois de gravar a mensagem bruta (R23)"
+      ],
+      "verificacao": [
+        "python bot-report-diario/testar.py",
+        "python bot-report-diario/bot_report.py --verificar --env bot-report-diario/.env.exemplo --sem-token"
+      ],
+      "prd": [
+        "F8",
+        "R23",
+        "R24",
+        "D21",
+        "D22"
+      ],
+      "verificacaoReal": [
+        "Conferido em T18/T19 no servidor com o bot real."
+      ],
+      "comUsuario": false,
+      "status": "pendente",
+      "tentativas": 0,
+      "notas": "--verificar com DADOS_DIR padrão cria bot-report-diario/dados/ (ignorada pelo git)."
+    },
+    {
+      "id": "T13",
+      "titulo": "Script de verificação de conexão com o Telegram real",
+      "descricao": "Criar verificar_conexao.py (sem testes automáticos de rede). python verificar_conexao.py [--env CAMINHO]: carrega a config (exige token); chama get_me e imprime 'Bot: @<username> (id <id>)'; chama get_webhook_info e, se url não vazia, imprime 'ATENÇÃO: este token tem webhook; o bot de report precisa de um bot próprio (ver LEIAME).' e sai 1; envia a cada ID de ADMIN_IDS 'Teste de conexão do bot de report: OK em dd/mm/aaaa hh:mm' e imprime OK/erro por ID (erro 400/403 → 'o administrador ainda não enviou /start ao bot'); ErroRede → 'Sem acesso a api.telegram.org. Verifique internet, firewall ou proxy (HTTPS_PROXY).' e sai 1; tudo certo → sai 0. Nunca imprime o token. Não chamar getUpdates aqui (assim o script pode rodar com o serviço ligado sem conflito 409). Criar testes/test_verificar_conexao.py que roda main() com FalsoTelegram injetado (função main(api=None, config=None)) para os 3 cenários: tudo ok → 0; webhook → 1; ErroRede → 1.",
+      "dependeDe": [
+        "T03",
+        "T06"
+      ],
+      "arquivos": [
+        "bot-report-diario/verificar_conexao.py",
+        "bot-report-diario/testes/test_verificar_conexao.py"
+      ],
+      "pontos": 2,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "toca a API real; mensagens de diagnóstico",
+      "criterios": [
+        "python bot-report-diario/testar.py test_verificar_conexao passa",
+        "Saída nunca contém o token"
+      ],
+      "verificacao": [
+        "python bot-report-diario/testar.py test_verificar_conexao"
+      ],
+      "prd": [
+        "F8",
+        "D21"
+      ],
+      "verificacaoReal": [
+        "No servidor (T18): python verificar_conexao.py imprime o @ do bot, sai 0, e o administrador recebe 'Teste de conexão do bot de report: OK' no celular."
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO: 80 testes na suíte, token não vaza em 6 cenários de probe. BAIXAS: admin_ids vazio sai 0 (só com config injetada); falta teste de 401/500/CLI config inválida. Não verificado: Telegram real, acentos no console do Windows, proxy (T18)."
+    },
+    {
+      "id": "T14",
+      "titulo": "Serviço de inicialização: Agendador de Tarefas (Windows) e systemd (Linux)",
+      "descricao": "Criar a pasta servico/. WINDOWS (sem software extra): servico/windows/instalar_servico.ps1 (executar como administrador; parâmetros -Python <caminho do python.exe> (padrão: resolver com 'py -3 -c \"import sys;print(sys.executable)\"' e, se falhar, Get-Command python), -Usuario <conta> (padrão: SYSTEM), -Nome 'BotReportDiario'): confere versão >= 3.10; roda 'python bot_report.py --verificar' e aborta se sair != 0; registra com Register-ScheduledTask uma tarefa com gatilho AtStartup, ação python.exe 'bot_report.py' com WorkingDirectory = pasta do bot (caminho absoluto resolvido a partir de $PSScriptRoot\\..\\..), configurações: ExecutionTimeLimit zero (sem limite), RestartCount 999, RestartInterval 1 minuto, StartWhenAvailable, MultipleInstances IgnoreNew, AllowStartIfOnBatteries/DontStopIfGoingOnBatteries; RunLevel Highest; depois Start-ScheduledTask e mostra o estado. Com -Usuario diferente de SYSTEM, pede a senha com Get-Credential. Avisar no topo: com SYSTEM, o python precisa estar instalado 'para todos os usuários' (caminho em C:\\Program Files). servico/windows/remover_servico.ps1 (Stop- e Unregister-ScheduledTask -Confirm:$false). servico/windows/iniciar_bot.cmd (rodar manualmente: cd /d \"%~dp0\\..\\..\" && python bot_report.py). LINUX: servico/linux/bot-report-diario.service (Unit Description, After=network-online.target, Wants=network-online.target; Service Type=simple, User=botreport, WorkingDirectory=/opt/bot-report-diario, ExecStart=/usr/bin/python3 /opt/bot-report-diario/bot_report.py, Restart=always, RestartSec=10, Environment=PYTHONUNBUFFERED=1; Install WantedBy=multi-user.target). servico/linux/instalar_servico.sh (bash, set -euo pipefail, exige root): pasta de origem = a do bot; se diferente de /opt/bot-report-diario, copia para lá (cp -a, sem sobrescrever .env nem dados/ existentes); cria o usuário de sistema botreport se não existir (useradd --system --no-create-home --shell /usr/sbin/nologin); chown -R botreport; chmod 600 .env; confere python3 >= 3.10; roda python3 bot_report.py --verificar como botreport; instala o .service em /etc/systemd/system, systemctl daemon-reload, enable --now; mostra systemctl status. servico/linux/remover_servico.sh (disable --now, remove o .service, daemon-reload; NÃO apaga a pasta nem dados). Verificação local possível: sintaxe dos .ps1 com o Parser do PowerShell e dos .sh com 'bash -n'; criar testes/test_servico.py que faz essas duas checagens quando powershell/bash existirem (senão skip) e confere que o .service contém Restart=always e WorkingDirectory=/opt/bot-report-diario.",
+      "dependeDe": [
+        "T12"
+      ],
+      "arquivos": [
+        "bot-report-diario/servico/windows/instalar_servico.ps1",
+        "bot-report-diario/servico/windows/remover_servico.ps1",
+        "bot-report-diario/servico/windows/iniciar_bot.cmd",
+        "bot-report-diario/servico/linux/bot-report-diario.service",
+        "bot-report-diario/servico/linux/instalar_servico.sh",
+        "bot-report-diario/servico/linux/remover_servico.sh",
+        "bot-report-diario/testes/test_servico.py"
+      ],
+      "pontos": 4,
+      "tamanho": "G",
+      "agente": "executor",
+      "modelo": "opus",
+      "esforco": "high",
+      "motivoEsforco": "roda no servidor real com privilégio de administrador/root; só verificável lá",
+      "criterios": [
+        "python bot-report-diario/testar.py test_servico passa (sintaxe dos scripts válida)",
+        "Nenhum script apaga dados/ ou .env"
+      ],
+      "verificacao": [
+        "python bot-report-diario/testar.py test_servico"
+      ],
+      "prd": [
+        "F8"
+      ],
+      "verificacaoReal": [
+        "Windows: após instalar_servico.ps1, o Agendador de Tarefas mostra 'BotReportDiario' em Execução; reiniciar o servidor e, sem fazer logon, mandar /meuid ao bot pelo celular: ele responde.",
+        "Linux: sudo systemctl status bot-report-diario mostra active (running); sudo reboot; depois do boot, /meuid responde; journalctl -u bot-report-diario não mostra o token."
+      ],
+      "comUsuario": false,
+      "status": "pendente",
+      "tentativas": 0,
+      "notas": "São 7 arquivos pequenos; o tamanho G é pelo risco (privilégio no servidor real), não pelo volume. Não dividir, para manter Windows e Linux coerentes."
+    },
+    {
+      "id": "T15",
+      "titulo": "Empacotar para pendrive e teste de entrega (sem segredos, só biblioteca padrão, Python 3.10)",
+      "descricao": "Criar empacotar.py e testes/test_entrega.py. (A) empacotar.py: python empacotar.py [--zip | --pasta DESTINO] [--com-wheelhouse]; padrão --zip → dist/bot-report-diario_AAAA-MM-DD.zip; --pasta copia para DESTINO/bot-report-diario (ex.: E:\\ no pendrive) e recusa se DESTINO/bot-report-diario já tiver .env ou dados/ (para não sobrescrever uma instalação). Inclui tudo da pasta do script, EXCETO: .env (mas inclui .env.exemplo), dados/, dist/, backups/, __pycache__/, *.pyc, *.sqlite3, *.db, *.csv, *.log, *.lock, wheelhouse/ (salvo --com-wheelhouse). Imprime a lista de arquivos incluídos e o total. (B) testes/test_entrega.py: (1) todo .py da pasta faz ast.parse(fonte, feature_version=(3, 10)) sem erro; (2) todo import (ast.Import/ImportFrom de nível 0) é da biblioteca padrão (sys.stdlib_module_names) ou dos pacotes locais botreport/testes/verificar_conexao/exportar/backup/bot_report; (3) requirements.txt sem linhas de pacote; (4) se o git estiver disponível, 'git ls-files bot-report-diario' (rodado na raiz do repositório) não lista .env, *.sqlite3, *.db, *.csv, *.log, nem nada em dados/ ou backups/; (5) nenhum arquivo de texto rastreado da pasta casa com a expressão de token \\b\\d{8,10}:[A-Za-z0-9_-]{35}\\b; (6) numa cópia temporária da pasta com um .env falso e dados/x.sqlite3, empacotar --zip gera um zip sem esses arquivos e com .env.exemplo, bot_report.py, LEIAME.md (se já existir) e campos.json; (7) .gitignore local contém .env e dados/.",
+      "dependeDe": [
+        "T12"
+      ],
+      "arquivos": [
+        "bot-report-diario/empacotar.py",
+        "bot-report-diario/testes/test_entrega.py"
+      ],
+      "pontos": 2,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "evitar vazamento de token e dados pessoais",
+      "criterios": [
+        "python bot-report-diario/testar.py test_entrega passa",
+        "Zip de entrega sem .env, dados/ e backups"
+      ],
+      "verificacao": [
+        "python bot-report-diario/testar.py test_entrega",
+        "python bot-report-diario/empacotar.py --zip"
+      ],
+      "prd": [
+        "F8",
+        "D21"
+      ],
+      "comUsuario": false,
+      "status": "pendente",
+      "tentativas": 0,
+      "notas": ""
+    },
+    {
+      "id": "T16",
+      "titulo": "LEIAME.md: instalação no servidor, uso, backup e problemas comuns",
+      "descricao": "Criar bot-report-diario/LEIAME.md em pt-BR, para quem não é programador, conferindo cada comando, variável e nome de arquivo no código (não inventar). Seções: 1 O que é (F8 experimental; não substitui o report no grupo nem as F3/F6; dados ficam só no servidor). 2 Requisitos: Python >= 3.10 (recomendado 3.12 ou mais novo; no Windows marcar 'Add python.exe to PATH' e instalar para todos os usuários), saída HTTPS (porta 443) para api.telegram.org, proxy via HTTPS_PROXY no .env ou no sistema; servidor sempre ligado. 3 Criar o bot no BotFather: /newbot, nome, @username terminado em 'bot', guardar o token (é senha); usar um bot NOVO, separado do bot da F3 (um token não aceita dois programas lendo mensagens, e webhook impede o long-polling); não precisa pôr o bot em grupo. 4 Levar ao servidor: no computador de origem 'python empacotar.py --pasta E:\\' (ou --zip); instalação offline: a pasta não tem dependências; para Python offline, baixar o instalador em python.org e levar no pendrive; seção 'Se um dia houver dependências (wheelhouse)': 'python -m pip download -r requirements.txt -d wheelhouse' numa máquina com internet, mesmo sistema e mesma versão do Python; no servidor 'python -m pip install --no-index --find-links wheelhouse -r requirements.txt'; empacotar com --com-wheelhouse. 5 Instalar no Windows (passo a passo numerado: copiar para C:\\bot-report-diario; copiar .env.exemplo para .env e preencher TELEGRAM_TOKEN e ADMIN_IDS — o administrador descobre o próprio ID mandando /meuid ao bot com o .env de teste ou pelo pedido de acesso; python testar.py; python bot_report.py --verificar; python verificar_conexao.py; PowerShell como administrador: powershell -ExecutionPolicy Bypass -File servico\\windows\\instalar_servico.ps1; conferir no Agendador de Tarefas; reiniciar e testar). 6 Instalar no Linux (sudo apt install python3 ou equivalente; copiar para /opt/bot-report-diario; .env; python3 testar.py; python3 verificar_conexao.py; sudo bash servico/linux/instalar_servico.sh; systemctl status; journalctl -u bot-report-diario). 7 Uso no dia a dia: o report é feito a qualquer hora por comando, um por NOTA; comandos do usuário (/report ou /novo, /formulario, pular, /voltar, /cancelar, /corrigir, /meuid, /ajuda; nomes dos comandos de início trocáveis em campos.json › comandos) e do administrador (/autorizar, /remover, /usuarios, /exportar); cada pessoa precisa mandar /start ao bot uma vez, senão o Telegram não deixa o bot escrever para ela; o lembrete sai às LEMBRETE_HORA (padrão 18:00) nos LEMBRETE_DIAS, só para quem ainda não fez report naquele dia, até LEMBRETE_ATE (padrão 22:00); repetição opcional em LEMBRETE_REPETIR. 8 Testar variações: MODO e horários de lembrete no .env; ordem, rótulos, perguntas, apelidos, ativo, textos das mensagens e nomes dos comandos em campos.json — sempre trocar 'versao' e reiniciar o serviço; o CSV mostra a versão de cada report. 9 Exportar: python exportar.py --de … --ate … (abrir no Excel com duplo clique); /exportar no Telegram. 10 Backup e restauração: automático diário às BACKUP_HORA em BACKUP_DIR, retenção BACKUP_MANTER_DIAS; manual python backup.py; recomendação de copiar BACKUP_DIR para outro disco; restaurar = parar o serviço, copiar o backup sobre dados/relatorios.sqlite3 (conferir o nome real do arquivo no código), iniciar. 11 Atualizar para nova versão: parar o serviço, substituir os arquivos sem apagar .env e dados/, rodar testar.py, iniciar. 12 Problemas comuns: bot não responde (serviço parado, token errado, sem internet/proxy, ver dados/logs/bot.log); 'Outra instância…' (409); 'webhook configurado'; usuário não recebe lembrete (já fez report hoje ou está no meio de um, não mandou /start, bloqueou o bot, não está autorizado, dia fora de LEMBRETE_DIAS); horário errado (FUSO). 13 Dados pessoais e segurança: nomes, matrículas e placas ficam em dados/ e nos backups — restringir o acesso à pasta; o .env é senha; nunca enviar .env, dados/ ou CSV para o git ou grupos. Comandos em blocos de código, com variantes PowerShell e bash quando diferirem.",
+      "dependeDe": [
+        "T12",
+        "T13",
+        "T14",
+        "T15"
+      ],
+      "arquivos": [
+        "bot-report-diario/LEIAME.md"
+      ],
+      "pontos": 2,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "documento longo que precisa bater com o código",
+      "criterios": [
+        "Todo comando do LEIAME existe no código com as mesmas opções (conferir com grep de cada opção --x e de cada variável do .env.exemplo)",
+        "As 13 seções da descrição existem",
+        "python bot-report-diario/testar.py continua passando"
+      ],
+      "verificacao": [
+        "python bot-report-diario/testar.py"
+      ],
+      "prd": [
+        "F8",
+        "D21",
+        "D22"
+      ],
+      "comUsuario": false,
+      "status": "pendente",
+      "tentativas": 0,
+      "notas": ""
+    },
+    {
+      "id": "T17",
+      "titulo": "Criar o bot no BotFather e anotar os IDs dos administradores",
+      "descricao": "Ação do usuário. No Telegram, abrir @BotFather: /newbot → nome (ex.: 'Report Diário ELINSA') → username terminado em 'bot'; guardar o token SÓ no .env do servidor (nunca em mensagem, e-mail ou git). Usar um bot NOVO, separado do bot da F3. Cada administrador manda /start ao bot novo. Para descobrir o próprio ID antes da instalação definitiva: rodar o bot uma vez com o .env preenchido (python bot_report.py) e mandar /meuid; ou usar o pedido de acesso que o bot mostra a não autorizados. Informar ao orquestrador só que foi feito (não colar token nem IDs no chat se preferir).",
+      "dependeDe": [],
+      "arquivos": [],
+      "pontos": 1,
+      "tamanho": "P",
+      "agente": "executor-leve",
+      "modelo": "haiku",
+      "esforco": "low",
+      "motivoEsforco": "ação manual do usuário",
+      "criterios": [
+        "Bot criado e token guardado fora do git",
+        "ADMIN_IDS conhecidos"
+      ],
+      "verificacao": [
+        "Confirmação do usuário"
+      ],
+      "prd": [
+        "F8",
+        "R25",
+        "D21"
+      ],
+      "verificacaoReal": [
+        "No Telegram, abrir o bot novo pelo @username e ver o botão Iniciar/Start."
+      ],
+      "comUsuario": true,
+      "status": "pendente",
+      "tentativas": 0,
+      "notas": "Pode ser feito a qualquer momento, em paralelo às tarefas de código."
+    },
+    {
+      "id": "T18",
+      "titulo": "Instalar no servidor de bot a partir do pendrive",
+      "descricao": "Ação do usuário, seguindo o LEIAME.md (seções 4 a 6): empacotar (python bot-report-diario/empacotar.py --pasta <letra do pendrive>), copiar para o servidor, instalar Python se preciso, criar o .env a partir do .env.exemplo (token de T17, ADMIN_IDS), rodar testar.py, bot_report.py --verificar e verificar_conexao.py, instalar o serviço e reiniciar o servidor.",
+      "dependeDe": [
+        "T16",
+        "T17"
+      ],
+      "arquivos": [],
+      "pontos": 1,
+      "tamanho": "P",
+      "agente": "executor-leve",
+      "modelo": "haiku",
+      "esforco": "low",
+      "motivoEsforco": "ação manual do usuário",
+      "criterios": [
+        "Bot rodando como serviço no servidor e voltando sozinho após reboot"
+      ],
+      "verificacao": [
+        "Confirmação do usuário com as saídas dos comandos (sem o token)"
+      ],
+      "prd": [
+        "F8"
+      ],
+      "verificacaoReal": [
+        "No servidor: python testar.py → 'OK' e código 0.",
+        "python verificar_conexao.py → mostra @ do bot e o administrador recebe 'Teste de conexão do bot de report: OK'.",
+        "Serviço ativo (Agendador de Tarefas 'Em execução' ou systemctl status 'active (running)').",
+        "Reiniciar o servidor; sem logon, mandar /meuid pelo celular: o bot responde com o ID."
+      ],
+      "comUsuario": true,
+      "status": "pendente",
+      "tentativas": 0,
+      "notas": "Depende de P23 (SO, Python, saída para api.telegram.org)."
+    },
+    {
+      "id": "T19",
+      "titulo": "Piloto com usuários reais e escolha do formato",
+      "descricao": "Ação do usuário. Com 2 a 3 pessoas de campo: cada uma manda /start; o administrador autoriza com /autorizar <id>; durante o dia, cada um faz report por comando a qualquer hora: 1 pelo modo perguntas (pulando alguns campos), 1 por /novo para outra NOTA, 1 pelo formulário colado e 1 /corrigir; deixar pelo menos 1 pessoa SEM report e conferir que às 18:00 só ela recebe o lembrete; /exportar e abrir o CSV no Excel; rodar python backup.py e conferir que o arquivo aparece em BACKUP_DIR. Testar variações editando campos.json (trocar 'versao') e MODO. Anotar o que funcionou e o formato preferido; depois pedir (/ai-kit:fazer) o registro da decisão de formato no PRD (nova D2x) e as respostas de P20, P23, P24 e P25.",
+      "dependeDe": [
+        "T18"
+      ],
+      "arquivos": [],
+      "pontos": 1,
+      "tamanho": "P",
+      "agente": "executor-leve",
+      "modelo": "haiku",
+      "esforco": "low",
+      "motivoEsforco": "ação manual do usuário",
+      "criterios": [
+        "Às 18:00, lembrete recebido uma vez só por quem não tinha report no dia; quem reportou não recebe",
+        "Dois reports da mesma pessoa no mesmo dia (NOTAs diferentes) aparecem como 2 linhas no CSV",
+        "CSV: um report completo e um com campos pulados conferidos linha a linha com o que foi digitado, acentos corretos no Excel",
+        "Correção aparece como versão nova (com --todas-versoes) e só a nova no padrão",
+        "Backup gerado e íntegro"
+      ],
+      "verificacao": [
+        "Confirmação do usuário"
+      ],
+      "prd": [
+        "F8",
+        "R20",
+        "R21",
+        "R22",
+        "R24",
+        "R25",
+        "D22"
+      ],
+      "verificacaoReal": [
+        "Celular do piloto sem report: lembrete chega entre 18:00 e 18:01 (America/Belem); celular de quem reportou: nada chega.",
+        "No servidor: python exportar.py --de <data> --ate <data> e abrir o CSV no Excel; comparar com as mensagens enviadas no Telegram.",
+        "python backup.py e conferir o arquivo novo em BACKUP_DIR."
+      ],
+      "comUsuario": true,
+      "status": "pendente",
+      "tentativas": 0,
+      "notas": ""
+    }
+  ]
+}

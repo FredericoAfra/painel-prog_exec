@@ -1,0 +1,1 @@
+# Sem dependências: só a biblioteca padrão do Python >= 3.10. Ver LEIAME.md > Instalação offline.

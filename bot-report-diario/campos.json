@@ -1,0 +1,136 @@
+{
+  "versao": "2026-12-09-a",
+  "mensagens": {
+    "lembrete": "Boa tarde! Ainda não recebemos seu report de hoje ({data}). Envie /{cmd_report} para responder campo a campo ou /{cmd_formulario} para preencher de uma vez. Faça um report para cada NOTA. Se não houve atividade hoje, ignore esta mensagem.",
+    "repeticao": "Lembrete: o report de hoje ({data}) ainda não chegou. Envie /{cmd_report} ou /{cmd_formulario}.",
+    "inicio_perguntas": "Vamos lá. Responda com texto; envie 'pular' para deixar em branco, /voltar para o campo anterior, /cancelar para desistir.",
+    "inicio_formulario": "Copie a mensagem abaixo, preencha depois dos dois-pontos o que souber e envie de volta.",
+    "enviado": "Report registrado. Obrigado! Se houver outra NOTA hoje, envie /{cmd_novo}."
+  },
+  "comandos": {
+    "report": ["report", "novo"],
+    "formulario": ["formulario"]
+  },
+  "campos": [
+    {
+      "chave": "equipe",
+      "rotulo": "EQUIPE",
+      "pergunta": "Qual a EQUIPE?",
+      "apelidos": [],
+      "multilinha": false,
+      "ativo": true
+    },
+    {
+      "chave": "setor",
+      "rotulo": "SETOR",
+      "pergunta": "Qual o SETOR?",
+      "apelidos": [],
+      "multilinha": false,
+      "ativo": true
+    },
+    {
+      "chave": "encarregado",
+      "rotulo": "ENCARREGADO(A)",
+      "pergunta": "Qual o ENCARREGADO(A)?",
+      "apelidos": ["ENCARREGADO", "ENCARREGADA"],
+      "multilinha": false,
+      "ativo": true
+    },
+    {
+      "chave": "municipio",
+      "rotulo": "MUNICÍPIO",
+      "pergunta": "Qual o MUNICÍPIO?",
+      "apelidos": [],
+      "multilinha": false,
+      "ativo": true
+    },
+    {
+      "chave": "localidade",
+      "rotulo": "LOCALIDADE",
+      "pergunta": "Qual a LOCALIDADE?",
+      "apelidos": [],
+      "multilinha": false,
+      "ativo": true
+    },
+    {
+      "chave": "nota",
+      "rotulo": "NOTA",
+      "pergunta": "Qual a NOTA?",
+      "apelidos": [],
+      "multilinha": false,
+      "ativo": true
+    },
+    {
+      "chave": "componentes",
+      "rotulo": "COMPONENTES",
+      "pergunta": "Nome e matrícula de cada COMPONENTE (pessoas contratadas), um por linha.",
+      "apelidos": [],
+      "multilinha": true,
+      "ativo": true
+    },
+    {
+      "chave": "cliente",
+      "rotulo": "CLIENTE",
+      "pergunta": "Qual o CLIENTE?",
+      "apelidos": [],
+      "multilinha": false,
+      "ativo": true
+    },
+    {
+      "chave": "placa",
+      "rotulo": "PLACA",
+      "pergunta": "Qual a PLACA?",
+      "apelidos": [],
+      "multilinha": false,
+      "ativo": true
+    },
+    {
+      "chave": "km_inicial",
+      "rotulo": "KM INICIAL",
+      "pergunta": "Qual o KM INICIAL?",
+      "apelidos": [],
+      "multilinha": false,
+      "ativo": true
+    },
+    {
+      "chave": "km_final",
+      "rotulo": "KM FINAL",
+      "pergunta": "Qual o KM FINAL?",
+      "apelidos": [],
+      "multilinha": false,
+      "ativo": true
+    },
+    {
+      "chave": "hora_inicial",
+      "rotulo": "HORA INICIAL",
+      "pergunta": "Qual a HORA INICIAL?",
+      "apelidos": [],
+      "multilinha": false,
+      "ativo": true
+    },
+    {
+      "chave": "hora_final",
+      "rotulo": "HORA FINAL",
+      "pergunta": "Qual a HORA FINAL?",
+      "apelidos": [],
+      "multilinha": false,
+      "ativo": true
+    },
+    {
+      "chave": "status_obra",
+      "rotulo": "STATUS DA OBRA",
+      "pergunta": "Qual o STATUS DA OBRA?",
+      "apelidos": ["STATUS"],
+      "multilinha": false,
+      "ativo": true
+    },
+    {
+      "chave": "observacoes",
+      "rotulo": "OBSERVAÇÕES",
+      "pergunta": "Quais as OBSERVAÇÕES?",
+      "apelidos": ["OBS", "OBSERVACAO"],
+      "multilinha": true,
+      "ativo": true
+    }
+  ]
+}

@@ -123,6 +123,57 @@ View `v_execucao_programacao`: uma linha por obra programada (sem removidas), co
 - **O quê:** bot em que o fiscal solicita a alteração da **produção** (itens e quantidades que a equipe executou numa obra num dia), informando **código da equipe** e **código do projeto (obra)**. A solicitação fica registrada (quem pediu, quando, valor antes e depois). Quem aprova e se o bot aplica na hora: P13.
 - **Critérios de aceite:** a definir com P13; toda solicitação e seu tratamento ficam auditados (requisito de auditoria).
 
+### F8 — Bot de report diário (experimental — trilha paralela, branch `feat/bot-report-diario`)
+<!-- Bloco autocontido da F8: funcionalidade, regras (R20+), decisões (D19+), perguntas (P20+) e glossário ficam aqui para não colidir com a F1 no merge. Ao integrar na main, mover as linhas para as seções gerais. -->
+- **O quê:** bot do Telegram, em conversa **privada** com cada usuário autorizado, que coleta o report diário das atividades da equipe. O usuário **inicia o report por comando a qualquer hora** (padrão /report ou /novo, e /formulario; nomes configuráveis), **um report por NOTA** (vários por dia). Às **18:00** (America/Belem, configurável), o bot lembra **só quem ainda não reportou naquele dia** (D22). Campos, todos em **texto livre** e **nenhum obrigatório**: EQUIPE, SETOR, ENCARREGADO(A), MUNICÍPIO, LOCALIDADE, NOTA, COMPONENTES (nome e matrícula das pessoas contratadas), CLIENTE, PLACA, KM INICIAL, KM FINAL, HORA INICIAL, HORA FINAL, STATUS DA OBRA, OBSERVAÇÕES. Roda num servidor local da empresa por *long-polling* (sem URL pública), grava em SQLite local e exporta CSV; **não acessa o Supabase**. Entrega numa pasta autocontida `bot-report-diario/`, copiável para pendrive, com instruções de instalação (Windows e Linux), serviço de inicialização, backup e script de teste.
+- **Experimental:** serve para o responsável testar formas de coletar a informação (pergunta a pergunta × formulário único; ordem e rótulos dos campos; texto do lembrete). O **formato definitivo do report será decidido depois dos testes** e alimenta P8 (modelo fixo) e a etapa 1 da F6 (desenho).
+- **Relação com F3/F6:** não substitui nenhuma das duas. A F3 continua sendo o leitor do modelo fixo no grupo, gravando no Supabase; a F6 continua sendo o bot interativo ligado à programação e ao Supabase. O modelo fixo digitado no grupo continua aceito (D7). Levar os dados da F8 para o Supabase é decisão futura (P24).
+- **Exemplos:**
+  - Seg 14/12/2026: o usuário A enviou um report às 10:12 e o B não enviou nada → às 18:00 só o B recebe o lembrete; o bot reiniciado às 18:05 não reenvia (1 registro de lembrete por usuário e dia).
+  - O mesmo usuário faz /report às 09:00 (NOTA 111) e /novo às 15:00 (NOTA 222) → 2 reports com data 14/12.
+  - Modo perguntas: /report → "EQUIPE?" → "EQ 05" → "SETOR?" → "pular" → … → resumo com 15 linhas (puladas como "—") → "confirmar" → 1 report gravado; no CSV, SETOR vazio e EQUIPE = "EQ 05".
+  - Modo formulário: o bot manda o modelo "EQUIPE:\nSETOR:\n…"; o usuário devolve "EQUIPE: EQ 05\nPLACA: ABC1D23\nKM INICIAL: 12.345" → 3 campos preenchidos, 12 vazios; linha sem rótulo reconhecido vai para "texto não reconhecido", nunca é perdida.
+  - Borda: "KM FINAL" = "doze mil" → aceito como texto (sem validação, R21).
+  - Borda: usuário não autorizado manda /start → recebe o próprio ID para pedir liberação; a mensagem bruta é guardada, nenhum report é criado.
+  - Borda: bot fora do ar às 18:00 e de volta às 19:10 → os lembretes do dia saem às 19:10 para quem ainda não reportou; de volta depois do limite (padrão 22:00) → não saem, e o log registra.
+  - Borda: usuário com report em andamento (sessão aberta hoje) às 18:00 → não recebe o lembrete enquanto a sessão estiver aberta.
+- **Critérios de aceite:**
+  - `python bot-report-diario/testar.py` sai com código 0 sem internet e sem pacotes além da biblioteca padrão do Python (≥ 3.10).
+  - Nenhum token, `.env`, banco, CSV, log ou dado pessoal em `git ls-files`.
+  - O zip gerado por `empacotar.py` não contém `.env`, `dados/` nem backups.
+  - `comUsuario`: bot criado no BotFather; instalado no servidor e reiniciando sozinho após reboot; lembrete das 18:00 recebido no celular só por quem não reportou; um report completo e um com campos pulados conferidos no CSV aberto no Excel (acentos corretos); backup restaurável.
+  - `comUsuario`: depois do piloto, o responsável registra o formato escolhido (nova decisão D2x) ou pede outra rodada de testes.
+
+#### Regras da F8 (R20+, faixa reservada para não colidir com a F1)
+- **R20 — Data de referência:** a data (America/Belem) em que o report foi **iniciado**. Ex.: iniciado 14/12 às 23:50 e confirmado 15/12 às 00:05 → data 14/12. O report pode ser iniciado a qualquer hora (D22). Report feito depois da meia-noite sobre o dia anterior: P25.
+- **R21 — Campos:** todos texto livre, sem validação nem obrigatoriedade; "pular" (ou /pular, ou botão) deixa o campo vazio. Report com todos os campos vazios é gravado se o usuário confirmar. A definição dos campos (chave, rótulo, pergunta, ordem, ativo) fica no arquivo de configuração `campos.json`; cada report guarda a versão da configuração usada.
+- **R22 — Mais de um report:** o usuário pode enviar vários reports no mesmo dia (ex.: um por NOTA); cada um é independente (D22). Corrigir um report enviado cria **nova versão** ligada à anterior; vale a mais recente, todas ficam guardadas.
+- **R23 — Mensagem bruta:** toda mensagem recebida (inclusive editada, de não autorizado e fora de conversa) é gravada antes de qualquer interpretação, com o JSON original do Telegram.
+- **R24 — Lembrete:** no horário configurado (padrão **18:00**), nos dias configurados (padrão seg–sáb), uma vez por dia, **só para o usuário autorizado que não tem report com data de hoje** e não está com report em andamento iniciado hoje. Se o bot estava fora do ar, envia ao voltar, até o horário-limite (padrão 22:00). Repetição para quem continuar sem report: configurável (ex.: 20:00), **desligada por padrão**. A conta é por usuário (EQUIPE é texto livre, então o report de um colega não dispensa o outro). Texto padrão: "Boa tarde! Ainda não recebemos seu report de hoje (dd/mm/aaaa). Envie /report para responder campo a campo ou /formulario para preencher de uma vez. Faça um report para cada NOTA. Se não houve atividade hoje, ignore esta mensagem."
+- **R25 — Autorização:** só usuários autorizados recebem lembrete e enviam report; autorização por ID numérico do Telegram, feita por administrador (IDs no `.env`) com /autorizar e /remover.
+
+#### Decisões da F8 (D19+; mover para *Decisões* no merge)
+| # | Data | Decisão | Por quê |
+|---|---|---|---|
+| D19 | 09/12/2026 | A F8 corre em trilha paralela, na branch própria `feat/bot-report-diario`, fora da ordem F1→F5: **exceção explícita** à regra "uma fase por vez" (D2), autorizada pelo responsável. Não altera F1–F7 | Pedido do responsável: testar a coleta do report em campo sem esperar a F3 |
+| D20 | 09/12/2026 | Bot experimental, com formato do report a decidir depois dos testes; não substitui F3 nem F6 | Pedido do responsável ("testará formas diferentes") |
+| D21 | 09/12/2026 | Dados pessoais da F8 (nomes, matrículas, placas) e o token ficam só no servidor (SQLite, `.env`, backups); nunca no git | `AGENTS.md` (dados reais e segredos fora do git) |
+| D22 | 09/12/2026 | O usuário inicia o report por comando a qualquer hora do dia; o bot manda lembrete às **18:00** (configurável) só a quem ainda não reportou no dia; **um report por NOTA** (vários por dia por equipe) | Respostas do responsável a P21 ("o bot manda às 6 horas da TARDE (18:00), mas o usuário pode fazer o report a qualquer hora do dia, basta mandar um comando") e P22 ("um por NOTA") |
+
+#### Perguntas da F8 (P20+)
+- **P20 — Premissas técnicas provisórias** (responsável): Python só com biblioteca padrão; *long-polling*; SQLite + CSV; bot **novo e separado** do bot da F3; conversa privada; Windows pelo Agendador de Tarefas e Linux pelo systemd. Confirmar ou trocar.
+- ~~**P21 — Momento do report**~~ — respondida em 09/12/2026: report por comando a qualquer hora; lembrete às 18:00 (D22).
+- ~~**P22 — Unidade do report**~~ — respondida em 09/12/2026: um por NOTA (D22).
+- **P23 — Servidor:** sistema operacional, versão do Python (ou se pode instalar) e se tem saída HTTPS para `api.telegram.org` (proxy?).
+- **P24 — Destino dos dados:** só CSV local nesta etapa; enviar CSV ao administrador pelo Telegram (/exportar) é aceitável? Cópia do report no grupo? Integração com o Supabase depois?
+- **P25 — Report atrasado:** report iniciado depois da meia-noite (ex.: 07:00 de 15/12) sobre o trabalho de 14/12 fica com qual data? a) a do início, 15/12 (premissa atual; o CSV também mostra a hora de envio); b) antes de um horário configurável (ex.: 06:00), o bot pergunta "hoje ou ontem?"; c) um campo DATA opcional em texto livre, sem mudar a data de referência.
+
+#### Glossário da F8
+- **Lembrete** — mensagem das 18:00 para quem ainda não fez o report do dia (R24).
+- **Modo perguntas / modo formulário** — o bot pergunta um campo por vez / manda o modelo de todos os campos para o usuário devolver preenchido numa mensagem só.
+- **Long-polling** — o bot busca as mensagens no Telegram (`getUpdates`), sem precisar de endereço público.
+- **Servidor de bot** — máquina da empresa, sempre ligada, onde a pasta `bot-report-diario/` é instalada.
+
 ## Regras de negócio e cálculos
 - **R1 — Unidade central:** uma linha da programação (data × equipe × obra), sem as removidas. Reports e correções se ligam a ela por **código da obra + data + equipe** (D8: a mesma obra pode ser programada para várias equipes e em vários dias, então o código sozinho nunca identifica a linha).
 - **R2 — Precedência do status:** correção manual > report do Telegram > regra automática. Ex.: report diz Executada e o fiscal corrige para Parcial → status final Parcial, origem "correção".

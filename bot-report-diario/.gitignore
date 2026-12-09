@@ -1,0 +1,11 @@
+.env
+dados/
+dist/
+wheelhouse/
+backups/
+__pycache__/
+*.pyc
+*.sqlite3
+*.db
+*.csv
+*.log
