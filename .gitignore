@@ -28,3 +28,36 @@ supabase/.branches/
 .vercel/
 .netlify/
 dados/bruto/
+
+# Dados em massa (planilhas, exportações, bancos): nunca vão para o git
+# Planilhas e tabelas
+*.xlsx
+*.xlsm
+*.xlsb
+*.xls
+*.ods
+*.csv
+*.tsv
+# Bancos e dumps
+*.db
+*.sqlite
+*.sqlite3
+*.mdb
+*.accdb
+*.bak
+*.dump
+# Formatos colunares e serializados
+*.parquet
+*.feather
+*.arrow
+*.pkl
+*.pickle
+# Exportações do Telegram Desktop (histórico real de mensagens)
+ChatExport_*/
+result.json
+# Pastas de dados reais e extrações (o pipeline regrava dados/)
+dados/
+exports/
+extracoes/
+backup/
+backups/
