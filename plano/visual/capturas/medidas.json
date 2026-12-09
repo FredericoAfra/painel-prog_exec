@@ -1,0 +1,715 @@
+{
+ "padrao_claro_390": {
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 3709,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 2,
+  "graficos_empilhados": true,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 16,
+   "motivos_h": 151,
+   "fiscal_h": 227
+  },
+  "vazam": [
+   "table.tabela +462px",
+   "thead +462px",
+   "tr +462px",
+   "th.num +37px",
+   "button.tabela-ordenar +37px",
+   "span.tabela-seta +25px",
+   "th.num +117px",
+   "button.tabela-ordenar +117px"
+  ],
+  "tema": "light",
+  "overflow": false,
+  "arquivo": "padrao_claro_390.png",
+  "console": []
+ },
+ "padrao_claro_1440": {
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 2951,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 8,
+  "graficos_empilhados": false,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 728,
+   "motivos_h": 287,
+   "fiscal_h": 287
+  },
+  "vazam": [],
+  "tema": "light",
+  "overflow": false,
+  "arquivo": "padrao_claro_1440.png",
+  "console": []
+ },
+ "padrao_claro_768": {
+  "scrollWidth": 768,
+  "innerWidth": 768,
+  "scrollHeight": 3432,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 4,
+  "graficos_empilhados": true,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 16,
+   "motivos_h": 191,
+   "fiscal_h": 287
+  },
+  "vazam": [
+   "table.tabela +84px",
+   "thead +84px",
+   "tr +84px",
+   "th.num +84px",
+   "button.tabela-ordenar +84px",
+   "span.tabela-seta +72px",
+   "tbody +84px",
+   "tr +84px"
+  ],
+  "tema": "light",
+  "overflow": false,
+  "arquivo": "padrao_claro_768.png",
+  "console": []
+ },
+ "padrao_escuro_390": {
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 3709,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 2,
+  "graficos_empilhados": true,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 16,
+   "motivos_h": 151,
+   "fiscal_h": 227
+  },
+  "vazam": [
+   "table.tabela +462px",
+   "thead +462px",
+   "tr +462px",
+   "th.num +37px",
+   "button.tabela-ordenar +37px",
+   "span.tabela-seta +25px",
+   "th.num +117px",
+   "button.tabela-ordenar +117px"
+  ],
+  "tema": "dark",
+  "overflow": false,
+  "arquivo": "padrao_escuro_390.png",
+  "console": []
+ },
+ "padrao_escuro_1440": {
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 2951,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 8,
+  "graficos_empilhados": false,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 728,
+   "motivos_h": 287,
+   "fiscal_h": 287
+  },
+  "vazam": [],
+  "tema": "dark",
+  "overflow": false,
+  "arquivo": "padrao_escuro_1440.png",
+  "console": []
+ },
+ "padrao_escuro_768": {
+  "scrollWidth": 768,
+  "innerWidth": 768,
+  "scrollHeight": 3432,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 4,
+  "graficos_empilhados": true,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 16,
+   "motivos_h": 191,
+   "fiscal_h": 287
+  },
+  "vazam": [
+   "table.tabela +84px",
+   "thead +84px",
+   "tr +84px",
+   "th.num +84px",
+   "button.tabela-ordenar +84px",
+   "span.tabela-seta +72px",
+   "tbody +84px",
+   "tr +84px"
+  ],
+  "tema": "dark",
+  "overflow": false,
+  "arquivo": "padrao_escuro_768.png",
+  "console": []
+ },
+ "filtro_claro_390": {
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 3033,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 2,
+  "graficos_empilhados": true,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 16,
+   "motivos_h": 90,
+   "fiscal_h": 90
+  },
+  "vazam": [
+   "table.tabela +428px",
+   "thead +428px",
+   "tr +428px",
+   "th.num +2px",
+   "button.tabela-ordenar +2px",
+   "th.num +83px",
+   "button.tabela-ordenar +83px",
+   "span.tabela-seta +71px"
+  ],
+  "tema": "light",
+  "overflow": false,
+  "arquivo": "filtro_claro_390.png",
+  "console": []
+ },
+ "filtro_claro_1440": {
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 2200,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 8,
+  "graficos_empilhados": false,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 728,
+   "motivos_h": 112,
+   "fiscal_h": 112
+  },
+  "vazam": [],
+  "tema": "light",
+  "overflow": false,
+  "arquivo": "filtro_claro_1440.png",
+  "console": []
+ },
+ "filtro_escuro_390": {
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 3033,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 2,
+  "graficos_empilhados": true,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 16,
+   "motivos_h": 90,
+   "fiscal_h": 90
+  },
+  "vazam": [
+   "table.tabela +428px",
+   "thead +428px",
+   "tr +428px",
+   "th.num +2px",
+   "button.tabela-ordenar +2px",
+   "th.num +83px",
+   "button.tabela-ordenar +83px",
+   "span.tabela-seta +71px"
+  ],
+  "tema": "dark",
+  "overflow": false,
+  "arquivo": "filtro_escuro_390.png",
+  "console": []
+ },
+ "filtro_escuro_1440": {
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 2200,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 8,
+  "graficos_empilhados": false,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 728,
+   "motivos_h": 112,
+   "fiscal_h": 112
+  },
+  "vazam": [],
+  "tema": "dark",
+  "overflow": false,
+  "arquivo": "filtro_escuro_1440.png",
+  "console": []
+ },
+ "vazio_claro_390": {
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 2200,
+  "estado_dados": "vazio",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 2,
+  "graficos_empilhados": true,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 16,
+   "motivos_h": 135,
+   "fiscal_h": 135
+  },
+  "vazam": [
+   "table.tabela +428px",
+   "thead +428px",
+   "tr +428px",
+   "th.num +2px",
+   "button.tabela-ordenar +2px",
+   "th.num +83px",
+   "button.tabela-ordenar +83px",
+   "span.tabela-seta +71px"
+  ],
+  "tema": "light",
+  "overflow": false,
+  "arquivo": "vazio_claro_390.png",
+  "console": []
+ },
+ "vazio_claro_1440": {
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 1400,
+  "estado_dados": "vazio",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 8,
+  "graficos_empilhados": false,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 728,
+   "motivos_h": 135,
+   "fiscal_h": 135
+  },
+  "vazam": [],
+  "tema": "light",
+  "overflow": false,
+  "arquivo": "vazio_claro_1440.png",
+  "console": []
+ },
+ "vazio_escuro_390": {
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 2200,
+  "estado_dados": "vazio",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 2,
+  "graficos_empilhados": true,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 16,
+   "motivos_h": 135,
+   "fiscal_h": 135
+  },
+  "vazam": [
+   "table.tabela +428px",
+   "thead +428px",
+   "tr +428px",
+   "th.num +2px",
+   "button.tabela-ordenar +2px",
+   "th.num +83px",
+   "button.tabela-ordenar +83px",
+   "span.tabela-seta +71px"
+  ],
+  "tema": "dark",
+  "overflow": false,
+  "arquivo": "vazio_escuro_390.png",
+  "console": []
+ },
+ "vazio_escuro_1440": {
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 1400,
+  "estado_dados": "vazio",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 8,
+  "graficos_empilhados": false,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 728,
+   "motivos_h": 135,
+   "fiscal_h": 135
+  },
+  "vazam": [],
+  "tema": "dark",
+  "overflow": false,
+  "arquivo": "vazio_escuro_1440.png",
+  "console": []
+ },
+ "carregando_claro_390": {
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 900,
+  "estado_dados": "carregando",
+  "indicadores_filhos": 0,
+  "indicadores_colunas": 2,
+  "graficos_empilhados": true,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 16,
+   "motivos_h": 34,
+   "fiscal_h": 34
+  },
+  "vazam": [],
+  "tema": "light",
+  "overflow": false,
+  "arquivo": "carregando_claro_390.png",
+  "console": []
+ },
+ "carregando_claro_1440": {
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 900,
+  "estado_dados": "carregando",
+  "indicadores_filhos": 0,
+  "indicadores_colunas": 8,
+  "graficos_empilhados": false,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 728,
+   "motivos_h": 34,
+   "fiscal_h": 34
+  },
+  "vazam": [],
+  "tema": "light",
+  "overflow": false,
+  "arquivo": "carregando_claro_1440.png",
+  "console": []
+ },
+ "carregando_escuro_390": {
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 900,
+  "estado_dados": "carregando",
+  "indicadores_filhos": 0,
+  "indicadores_colunas": 2,
+  "graficos_empilhados": true,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 16,
+   "motivos_h": 34,
+   "fiscal_h": 34
+  },
+  "vazam": [],
+  "tema": "dark",
+  "overflow": false,
+  "arquivo": "carregando_escuro_390.png",
+  "console": []
+ },
+ "carregando_escuro_1440": {
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 900,
+  "estado_dados": "carregando",
+  "indicadores_filhos": 0,
+  "indicadores_colunas": 8,
+  "graficos_empilhados": false,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 728,
+   "motivos_h": 34,
+   "fiscal_h": 34
+  },
+  "vazam": [],
+  "tema": "dark",
+  "overflow": false,
+  "arquivo": "carregando_escuro_1440.png",
+  "console": []
+ },
+ "erro_claro_390": {
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 900,
+  "estado_dados": "erro",
+  "indicadores_filhos": 0,
+  "indicadores_colunas": 2,
+  "graficos_empilhados": true,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 16,
+   "motivos_h": 34,
+   "fiscal_h": 34
+  },
+  "vazam": [],
+  "tema": "light",
+  "overflow": false,
+  "arquivo": "erro_claro_390.png",
+  "console": []
+ },
+ "erro_claro_1440": {
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 900,
+  "estado_dados": "erro",
+  "indicadores_filhos": 0,
+  "indicadores_colunas": 8,
+  "graficos_empilhados": false,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 728,
+   "motivos_h": 34,
+   "fiscal_h": 34
+  },
+  "vazam": [],
+  "tema": "light",
+  "overflow": false,
+  "arquivo": "erro_claro_1440.png",
+  "console": []
+ },
+ "erro_escuro_390": {
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 900,
+  "estado_dados": "erro",
+  "indicadores_filhos": 0,
+  "indicadores_colunas": 2,
+  "graficos_empilhados": true,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 16,
+   "motivos_h": 34,
+   "fiscal_h": 34
+  },
+  "vazam": [],
+  "tema": "dark",
+  "overflow": false,
+  "arquivo": "erro_escuro_390.png",
+  "console": []
+ },
+ "erro_escuro_1440": {
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 900,
+  "estado_dados": "erro",
+  "indicadores_filhos": 0,
+  "indicadores_colunas": 8,
+  "graficos_empilhados": false,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 728,
+   "motivos_h": 34,
+   "fiscal_h": 34
+  },
+  "vazam": [],
+  "tema": "dark",
+  "overflow": false,
+  "arquivo": "erro_escuro_1440.png",
+  "console": []
+ },
+ "detalhe_claro_390": {
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 3709,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 2,
+  "graficos_empilhados": true,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 16,
+   "motivos_h": 151,
+   "fiscal_h": 227
+  },
+  "vazam": [
+   "table.tabela +462px",
+   "thead +462px",
+   "tr +462px",
+   "th.num +37px",
+   "button.tabela-ordenar +37px",
+   "span.tabela-seta +25px",
+   "th.num +117px",
+   "button.tabela-ordenar +117px"
+  ],
+  "tema": "light",
+  "overflow": false,
+  "arquivo": "detalhe_claro_390.png",
+  "console": []
+ },
+ "detalhe_claro_1440": {
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 3012,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 8,
+  "graficos_empilhados": false,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 728,
+   "motivos_h": 348,
+   "fiscal_h": 348
+  },
+  "vazam": [],
+  "tema": "light",
+  "overflow": false,
+  "arquivo": "detalhe_claro_1440.png",
+  "console": []
+ },
+ "detalhe_escuro_390": {
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 3709,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 2,
+  "graficos_empilhados": true,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 16,
+   "motivos_h": 151,
+   "fiscal_h": 227
+  },
+  "vazam": [
+   "table.tabela +462px",
+   "thead +462px",
+   "tr +462px",
+   "th.num +37px",
+   "button.tabela-ordenar +37px",
+   "span.tabela-seta +25px",
+   "th.num +117px",
+   "button.tabela-ordenar +117px"
+  ],
+  "tema": "dark",
+  "overflow": false,
+  "arquivo": "detalhe_escuro_390.png",
+  "console": []
+ },
+ "detalhe_escuro_1440": {
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 3012,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 8,
+  "graficos_empilhados": false,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 728,
+   "motivos_h": 348,
+   "fiscal_h": 348
+  },
+  "vazam": [],
+  "tema": "dark",
+  "overflow": false,
+  "arquivo": "detalhe_escuro_1440.png",
+  "console": []
+ },
+ "fora-aberto_claro_390": {
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 3954,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 2,
+  "graficos_empilhados": true,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 16,
+   "motivos_h": 151,
+   "fiscal_h": 227
+  },
+  "vazam": [
+   "table.tabela +462px",
+   "thead +462px",
+   "tr +462px",
+   "th.num +37px",
+   "button.tabela-ordenar +37px",
+   "span.tabela-seta +25px",
+   "th.num +117px",
+   "button.tabela-ordenar +117px"
+  ],
+  "tema": "light",
+  "overflow": false,
+  "arquivo": "fora-aberto_claro_390.png",
+  "console": []
+ },
+ "fora-aberto_claro_1440": {
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 3118,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 8,
+  "graficos_empilhados": false,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 728,
+   "motivos_h": 287,
+   "fiscal_h": 287
+  },
+  "vazam": [],
+  "tema": "light",
+  "overflow": false,
+  "arquivo": "fora-aberto_claro_1440.png",
+  "console": []
+ },
+ "fora-aberto_escuro_390": {
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 3954,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 2,
+  "graficos_empilhados": true,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 16,
+   "motivos_h": 151,
+   "fiscal_h": 227
+  },
+  "vazam": [
+   "table.tabela +462px",
+   "thead +462px",
+   "tr +462px",
+   "th.num +37px",
+   "button.tabela-ordenar +37px",
+   "span.tabela-seta +25px",
+   "th.num +117px",
+   "button.tabela-ordenar +117px"
+  ],
+  "tema": "dark",
+  "overflow": false,
+  "arquivo": "fora-aberto_escuro_390.png",
+  "console": []
+ },
+ "fora-aberto_escuro_1440": {
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 3118,
+  "estado_dados": "ok",
+  "indicadores_filhos": 7,
+  "indicadores_colunas": 8,
+  "graficos_empilhados": false,
+  "graficos": {
+   "motivos_left": 16,
+   "fiscal_left": 728,
+   "motivos_h": 287,
+   "fiscal_h": 287
+  },
+  "vazam": [],
+  "tema": "dark",
+  "overflow": false,
+  "arquivo": "fora-aberto_escuro_1440.png",
+  "console": []
+ },
+ "_resumo": {
+  "capturas": 30,
+  "falhas": [],
+  "id_detalhe": "P0004"
+ }
+}

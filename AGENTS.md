@@ -42,6 +42,7 @@ Detalhes do produto, dados, regras de cálculo e decisões: `PRD.md` (leia a se�
 <!-- Armadilhas e convenções técnicas aprendidas neste projeto, uma linha cada. Regra de negócio vai no PRD.md. -->
 - Uma fase por vez: só comece a próxima funcionalidade (F1→F5) após o aceite da anterior pelo responsável; antes de cada fase, confira as *Perguntas em aberto* do `PRD.md` que ela depende e peça o que faltar.
 - A planilha de programação (Google Sheets) é somente leitura: nenhum script, fórmula, aba ou permissão dela é alterado; o Apps Script só lê.
+- Uma branch por fase, criada a partir da `main` atualizada, com nome `feat/f<N>-<assunto-kebab>` (ex.: `feat/f1-prototipo-execucao`). Todo o trabalho da fase (código, PRD, plano) fica nela; `plano.json` › `branch` registra o nome. Nada de commit direto na `main`; a fase só entra na `main` após o aceite do responsável, por merge feito por ele (push e merge só com confirmação).
 - Segredos (token do bot do Telegram, `service_role`, token do webhook) só em variáveis de ambiente da hospedagem e no `.env` local; nunca no front, no git ou em logs.
 - Fuso America/Belem (UTC−3) em todo cálculo de data e horário de corte; datas na tela em dd/mm/aaaa.
 - Interface em português, com os nomes de status exatos: Executada, Parcial, Não executada, Sem retorno, Aguardando.

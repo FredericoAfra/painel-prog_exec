@@ -33,14 +33,14 @@ Deu certo quando: os superiores aprovam o protótipo (F1) e, com dados reais, um
 ## Fontes de dados
 | Fonte | Dono | Acesso | Grão (1 linha = ?) | Atualização |
 |---|---|---|---|---|
-| Programação (Google Sheets) | Programação de obras | **Somente leitura**; Apps Script próprio copia para `programacao` | data × equipe × obra | a cada 15 min (sugestão) |
+| Programação (Google Sheets) | Programação de obras | **Somente leitura**; Apps Script próprio copia para `programacao` | data × equipe × obra (colunas DATA × EQUIPE × NOTA, D15) | a cada 15 min (sugestão) |
 | Reports do Telegram (grupo) | Equipes de campo | Bot no grupo → função serverless → `telegram_mensagens` → leitor do modelo → `reports_execucao` | 1 mensagem = 1 report de obra (a confirmar com o modelo fixo) | tempo real |
 | Base do sistema (tempos de turno) | Sistema da empresa | Tela de importação do arquivo extraído do site | equipe × dia (turno) | diária; formato a confirmar (F4) |
 | Planilha de equipes (Excel) | Responsável do projeto | Importação inicial; depois telas de cadastro | equipe × fiscal × período de vigência | sob demanda |
 
 Chaves comuns:
 - **Equipe:** prefixo oficial. `equipe_alias` traduz cada forma como a equipe aparece numa fonte para o prefixo.
-- **Obra:** código único, igual na programação e no report do Telegram (D3).
+- **Obra:** código único, igual na programação e no report do Telegram (D3). Na programação é a coluna **NOTA** (D15).
 
 ### Modelo de dados (alvo das F2–F5)
 | Tabela | Conteúdo | Chave e regras |
@@ -49,7 +49,7 @@ Chaves comuns:
 | `fiscais` | Nome, contato, ativo | Nome único |
 | `equipe_fiscal` | Equipe, fiscal, início, fim | Um fiscal vigente por equipe em cada data; troca fecha o período anterior (R8) |
 | `equipe_alias` | Nome da equipe em cada fonte → prefixo oficial | Único por fonte e nome |
-| `programacao` | Data, equipe, código da obra, demais colunas originais, aba e linha de origem | Única por (data, equipe, obra); linha que some da planilha recebe `removida_em` e não é apagada |
+| `programacao` | Data, equipe, código da obra (NOTA), demais colunas originais (D15), aba e linha de origem | Única por (data, equipe, obra); linha que some da planilha recebe `removida_em` e não é apagada |
 | `telegram_mensagens` | Mensagem bruta: id, grupo, autor, texto, data e hora, situação da leitura | Guarda tudo, inclusive o que o leitor não entendeu |
 | `reports_execucao` | Data, equipe, obra, status informado, motivo, observação | Ligado à mensagem de origem; edição da mensagem atualiza o report |
 | `report_itens` | Itens executados e quantidades de cada report | Base da produção (F5) |
@@ -66,7 +66,16 @@ View `v_execucao_programacao`: uma linha por obra programada (sem removidas), co
 
 ### F1 — Protótipo visual do Painel de Execução (planejada) — prioridade da gestão
 - **O quê:** página navegável `execucao.html`, com dados fictícios num arquivo local e **sem banco**, para os superiores validarem layout e indicadores antes de qualquer integração. Mesmo visual do painel de metas (cores, fontes, claro e escuro). Seções e interações em *Telas e seções*.
-- **Dados fictícios:** 4 semanas, 20 a 30 equipes, 5 fiscais, os 10 motivos. Distribuição aproximada: 70% Executadas, 8% Parciais, 15% Não executadas, 7% Sem retorno. Incluir 1 equipe sem fiscal e 3 obras fora da programação, obras programadas em vários dias e para mais de uma equipe, e Parciais dos dois tipos (com e sem programação posterior, D9). Se a amostra da programação chegar antes, usar as colunas reais (P1).
+- **Dados fictícios:** 4 semanas, 20 a 30 equipes, 5 fiscais, os 10 motivos. Distribuição aproximada: 70% Executadas, 8% Parciais, 15% Não executadas, 7% Sem retorno. Incluir 1 equipe sem fiscal e 3 obras fora da programação, obras programadas em vários dias e para mais de uma equipe, e Parciais dos dois tipos (com e sem programação posterior, D9). Cada linha programada traz as colunas reais da programação (D15) com valores inventados. Gerados por script versionado com semente fixa (os dados fictícios podem ir ao git); toda equipe é considerada disponível em todos os dias (P15).
+- **Premissas da F1 (provisórias; ajustáveis no aceite por `docs/pedidos-de-alteracao.md`):**
+  - Data de referência (o "agora" do painel) fixa nos dados fictícios: 09/12/2026 10:00 (America/Belem). Os dados vão de 16/11/2026 a 12/12/2026 (seg–sáb); as linhas depois da data de referência existem só para a regra D9 e nenhum período passa da data de referência (na F1 elas ficam Aguardando).
+  - Períodos e período anterior conforme as definições provisórias da R11.
+  - Tabela por equipe: uma linha por equipe × fiscal vigente (a equipe que trocou de fiscal no período aparece em duas linhas, R8), com linha de total igual aos indicadores.
+  - O cartão Programadas mostra "N aguardando" quando houver (Aguardando não tem cartão próprio e não entra nas colunas da tabela por equipe).
+  - As listas de fiscal e equipe dos filtros não se restringem uma à outra; combinação sem obras mostra "sem dados no filtro".
+  - Faixa visível "Protótipo — dados fictícios"; "última atualização" vem dos dados fictícios.
+  - CSV: separador `;`, UTF-8 com BOM, decimal com vírgula, datas dd/mm/aaaa (abre direto no Excel em português).
+- **Plano:** `plano/PLANO.md` (branch `feat/f1-prototipo-execucao`, D18).
 - **Exemplos:**
   - Filtro "Fiscal = F2" + clique no motivo "Chuva" → todos os indicadores, gráficos e tabelas mostram só obras de equipes do F2 com motivo Chuva; o total da tabela por equipe = Não executadas do indicador.
   - Período "semana" com 100 programadas, 70 executadas, 8 parciais, 15 não executadas, 7 sem retorno → Aderência 70,0% e Cobertura 93,0% (R4, R5).
@@ -78,7 +87,7 @@ View `v_execucao_programacao`: uma linha por obra programada (sem removidas), co
   - Capturas em celular e desktop, temas claro e escuro, sem overflow; no celular, indicadores em 2 colunas e gráficos empilhados.
   - Estados de carregando, sem dados e erro existem e podem ser exibidos.
   - Nenhuma chamada ao Supabase; os dados entram por uma camada de dados única, que é a única coisa a trocar na F2.
-  - Exportação CSV e XLSX das tabelas.
+  - Exportação CSV e XLSX das tabelas, com os filtros, a busca e a ordenação em uso; XLSX pela SheetJS Community Edition copiada para `web/vendor/` (D16), sem CDN.
   - `comUsuario`: o responsável do projeto aprova layout e indicadores (D14), com os ajustes pedidos registrados em `docs/pedidos-de-alteracao.md` (template) e, se mudarem regra, em *Decisões*. A validação com os superiores fica a cargo do responsável.
 
 ### F2 — Base de dados e programação real (planejada)
@@ -139,12 +148,18 @@ View `v_execucao_programacao`: uma linha por obra programada (sem removidas), co
   Horário de corte: sugestão 8h do dia seguinte (P2). Ex.: obra programada para 10/12, sem report → Aguardando até 11/12 às 07:59, Sem retorno a partir de 11/12 às 08:00 (America/Belem).
 - **R4 — Mais de um report da mesma obra no dia:** vale o mais recente. Ex.: 09:00 Parcial, 16:00 Executada → Executada.
 - **R5 — Aderência (%)** = (Executadas + Parciais aderentes) ÷ Programadas × 100 (**regra provisória, D9; será revisada, P3**). Parcial aderente = a obra ainda tem outro dia programado **depois** daquela data (para qualquer equipe); Parcial sem programação posterior **não** é aderente (conta 0, pois o programador terá de reprogramar a obra). Parciais continuam aparecendo separadas nos indicadores. Ex.: 70 Executadas + 5 Parciais com programação futura, em 100 programadas → 75,0%. Borda: Programadas = 0 → "—", não 0% nem NaN. Atenção: a classificação de uma Parcial pode mudar depois, quando o programador incluir novo dia; o número do período recalcula (a view calcula na hora, não guarda).
-- **R6 — Cobertura de report (%)** = (Programadas − Sem retorno) ÷ Programadas × 100. Mede a disciplina de report, não a execução. Ex.: (100 − 7) ÷ 100 = 93,0%. Aguardando conta como coberto? → P4. Borda: Programadas = 0 → "—".
+- **R6 — Cobertura de report (%)** = (Programadas − Sem retorno) ÷ Programadas × 100. Mede a disciplina de report, não a execução. Ex.: (100 − 7) ÷ 100 = 93,0%. Aguardando conta como coberto (D17): só Sem retorno é descontado. Borda: Programadas = 0 → "—".
 - **R7 — Motivos:** quantidade e % sobre as Não executadas. Ex.: 15 não executadas, 6 por chuva → 40,0%. "Outros" exige observação.
 - **R8 — Atribuição ao fiscal:** pela vigência equipe–fiscal na data da obra (não o fiscal atual). Equipe sem fiscal vigente → "Sem fiscal" e alerta. Ex.: EQ 05 passa do F1 para o F2 em 15/12; obra de 14/12 conta para o F1, obra de 15/12 para o F2.
 - **R9 — Executadas fora da programação:** reports de obras que não estavam programadas para aquela equipe naquela data. Lista à parte; não entram em Programadas nem na aderência. Obra executada em data diferente da programada → P3.
 - **R10 — Produção (F5):** itens = soma das quantidades por item; R$ = soma de quantidade × preço unitário vigente na data do report. Valores gerenciais, não são medição oficial.
-- **R11 — Variação contra o período anterior:** cada indicador compara com o período imediatamente anterior de mesma duração. Ex.: semana 08–14/12 contra 01–07/12. (Definição de "mesma duração" para o período personalizado → P4.)
+- **R11 — Variação contra o período anterior:** cada indicador compara com o período imediatamente anterior de mesma duração. Ex.: semana 08–14/12 contra 01–07/12. Usa os mesmos filtros de fiscal, equipe, status e motivo; só o período muda.
+  Definições **provisórias** (P4; confirmar no aceite da F1), sempre até a data de referência:
+  - hoje → contra ontem; ontem → contra anteontem.
+  - semana = de segunda até a data de referência, na semana de segunda a domingo que a contém; contra os mesmos dias da semana anterior. Ex.: quarta 09/12/2026 → 07–09/12 contra 30/11–02/12.
+  - mês = do dia 1 até a data de referência; contra os mesmos dias do mês anterior (limitado ao último dia dele). Ex.: 01–09/12 contra 01–09/11.
+  - personalizado de N dias → os N dias imediatamente anteriores ao início (mesma duração). Ex.: 16–22/11 contra 09–15/11.
+  - Exibição: contagens com a diferença absoluta (ex.: +5); percentuais com a diferença em pontos percentuais, 1 casa (ex.: +2,3 p.p.). Período anterior com Programadas = 0 → variação "—".
 
 Lista inicial de motivos de não execução (a validar, P2):
 1. Chuva ou condição climática
@@ -170,7 +185,7 @@ Lista inicial de motivos de não execução (a validar, P2):
 8. **Obras não executadas e sem retorno:** data, equipe, fiscal, código da obra, status, motivo, observação, trecho do report; busca por código.
 9. **Executadas fora da programação:** lista curta e recolhível (R9).
 
-Interações: clicar num motivo, fiscal ou equipe filtra a página inteira; clicar numa obra abre o detalhe (linha da programação + report original); tabelas exportam CSV e XLSX.
+Interações: clicar num motivo, fiscal ou equipe filtra a página inteira (clicar de novo desfaz); clicar numa obra abre o detalhe (linha da programação com as colunas de D15 + report original + correção, se houver); tabelas exportam CSV e XLSX.
 Estados: carregando, sem dados no filtro, erro. Celular: indicadores em 2 colunas e gráficos empilhados.
 Interface em português; datas dd/mm/aaaa; fuso America/Belem.
 
@@ -230,6 +245,10 @@ Painéis futuros, com os mesmos filtros: Tempos de Turno (F4), Produção e Rank
 | D13 | 09/12/2026 | Quem aprova os pedidos da F7 é um **perfil novo de aprovador** (ex.: gestor ou coordenador de fiscais), distinto de leitor, contribuidor e administrador. Quem ocupa o papel: P13 | Resposta do responsável; não sobrecarrega o administrador |
 | D14 | 09/12/2026 | O responsável do projeto dá o aceite de cada fase e faz sozinho os pedidos de alteração, sem rito formal; os pedidos usam o template curto de `docs/pedidos-de-alteracao.md` | Resposta do responsável; evita burocracia |
 | D11 | 09/12/2026 | O fiscal pode enviar por bot do Telegram uma **solicitação de alteração da produção** (o que a equipe fez naquela obra naquele dia: itens e quantidades), informando código da equipe + código do projeto — ver F7. A correção de status e motivo segue como na F3 | Resposta do responsável; "produção" = itens executados, não um setor. Detalhes em P13 |
+| D15 | 09/12/2026 | O código da obra na programação é a coluna **NOTA**. Colunas da programação (template `template-prog.xlsx`, fora do git): DATA, SEMANA, NOTA, STATUS, POSTE, INTERVENÇAO, PEP, DESCRIÇÃO, LOCALIDADE, EQUIPE, CLIENTES ATENDIDOS, OBSERVAÇÃO. A F1 usa essas colunas com valores fictícios; a coluna STATUS da planilha não é o status de execução (R3) | Resposta do responsável com o template; responde em parte P1 |
+| D16 | 09/12/2026 | Exportação XLSX com a SheetJS Community Edition **0.20.3** (licença Apache-2.0), copiada para `web/vendor/sheetjs/` com a licença e o SHA-256 registrados; nada de CDN em tempo de execução. Versão e licença conferidas em `cdn.sheetjs.com/xlsx-latest/package/package.json` em 09/12/2026 (o pacote `xlsx` do npm está desatualizado) | Fecha P7: o painel de metas não tem biblioteca XLSX; arquivo local funciona sem rede |
+| D17 | 09/12/2026 | Aguardando conta como coberto na Cobertura de report; a fórmula da R6 não muda | Resposta do responsável; fecha a primeira parte de P4 |
+| D18 | 09/12/2026 | Uma branch por fase, criada da `main` atualizada, com nome `feat/f<N>-<assunto-kebab>` (F1: `feat/f1-prototipo-execucao`); nada de commit direto na `main`; a fase só entra na `main` após o aceite, por merge feito pelo responsável | Regra do responsável (também no `AGENTS.md`) |
 
 ## Glossário
 - **Programação** — planilha com o que cada equipe deve executar em cada dia.
@@ -241,15 +260,19 @@ Painéis futuros, com os mesmos filtros: Tempos de Turno (F4), Produção e Rank
 - **Executada fora da programação** — R9.
 - **Fila de revisão** — mensagens que o leitor do modelo não conseguiu ler, para o fiscal tratar.
 - **Painel de metas** — painel de produtividade existente (`painel-indicadores`, a confirmar em P5).
+- **NOTA** — coluna da programação com o código da obra (D15).
+- **STATUS (coluna da programação)** — campo original da planilha; não é o status de execução (R3) e só aparece no detalhe da obra.
+- **Data de referência** — o "agora" usado nos cálculos de período e de status; na F1 é fixa e vem dos dados fictícios.
+- **Disponibilidade da equipe** — se a equipe podia trabalhar no dia (folga, férias, desmobilização); ainda não prevista (P15).
 
 ## Perguntas em aberto
-- **P1 — Amostra da programação** (responsável do projeto; F1 desejável, F2): print ou export de alguns dias — abas, colunas, como equipe e obra aparecem, se há cancelamento.
+- **P1 — Amostra da programação** (responsável do projeto; F2): **respondida em parte (D15)** — colunas e NOTA como código da obra. Ainda aberto: abas (uma por mês? por semana?), como a EQUIPE aparece (prefixo oficial ou outro nome), significado e valores das colunas SEMANA e STATUS, se há cancelamento e como aparece.
 - **P2 — Regras da gestão** (F1): horário de corte do Sem retorno (sugestão 8h do dia seguinte); lista oficial de motivos (pode começar com a sugerida).
 - **P3 — Parcial e datas** (gestão; F1): Parcial: regra provisória em D9/R5, revisão adiada por decisão do responsável. Ainda aberto: como tratar obra executada em data diferente da programada (conta como executada, fora da programação ou as duas)?
-- **P4 — Detalhes de cálculo** (gestão; F1): Aguardando conta como coberto na cobertura de report? Qual é o "período anterior" de um período personalizado?
+- **P4 — Detalhes de cálculo** (gestão; F1): Aguardando conta como coberto — **fechado (D17)**. Ainda aberto: "período anterior" do personalizado (sugestão provisória na R11: mesma duração, imediatamente anterior), definições provisórias de semana e mês (R11) e como contar obras programadas para datas futuras (na F1 nenhum período passa da data de referência).
 - **P5 — Painel de metas e hospedagem:** o "painel de metas" é o `painel-indicadores`? Ele publica na **Vercel**, mas o PRD original fala em Netlify (funções para o webhook e o sync). Usar o mesmo projeto Supabase e a mesma tabela `equipes`?
 - **P6 — Login e perfis:** o PRD original diz que os perfis são os mesmos do painel de metas (Supabase Auth com RLS), mas o painel de metas hoje só tem leitura anônima e nenhum login. Criar Auth e perfis neste projeto?
-- **P7 — Exportação XLSX:** o PRD original pede "a biblioteca já usada no painel de metas", mas não foi encontrada biblioteca XLSX no `painel-indicadores/web`. Qual usar?
+- **P7 — Exportação XLSX:** **fechada (D16)** — SheetJS Community Edition local em `web/vendor/`.
 - **P8 — Modelo fixo do report** e 3 a 5 reports reais (responsável; F1 desejável, F3).
 - **P9 — Planilha de equipes e fiscais (Excel)** (responsável; F2).
 - **P10 — Conta Google com leitura da programação** para o Apps Script (responsável; F2).
@@ -257,3 +280,4 @@ Painéis futuros, com os mesmos filtros: Tempos de Turno (F4), Produção e Rank
 - **P13 — Bot de solicitações de alteração da produção (F7):** a alteração é aplicada na hora pelo bot (com auditoria) ou só depois de aprovada por alguém (quem)? A mensagem traz equipe + obra + data + itens e quantidades novos, e justificativa? Por que o fiscal altera a produção: o report da equipe veio errado ou incompleto? Ele também altera o status por esse bot ou só pela tela (F3)?
 - **P14 — Produção em obra de vários dias (F5):** se o report de cada dia traz as quantidades só daquele dia, a produção soma sem duplicar; se traz o acumulado, duplica. Qual é o caso (P8/P12)?
 - **P12 — Preços e itens:** fonte dos preços e se os reports trazem itens e quantidades (responsável e gestão; F5).
+- **P15 — Disponibilidade das equipes** (responsável; avaliar na F2 junto com P9): folga, férias e desmobilização não são previstas; hoje `equipes` só tem `ativa`. Opção sugerida a avaliar: tabela `equipe_indisponibilidade` (equipe, início, fim, motivo), com impacto em R3 (dia indisponível não gera Sem retorno?), R5 e R6 (sai do denominador?). Na F1 toda equipe é considerada disponível em todos os dias.

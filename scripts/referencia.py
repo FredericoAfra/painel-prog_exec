@@ -1,0 +1,649 @@
+"""Cálculo de referência do Painel de Execução (F1).
+
+Fonte da verdade dos números da tela, escrita a partir do PRD (R1–R11, D9, D17 e
+definições provisórias da R11), de forma independente do JS (não lê web/js/).
+
+Uso:
+  python scripts/referencia.py                 calcula os cenários e grava testes/gabarito.json
+  python scripts/referencia.py --checar        recalcula e compara com o gabarito gravado (sai 1 se diferir)
+  python scripts/referencia.py --validar       confere os dados fictícios contra as regras e a
+                                               coerência interna de cada cenário (sai 1 se falhar)
+  python scripts/referencia.py --resumo NOME   imprime os indicadores do cenário em português
+
+Só biblioteca padrão. Datas são civis ('AAAA-MM-DD'); horários sempre com -03:00 (America/Belem).
+"""
+from __future__ import annotations
+
+import calendar
+import hashlib
+import json
+import sys
+from datetime import date, datetime, time, timedelta, timezone
+from fractions import Fraction
+from pathlib import Path
+from urllib.parse import quote
+
+RAIZ = Path(__file__).resolve().parent.parent
+ARQ_DADOS = RAIZ / "web" / "ficticio" / "dados_ficticios.js"
+ARQ_CENARIOS = RAIZ / "testes" / "cenarios.json"
+ARQ_GABARITO = RAIZ / "testes" / "gabarito.json"
+
+PREFIXO_JS = "window.DADOS_FICTICIOS = "
+FUSO = timezone(timedelta(hours=-3))  # America/Belem, sem horário de verão
+HORA_CORTE = time(8, 0)  # R3/P2/D10: 08:00 do dia seguinte
+
+# Status: rótulo exato (R3) -> código (PLANO.md › Convenções)
+STATUS = {
+    "Executada": "executada",
+    "Parcial": "parcial",
+    "Não executada": "nao_executada",
+    "Sem retorno": "sem_retorno",
+    "Aguardando": "aguardando",
+}
+CODIGOS = list(STATUS.values())
+STATUS_INFORMADOS = {"Executada", "Parcial", "Não executada"}  # report/correção nunca é automático
+COLUNAS_D15 = ["DATA", "SEMANA", "NOTA", "STATUS", "POSTE", "INTERVENÇAO", "PEP", "DESCRIÇÃO",
+               "LOCALIDADE", "EQUIPE", "CLIENTES ATENDIDOS", "OBSERVAÇÃO"]
+ORDEM_HASH = ["p", "ini", "fim", "fis", "eq", "st", "mot", "det"]
+SEGUROS_URI = "!'()*-._~"
+CHAVES_IND = ["programadas", "executadas", "parciais", "nao_executadas", "sem_retorno", "aguardando",
+              "parciais_aderentes", "aderencia", "cobertura"]
+COLUNAS_EQ = ["programadas", "executadas", "parciais", "nao_executadas", "sem_retorno", "aderencia"]
+
+
+# ----------------------------------------------------------------------------- leitura
+def ler_texto_dados() -> str:
+    return ARQ_DADOS.read_text(encoding="utf-8")
+
+
+def ler_dados(texto: str | None = None) -> dict:
+    t = (texto if texto is not None else ler_texto_dados()).lstrip("﻿").strip()
+    if not t.startswith(PREFIXO_JS):
+        raise SystemExit(f"{ARQ_DADOS}: não começa com '{PREFIXO_JS}'")
+    t = t[len(PREFIXO_JS):].rstrip()
+    if t.endswith(";"):
+        t = t[:-1]
+    return json.loads(t)
+
+
+def sha256_dados(texto: str) -> str:
+    # Normaliza CRLF -> LF para o hash não mudar com o autocrlf do git no Windows.
+    return hashlib.sha256(texto.replace("\r\n", "\n").encode("utf-8")).hexdigest()
+
+
+def ler_cenarios() -> list[dict]:
+    return json.loads(ARQ_CENARIOS.read_text(encoding="utf-8"))["cenarios"]
+
+
+def d(s: str) -> date:
+    return date.fromisoformat(s)
+
+
+def referencia_data(dados: dict) -> date:
+    return d(dados["meta"]["referencia"][:10])
+
+
+def referencia_hora(dados: dict) -> datetime:
+    return datetime.fromisoformat(dados["meta"]["referencia"])
+
+
+# ----------------------------------------------------------------------------- período (R11 provisória)
+def resolver_periodo(filtros: dict, ref: date) -> tuple[tuple[date, date], tuple[date, date]]:
+    """Devolve ((ini, fim), (ini_ant, fim_ant)) conforme as definições provisórias da R11."""
+    p = filtros.get("p", "semana")
+    um = timedelta(days=1)
+    if p == "hoje":
+        ini = fim = ref
+        ant = (ref - um, ref - um)
+    elif p == "ontem":
+        ini = fim = ref - um
+        ant = (ini - um, ini - um)
+    elif p == "semana":
+        ini = ref - timedelta(days=ref.weekday())  # segunda-feira (semana seg–dom)
+        fim = ref
+        ant = (ini - timedelta(days=7), fim - timedelta(days=7))
+    elif p == "mes":
+        ini = ref.replace(day=1)
+        fim = ref
+        ult_ant = ini - um
+        ant = (ult_ant.replace(day=1), ult_ant.replace(day=min(ref.day, ult_ant.day)))
+    elif p == "pers":
+        ini, fim = d(filtros["ini"]), d(filtros["fim"])
+        if ini > fim or fim > ref:
+            raise ValueError(f"período personalizado inválido: {ini}..{fim} (referência {ref})")
+        n = (fim - ini).days + 1
+        ant = (ini - timedelta(days=n), ini - um)
+    else:
+        raise ValueError(f"período desconhecido: {p!r}")
+    return (ini, fim), ant
+
+
+def dias(ini: date, fim: date) -> list[date]:
+    return [ini + timedelta(days=i) for i in range((fim - ini).days + 1)]
+
+
+# ----------------------------------------------------------------------------- filtros (E)
+def passa(linha: dict, filtros: dict, ini: date, fim: date) -> bool:
+    if not (ini <= d(linha["data"]) <= fim):
+        return False
+    fis = filtros.get("fis")
+    if fis is not None:
+        if fis == "sem":
+            if linha["fiscal"] is not None:
+                return False
+        elif linha["fiscal"] != fis:
+            return False
+    eq = filtros.get("eq")
+    if eq is not None and linha["equipe"] != eq:
+        return False
+    st = filtros.get("st")
+    if st is not None and STATUS[linha["status"]] != st:
+        return False
+    mot = filtros.get("mot")
+    if mot is not None and linha["motivo_id"] != int(mot):
+        return False
+    return True
+
+
+def filtrar(linhas: list[dict], filtros: dict, ini: date, fim: date) -> list[dict]:
+    return [l for l in linhas if passa(l, filtros, ini, fim)]
+
+
+# ----------------------------------------------------------------------------- métricas
+def pct(num: int, den: int) -> float | None:
+    return None if den == 0 else num / den * 100
+
+
+def contar(linhas: list[dict]) -> dict:
+    c = {k: 0 for k in CODIGOS}
+    for l in linhas:
+        c[STATUS[l["status"]]] += 1
+    return c
+
+
+def indicadores(linhas: list[dict]) -> dict:
+    c = contar(linhas)
+    prog = len(linhas)
+    # R5/D9: Parcial aderente = Parcial cuja obra tem outro dia programado depois (qualquer equipe)
+    par_ader = sum(1 for l in linhas if l["status"] == "Parcial" and l["tem_programacao_posterior"])
+    return {
+        "programadas": prog,
+        "executadas": c["executada"],
+        "parciais": c["parcial"],
+        "nao_executadas": c["nao_executada"],
+        "sem_retorno": c["sem_retorno"],
+        "aguardando": c["aguardando"],
+        "parciais_aderentes": par_ader,
+        "aderencia": pct(c["executada"] + par_ader, prog),               # R5
+        "cobertura": pct(prog - c["sem_retorno"], prog),                 # R6 + D17 (Aguardando coberto)
+    }
+
+
+def chave_fiscal(f: str | None) -> str:
+    return "sem" if f is None else f
+
+
+def nome_fiscal(dados: dict, chave: str) -> str:
+    if chave == "sem":
+        return "Sem fiscal"
+    for f in dados["fiscais"]:
+        if f["id"] == chave:
+            return f["nome"]
+    return chave
+
+
+def fracao(num: int, den: int) -> Fraction | None:
+    return None if den == 0 else Fraction(num, den)
+
+
+def calcular_cenario(dados: dict, cen: dict) -> dict:
+    filtros = cen["filtros"]
+    ref = referencia_data(dados)
+    (ini, fim), (ai, af) = resolver_periodo(filtros, ref)
+    P = dados["programacao"]
+    atual = filtrar(P, filtros, ini, fim)
+    anterior = filtrar(P, filtros, ai, af)
+
+    # Status por dia: todos os dias do período, inclusive sem programação
+    spd = {}
+    for dia in dias(ini, fim):
+        spd[dia.isoformat()] = contar([l for l in atual if l["data"] == dia.isoformat()])
+
+    # Motivos (R7): sobre as Não executadas; só qtd > 0; qtd desc, id asc
+    nao_exec = [l for l in atual if l["status"] == "Não executada"]
+    qtd: dict[int, int] = {}
+    for l in nao_exec:
+        qtd[l["motivo_id"]] = qtd.get(l["motivo_id"], 0) + 1
+    motivos = [{"motivo_id": m, "qtd": q, "pct": pct(q, len(nao_exec))}
+               for m, q in sorted(qtd.items(), key=lambda x: (-x[1], x[0]))]
+
+    # Aderência por fiscal (R8: fiscal vigente na data, já na linha); só fiscais com programadas
+    grupos_f: dict[str, list[dict]] = {}
+    for l in atual:
+        grupos_f.setdefault(chave_fiscal(l["fiscal"]), []).append(l)
+    ader_f = []
+    for chave, ls in grupos_f.items():
+        ind = indicadores(ls)
+        ader_f.append({"fiscal": chave, "programadas": ind["programadas"],
+                       "aderentes": ind["executadas"] + ind["parciais_aderentes"],
+                       "aderencia": ind["aderencia"]})
+
+    def ordem_fiscal(x):
+        fr = fracao(x["aderentes"], x["programadas"])
+        return (fr is None, -(fr or 0), -x["programadas"], nome_fiscal(dados, x["fiscal"]))
+    ader_f.sort(key=ordem_fiscal)
+
+    # Tabela por equipe: uma linha por equipe × fiscal (premissa F1); Aguardando fora das colunas
+    grupos_e: dict[tuple[str, str], list[dict]] = {}
+    for l in atual:
+        grupos_e.setdefault((l["equipe"], chave_fiscal(l["fiscal"])), []).append(l)
+    equipes = []
+    for (eq, fis) in sorted(grupos_e):
+        ind = indicadores(grupos_e[(eq, fis)])
+        equipes.append({"equipe": eq, "fiscal": fis, **{k: ind[k] for k in COLUNAS_EQ}})
+    ind_atual = indicadores(atual)
+    equipes_total = {k: ind_atual[k] for k in COLUNAS_EQ}
+
+    # Pendentes: Não executada e Sem retorno; data desc, equipe asc, obra asc
+    pend = [l for l in atual if l["status"] in ("Não executada", "Sem retorno")]
+    pend.sort(key=lambda l: l["obra"])
+    pend.sort(key=lambda l: l["equipe"])
+    pend.sort(key=lambda l: l["data"], reverse=True)
+
+    # Fora da programação (R9): mesmos filtros; status do próprio item; motivo null
+    fora = [{**r, "motivo_id": None} for r in dados["fora_programacao"]]
+    fora = filtrar(fora, filtros, ini, fim)
+    fora.sort(key=lambda l: l["obra"])
+    fora.sort(key=lambda l: l["equipe"])
+    fora.sort(key=lambda l: l["data"], reverse=True)
+
+    return {
+        "nome": cen["nome"],
+        "filtros": filtros,
+        "hash": montar_hash(filtros),
+        "periodo": {"inicio": ini.isoformat(), "fim": fim.isoformat()},
+        "anterior": {"inicio": ai.isoformat(), "fim": af.isoformat()},
+        "indicadores": ind_atual,
+        "indicadores_anterior": indicadores(anterior),
+        "status_por_dia": spd,
+        "motivos": motivos,
+        "aderencia_fiscal": ader_f,
+        "equipes": equipes,
+        "equipes_total": equipes_total,
+        "pendentes": [l["id"] for l in pend],
+        "fora_programacao": [r["id"] for r in fora],
+    }
+
+
+def montar_hash(filtros: dict) -> str:
+    partes = []
+    for k in ORDEM_HASH:
+        v = filtros.get(k)
+        if v is None or v == "":
+            continue
+        if k in ("ini", "fim") and filtros.get("p") != "pers":
+            continue
+        # mesmo conjunto preservado por encodeURIComponent: A–Z a–z 0–9 - _ . ! ~ * ' ( )
+        partes.append(f"{k}={quote(str(v), safe=SEGUROS_URI)}")
+    return "#" + "&".join(partes)
+
+
+def calcular_gabarito(texto: str, dados: dict, cenarios: list[dict]) -> dict:
+    return {
+        "sha256_dados": sha256_dados(texto),
+        "referencia": dados["meta"]["referencia"],
+        "cenarios": [calcular_cenario(dados, c) for c in cenarios],
+    }
+
+
+def serializar(g: dict) -> str:
+    return json.dumps(g, ensure_ascii=False, indent=1) + "\n"
+
+
+# ----------------------------------------------------------------------------- validação
+class Falhas:
+    def __init__(self):
+        self.itens: list[str] = []
+        self.ok = 0
+
+    def checar(self, cond: bool, msg: str):
+        if cond:
+            self.ok += 1
+        else:
+            self.itens.append(msg)
+
+
+def hora(s: str) -> datetime:
+    return datetime.fromisoformat(s)
+
+
+def vigente(dados: dict, equipe: str, dia: str) -> list[str]:
+    return [v["fiscal"] for v in dados["vigencias"]
+            if v["equipe"] == equipe and v["inicio"] <= dia and (v["fim"] is None or dia <= v["fim"])]
+
+
+def validar_dados(dados: dict, F: Falhas):
+    ref_h = referencia_hora(dados)
+    F.checar(dados["meta"]["referencia"].endswith("-03:00"), "meta.referencia sem -03:00")
+    motivos = {m["id"]: m for m in dados["motivos"]}
+    fiscais = {f["id"] for f in dados["fiscais"]}
+    equipes = {e["prefixo"] for e in dados["equipes"]}
+
+    # Vigências: sem sobreposição por equipe; fiscal conhecido
+    por_eq: dict[str, list[dict]] = {}
+    for v in dados["vigencias"]:
+        F.checar(v["fiscal"] in fiscais, f"vigência com fiscal desconhecido: {v}")
+        F.checar(v["equipe"] in equipes, f"vigência com equipe desconhecida: {v}")
+        F.checar(v["fim"] is None or v["inicio"] <= v["fim"], f"vigência com fim < início: {v}")
+        por_eq.setdefault(v["equipe"], []).append(v)
+    for eq, vs in por_eq.items():
+        vs = sorted(vs, key=lambda v: v["inicio"])
+        for a, b in zip(vs, vs[1:]):
+            F.checar(a["fim"] is not None and a["fim"] < b["inicio"], f"vigências sobrepostas em {eq}: {a} × {b}")
+
+    def checar_motivo(obj: dict, onde: str):
+        st, mid, obs = obj["status"], obj["motivo_id"], obj.get("observacao") or ""
+        if st == "Não executada":
+            F.checar(mid in motivos, f"{onde}: Não executada sem motivo válido ({mid})")
+            if mid in motivos and motivos[mid]["exige_observacao"]:
+                F.checar(obs.strip() != "", f"{onde}: motivo {mid} exige observação")
+        else:
+            F.checar(mid is None, f"{onde}: status {st} com motivo {mid}")
+
+    chaves = set()
+    ids = set()
+    for l in dados["programacao"]:
+        i = l["id"]
+        F.checar(i not in ids, f"id repetido: {i}")
+        ids.add(i)
+        k = (l["data"], l["equipe"], l["obra"])
+        F.checar(k not in chaves, f"{i}: (data, equipe, obra) repetido {k}")
+        chaves.add(k)
+        F.checar(l["status"] in STATUS, f"{i}: status fora da lista: {l['status']!r}")
+        F.checar(l["equipe"] in equipes, f"{i}: equipe desconhecida {l['equipe']}")
+
+        # R8: fiscal = vigência na data da obra; sem vigência -> null
+        vig = vigente(dados, l["equipe"], l["data"])
+        F.checar(len(vig) <= 1, f"{i}: mais de uma vigência em {l['data']}")
+        F.checar(l["fiscal"] == (vig[0] if vig else None), f"{i}: fiscal {l['fiscal']} ≠ vigência {vig}")
+
+        # R2/R4/R3: status final
+        for r in l["reports"]:
+            F.checar(r["em"].endswith("-03:00"), f"{i}: report sem -03:00")
+            F.checar(hora(r["em"]) <= ref_h, f"{i}: report depois da referência")
+            F.checar(r["em"][:10] >= l["data"], f"{i}: report antes do dia programado")
+            F.checar(r["status"] in STATUS_INFORMADOS, f"{i}: report com status {r['status']!r}")
+            checar_motivo(r, f"{i} report {r['em']}")
+        horas = [hora(r["em"]) for r in l["reports"]]
+        F.checar(len(set(horas)) == len(horas), f"{i}: dois reports no mesmo horário (R4 ambíguo)")
+        corr = l["correcao"]
+        if corr is not None:
+            F.checar(corr["em"].endswith("-03:00"), f"{i}: correção sem -03:00")
+            F.checar(hora(corr["em"]) <= ref_h, f"{i}: correção depois da referência")
+            F.checar(corr["status"] in STATUS_INFORMADOS, f"{i}: correção com status {corr['status']!r}")
+            F.checar(bool(corr.get("por")) and bool(corr.get("justificativa")), f"{i}: correção sem autor/justificativa")
+            checar_motivo(corr, f"{i} correção")
+            esperado = (corr["status"], corr["motivo_id"], corr.get("observacao") or "", "correção")
+        elif l["reports"]:
+            r = max(l["reports"], key=lambda r: hora(r["em"]))
+            esperado = (r["status"], r["motivo_id"], r.get("observacao") or "", "report")
+        else:
+            corte = datetime.combine(d(l["data"]) + timedelta(days=1), HORA_CORTE, tzinfo=FUSO)
+            esperado = ("Sem retorno" if ref_h >= corte else "Aguardando", None, "", "automático")
+        obtido = (l["status"], l["motivo_id"], l.get("observacao") or "", l["origem"])
+        F.checar(obtido == esperado, f"{i}: (status, motivo, obs, origem) {obtido} ≠ esperado {esperado}")
+        checar_motivo(l, i)
+
+        # D15: colunas da programação
+        prog = l["prog"]
+        F.checar(list(prog.keys()) == COLUNAS_D15, f"{i}: colunas D15 diferentes: {list(prog.keys())}")
+        F.checar(prog.get("NOTA") == l["obra"], f"{i}: NOTA ≠ obra")
+        F.checar(prog.get("EQUIPE") == l["equipe"], f"{i}: EQUIPE ≠ equipe")
+        F.checar(prog.get("DATA") == d(l["data"]).strftime("%d/%m/%Y"), f"{i}: DATA ≠ data")
+
+    # D9: tem_programacao_posterior recalculado (qualquer equipe, data estritamente maior)
+    ultima: dict[str, str] = {}
+    for l in dados["programacao"]:
+        ultima[l["obra"]] = max(ultima.get(l["obra"], ""), l["data"])
+    for l in dados["programacao"]:
+        F.checar(l["tem_programacao_posterior"] == (ultima[l["obra"]] > l["data"]),
+                 f"{l['id']}: tem_programacao_posterior incoerente")
+
+    # R9: fora da programação não casa com linha programada (obra + data + equipe)
+    for r in dados["fora_programacao"]:
+        i = r["id"]
+        F.checar(i not in ids, f"id repetido: {i}")
+        ids.add(i)
+        F.checar((r["data"], r["equipe"], r["obra"]) not in chaves, f"{i}: está na programação (R9)")
+        F.checar(r["status"] in STATUS_INFORMADOS, f"{i}: status {r['status']!r}")
+        F.checar(r["motivo_id"] is None, f"{i}: fora da programação com motivo")
+        vig = vigente(dados, r["equipe"], r["data"])
+        F.checar(r["fiscal"] == (vig[0] if vig else None), f"{i}: fiscal {r['fiscal']} ≠ vigência {vig}")
+        F.checar(hora(r["report"]["em"]) <= ref_h, f"{i}: report depois da referência")
+
+    # Premissas da F1 sobre os dados fictícios (PRD › F1)
+    P = dados["programacao"]
+    F.checar(len(dados["fiscais"]) == 5, "F1: são 5 fiscais")
+    F.checar(len(dados["motivos"]) == 10, "F1: são 10 motivos")
+    F.checar(20 <= len(dados["equipes"]) <= 30, "F1: 20 a 30 equipes")
+    F.checar(len(dados["fora_programacao"]) == 3, "F1: 3 obras fora da programação")
+    F.checar(any(l["fiscal"] is None for l in P), "F1: falta equipe sem fiscal")
+    F.checar(any(l["status"] == "Parcial" and l["tem_programacao_posterior"] for l in P), "F1: falta Parcial aderente")
+    F.checar(any(l["status"] == "Parcial" and not l["tem_programacao_posterior"] for l in P), "F1: falta Parcial não aderente")
+    eqs_por_obra: dict[str, set] = {}
+    for l in P:
+        eqs_por_obra.setdefault(l["obra"], set()).add(l["equipe"])
+    F.checar(any(len(s) > 1 for s in eqs_por_obra.values()), "F1/D8: falta obra programada para mais de uma equipe")
+    F.checar(not any(l["data"] > referencia_data(dados).isoformat() and l["status"] != "Aguardando" for l in P),
+             "F1: linha depois da referência que não está Aguardando")
+
+
+def validar_cenario(c: dict, F: Falhas):
+    n = c["nome"]
+    for chave in ("indicadores", "indicadores_anterior"):
+        ind = c[chave]
+        soma = sum(ind[k] for k in ("executadas", "parciais", "nao_executadas", "sem_retorno", "aguardando"))
+        F.checar(soma == ind["programadas"], f"[{n}] {chave}: soma dos status ≠ programadas")
+        F.checar(ind["parciais_aderentes"] <= ind["parciais"], f"[{n}] {chave}: parciais_aderentes > parciais")
+        if ind["programadas"] == 0:
+            F.checar(ind["aderencia"] is None and ind["cobertura"] is None, f"[{n}] {chave}: % deveria ser null")
+        else:
+            for k in ("aderencia", "cobertura"):
+                F.checar(ind[k] is not None and 0 <= ind[k] <= 100, f"[{n}] {chave}.{k} fora de 0–100")
+    ind = c["indicadores"]
+    ini, fim = d(c["periodo"]["inicio"]), d(c["periodo"]["fim"])
+    F.checar(list(c["status_por_dia"]) == [x.isoformat() for x in dias(ini, fim)], f"[{n}] status_por_dia sem todos os dias")
+    for cod in CODIGOS:
+        chave_ind = {"executada": "executadas", "parcial": "parciais", "nao_executada": "nao_executadas",
+                     "sem_retorno": "sem_retorno", "aguardando": "aguardando"}[cod]
+        F.checar(sum(v[cod] for v in c["status_por_dia"].values()) == ind[chave_ind],
+                 f"[{n}] status_por_dia.{cod} ≠ indicadores.{chave_ind}")
+    F.checar(sum(sum(v.values()) for v in c["status_por_dia"].values()) == ind["programadas"],
+             f"[{n}] soma de status_por_dia ≠ programadas")
+    F.checar({k: ind[k] for k in COLUNAS_EQ} == c["equipes_total"], f"[{n}] equipes_total ≠ indicadores")
+    for k in COLUNAS_EQ[:-1]:
+        F.checar(sum(e[k] for e in c["equipes"]) == c["equipes_total"][k], f"[{n}] soma das equipes.{k} ≠ total")
+    F.checar(sum(m["qtd"] for m in c["motivos"]) == ind["nao_executadas"], f"[{n}] soma dos motivos ≠ nao_executadas")
+    if c["motivos"]:
+        F.checar(abs(sum(m["pct"] for m in c["motivos"]) - 100) < 1e-9, f"[{n}] % dos motivos não soma 100")
+    F.checar(all(m["qtd"] > 0 for m in c["motivos"]), f"[{n}] motivo com qtd 0")
+    F.checar(sum(f["programadas"] for f in c["aderencia_fiscal"]) == ind["programadas"],
+             f"[{n}] soma de aderencia_fiscal.programadas ≠ programadas")
+    F.checar(sum(f["aderentes"] for f in c["aderencia_fiscal"]) == ind["executadas"] + ind["parciais_aderentes"],
+             f"[{n}] soma de aderentes por fiscal ≠ executadas + parciais aderentes")
+    F.checar(len(c["pendentes"]) == ind["nao_executadas"] + ind["sem_retorno"], f"[{n}] pendentes ≠ não exec. + sem retorno")
+    F.checar(len(set(c["pendentes"])) == len(c["pendentes"]), f"[{n}] pendente repetido")
+
+
+EXPECTATIVAS_PLANO = ["padrao", "mes", "hoje", "ontem", "pers-tudo", "pers-inicio", "f2", "f2-chuva",
+                      "sem-fiscal", "eq05", "sem-retorno", "vazio"]
+
+
+def validar_expectativas(cens: dict, F: Falhas):
+    """Bordas que o plano exige que os cenários exercitem."""
+    F.checar(list(cens) == EXPECTATIVAS_PLANO, f"cenários ≠ lista do PLANO.md: {list(cens)}")
+    if "vazio" in cens:
+        v = cens["vazio"]["indicadores"]
+        F.checar(v["programadas"] == 0 and v["aderencia"] is None and v["cobertura"] is None,
+                 "[vazio] deveria ter programadas 0 e % null")
+    if "pers-inicio" in cens:
+        F.checar(cens["pers-inicio"]["indicadores_anterior"]["programadas"] == 0,
+                 "[pers-inicio] anterior deveria ter programadas 0")
+    if "f2-chuva" in cens:
+        c = cens["f2-chuva"]
+        F.checar(c["indicadores"]["nao_executadas"] > 0, "[f2-chuva] sem não executadas (cenário não exercita)")
+        F.checar(len(c["motivos"]) == 1 and c["motivos"][0]["motivo_id"] == 1 and c["motivos"][0]["pct"] == 100,
+                 "[f2-chuva] motivos deveria ter um único item (1) com pct 100")
+        F.checar(sum(e["nao_executadas"] for e in c["equipes"]) == c["indicadores"]["nao_executadas"],
+                 "[f2-chuva] total da tabela ≠ Não executadas")
+    if "eq05" in cens:
+        F.checar([(e["equipe"], e["fiscal"]) for e in cens["eq05"]["equipes"]] == [("EQ 05", "F1"), ("EQ 05", "F2")],
+                 "[eq05] deveria ter 2 linhas (EQ 05 × F1, EQ 05 × F2)")
+    if "sem-fiscal" in cens:
+        F.checar(cens["sem-fiscal"]["indicadores"]["programadas"] > 0, "[sem-fiscal] sem linhas")
+    if "pers-tudo" in cens:
+        F.checar(len(cens["pers-tudo"]["status_por_dia"]) == 24, "[pers-tudo] deveria ter 24 dias")
+    for nome in ("padrao", "hoje"):
+        if nome in cens:
+            F.checar(cens[nome]["indicadores"]["aguardando"] > 0, f"[{nome}] deveria ter Aguardando")
+    if "ontem" in cens:
+        F.checar(cens["ontem"]["indicadores"]["sem_retorno"] > 0, "[ontem] deveria ter Sem retorno")
+        F.checar(cens["ontem"]["indicadores"]["aguardando"] == 0, "[ontem] não deveria ter Aguardando (corte passou)")
+    if "sem-retorno" in cens:
+        i = cens["sem-retorno"]["indicadores"]
+        F.checar(i["programadas"] == i["sem_retorno"] > 0, "[sem-retorno] só deveria ter Sem retorno")
+
+
+# ----------------------------------------------------------------------------- resumo (pt-BR)
+def fmt_int(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
+
+
+def fmt_pct(x: float | None) -> str:
+    return "—" if x is None else f"{x:.1f}".replace(".", ",") + "%"
+
+
+def fmt_data(s: str) -> str:
+    return d(s).strftime("%d/%m/%Y")
+
+
+def fmt_var_int(a: int, b: int, prog_ant: int) -> str:
+    if prog_ant == 0:
+        return "—"
+    v = a - b
+    return f"+{fmt_int(v)}" if v > 0 else ("0" if v == 0 else f"-{fmt_int(-v)}")
+
+
+def fmt_var_pp(a: float | None, b: float | None) -> str:
+    if a is None or b is None:
+        return "—"
+    v = round(a - b, 1)
+    s = f"{abs(v):.1f}".replace(".", ",")
+    return ("+" if v > 0 else "-" if v < 0 else "") + s + " p.p."
+
+
+def imprimir_resumo(dados: dict, c: dict):
+    ind, ant = c["indicadores"], c["indicadores_anterior"]
+    nomes_mot = {m["id"]: m["nome"] for m in dados["motivos"]}
+    print(f"Cenário: {c['nome']}   {c['hash']}")
+    print(f"Período: {fmt_data(c['periodo']['inicio'])} a {fmt_data(c['periodo']['fim'])}"
+          f"   (anterior: {fmt_data(c['anterior']['inicio'])} a {fmt_data(c['anterior']['fim'])})")
+    print()
+    print(f"{'Indicador':<24}{'Atual':>10}{'Anterior':>10}{'Variação':>14}")
+    linhas = [("Programadas", "programadas"), ("Executadas", "executadas"), ("Parciais", "parciais"),
+              ("  (aderentes, D9)", "parciais_aderentes"), ("Não executadas", "nao_executadas"),
+              ("Sem retorno", "sem_retorno"), ("Aguardando", "aguardando")]
+    for rot, k in linhas:
+        print(f"{rot:<24}{fmt_int(ind[k]):>10}{fmt_int(ant[k]):>10}{fmt_var_int(ind[k], ant[k], ant['programadas']):>14}")
+    for rot, k in (("Aderência", "aderencia"), ("Cobertura de report", "cobertura")):
+        print(f"{rot:<24}{fmt_pct(ind[k]):>10}{fmt_pct(ant[k]):>10}{fmt_var_pp(ind[k], ant[k]):>14}")
+    print()
+    print("Motivos (sobre Não executadas):")
+    if not c["motivos"]:
+        print("  —")
+    for m in c["motivos"]:
+        print(f"  {m['motivo_id']:>2} {nomes_mot.get(m['motivo_id'], '?'):<52}{fmt_int(m['qtd']):>5}{fmt_pct(m['pct']):>8}")
+    print("Aderência por fiscal:")
+    if not c["aderencia_fiscal"]:
+        print("  —")
+    for f in c["aderencia_fiscal"]:
+        print(f"  {nome_fiscal(dados, f['fiscal']):<12}{fmt_pct(f['aderencia']):>8}   {fmt_int(f['programadas'])} programadas")
+    print(f"Tabela por equipe: {len(c['equipes'])} linhas; total {fmt_int(c['equipes_total']['programadas'])} programadas")
+    print(f"Pendentes (Não executada + Sem retorno): {len(c['pendentes'])}")
+    print(f"Fora da programação: {len(c['fora_programacao'])} {c['fora_programacao']}")
+
+
+# ----------------------------------------------------------------------------- main
+def main(argv: list[str]) -> int:
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+    texto = ler_texto_dados()
+    dados = ler_dados(texto)
+    cenarios = ler_cenarios()
+
+    if not argv:
+        g = calcular_gabarito(texto, dados, cenarios)
+        ARQ_GABARITO.write_text(serializar(g), encoding="utf-8", newline="\n")
+        print(f"Gravado {ARQ_GABARITO.relative_to(RAIZ)}: {len(g['cenarios'])} cenários")
+        for c in g["cenarios"]:
+            i = c["indicadores"]
+            print(f"  {c['nome']:<12} {c['periodo']['inicio']}..{c['periodo']['fim']}  prog {i['programadas']:>4}"
+                  f"  ader {fmt_pct(i['aderencia']):>7}  cob {fmt_pct(i['cobertura']):>7}")
+        return 0
+
+    if argv[0] == "--checar":
+        if not ARQ_GABARITO.exists():
+            print("testes/gabarito.json não existe; rode sem argumentos para gravar.")
+            return 1
+        gravado = json.loads(ARQ_GABARITO.read_text(encoding="utf-8"))
+        novo = json.loads(serializar(calcular_gabarito(texto, dados, cenarios)))
+        if gravado == novo:
+            print(f"OK: gabarito confere ({len(novo['cenarios'])} cenários, sha256 {novo['sha256_dados'][:12]}…)")
+            return 0
+        print("DIFERENTE: o gabarito gravado não confere com o recálculo.")
+        if gravado.get("sha256_dados") != novo["sha256_dados"]:
+            print("  sha256_dados mudou (dados fictícios regravados?)")
+        gc = {c["nome"]: c for c in gravado.get("cenarios", [])}
+        for c in novo["cenarios"]:
+            o = gc.get(c["nome"])
+            if o is None:
+                print(f"  cenário ausente no gravado: {c['nome']}")
+                continue
+            for k in c:
+                if o.get(k) != c[k]:
+                    print(f"  [{c['nome']}] {k} difere")
+        return 1
+
+    if argv[0] == "--validar":
+        F = Falhas()
+        validar_dados(dados, F)
+        cens = {c["nome"]: calcular_cenario(dados, c) for c in cenarios}
+        for c in cens.values():
+            validar_cenario(c, F)
+        validar_expectativas(cens, F)
+        if F.itens:
+            print(f"FALHOU: {len(F.itens)} problema(s) ({F.ok} checagens ok)")
+            for m in F.itens[:50]:
+                print("  - " + m)
+            return 1
+        print(f"OK: {F.ok} checagens; {len(dados['programacao'])} linhas programadas, "
+              f"{len(dados['fora_programacao'])} fora da programação, {len(cens)} cenários coerentes")
+        return 0
+
+    if argv[0] == "--resumo":
+        nome = argv[1] if len(argv) > 1 else "padrao"
+        cen = next((c for c in cenarios if c["nome"] == nome), None)
+        if cen is None:
+            print(f"cenário desconhecido: {nome}. Disponíveis: {', '.join(c['nome'] for c in cenarios)}")
+            return 1
+        imprimir_resumo(dados, calcular_cenario(dados, cen))
+        return 0
+
+    print(__doc__)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

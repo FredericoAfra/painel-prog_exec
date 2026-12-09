@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Execução da Programação</title>
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/indicadores.css">
+<link rel="stylesheet" href="css/graficos.css">
+<link rel="stylesheet" href="css/tabelas.css">
+<link rel="stylesheet" href="css/detalhe.css">
+</head>
+<body>
+<div class="prototipo">Protótipo — dados fictícios</div>
+<header class="topo"><div class="wrap">
+  <img src="assets/logo-amper-elinsa.png" alt="Amper Elinsa">
+  <button type="button" id="btn-tema" class="btn-tema" aria-label="Alternar tema claro/escuro">Tema</button>
+</div></header>
+<div class="wrap">
+<main id="conteudo" data-estado="carregando">
+  <section id="sec-cabecalho" class="cartao"></section>
+  <section id="sec-filtros" class="cartao"></section>
+  <section id="sec-indicadores"></section>
+  <div class="grade-graficos">
+    <section id="sec-status-dia" class="cartao"></section>
+    <section id="sec-motivos" class="cartao"></section>
+    <section id="sec-aderencia-fiscal" class="cartao"></section>
+  </div>
+  <section id="sec-equipes" class="cartao"></section>
+  <section id="sec-pendentes" class="cartao"></section>
+  <details id="sec-fora" class="cartao"></details>
+</main>
+</div>
+<div id="detalhe"></div>
+<script src="js/tema.js"></script>
+<script src="vendor/sheetjs/xlsx.full.min.js"></script>
+<script src="ficticio/dados_ficticios.js"></script>
+<script src="js/formato.js"></script>
+<script src="js/periodo.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/metricas.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/graficos.js"></script>
+<script src="js/tabela.js"></script>
+<script src="js/exportar.js"></script>
+<script src="js/secoes/cabecalho.js"></script>
+<script src="js/secoes/filtros.js"></script>
+<script src="js/secoes/indicadores.js"></script>
+<script src="js/secoes/status_dia.js"></script>
+<script src="js/secoes/motivos.js"></script>
+<script src="js/secoes/aderencia_fiscal.js"></script>
+<script src="js/secoes/tabela_equipes.js"></script>
+<script src="js/secoes/pendentes.js"></script>
+<script src="js/secoes/fora_programacao.js"></script>
+<script src="js/secoes/detalhe.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
