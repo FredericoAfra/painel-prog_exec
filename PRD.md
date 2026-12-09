@@ -24,6 +24,7 @@ Deu certo quando: os superiores aprovam o protótipo (F1) e, com dados reais, um
 | leitor | Gestores e superiores | Consultam os painéis e exportam tabelas |
 | contribuidor | Fiscais | Corrigem status e motivo das obras das suas equipes; tratam reports que o bot não entendeu |
 | administrador | Responsável pelo sistema | Cadastros (equipes, fiscais, motivos, preços), importações e usuários |
+| aprovador | Gestor ou coordenador de fiscais (D13) | Aprova ou recusa os pedidos de alteração da produção feitos pelos fiscais (F7) |
 
 - Uso em computador e celular (web app responsivo; sem app nativo).
 - O fiscal só edita registros das equipes que estavam sob sua responsabilidade **na data da obra** (R8).
@@ -65,7 +66,7 @@ View `v_execucao_programacao`: uma linha por obra programada (sem removidas), co
 
 ### F1 — Protótipo visual do Painel de Execução (planejada) — prioridade da gestão
 - **O quê:** página navegável `execucao.html`, com dados fictícios num arquivo local e **sem banco**, para os superiores validarem layout e indicadores antes de qualquer integração. Mesmo visual do painel de metas (cores, fontes, claro e escuro). Seções e interações em *Telas e seções*.
-- **Dados fictícios:** 4 semanas, 20 a 30 equipes, 5 fiscais, os 10 motivos. Distribuição aproximada: 70% Executadas, 8% Parciais, 15% Não executadas, 7% Sem retorno. Incluir 1 equipe sem fiscal e 3 obras fora da programação. Se a amostra da programação chegar antes, usar as colunas reais (P1).
+- **Dados fictícios:** 4 semanas, 20 a 30 equipes, 5 fiscais, os 10 motivos. Distribuição aproximada: 70% Executadas, 8% Parciais, 15% Não executadas, 7% Sem retorno. Incluir 1 equipe sem fiscal e 3 obras fora da programação, obras programadas em vários dias e para mais de uma equipe, e Parciais dos dois tipos (com e sem programação posterior, D9). Se a amostra da programação chegar antes, usar as colunas reais (P1).
 - **Exemplos:**
   - Filtro "Fiscal = F2" + clique no motivo "Chuva" → todos os indicadores, gráficos e tabelas mostram só obras de equipes do F2 com motivo Chuva; o total da tabela por equipe = Não executadas do indicador.
   - Período "semana" com 100 programadas, 70 executadas, 8 parciais, 15 não executadas, 7 sem retorno → Aderência 70,0% e Cobertura 93,0% (R4, R5).
@@ -78,7 +79,7 @@ View `v_execucao_programacao`: uma linha por obra programada (sem removidas), co
   - Estados de carregando, sem dados e erro existem e podem ser exibidos.
   - Nenhuma chamada ao Supabase; os dados entram por uma camada de dados única, que é a única coisa a trocar na F2.
   - Exportação CSV e XLSX das tabelas.
-  - `comUsuario`: superiores aprovam layout e indicadores, com os ajustes pedidos registrados em *Decisões*.
+  - `comUsuario`: o responsável do projeto aprova layout e indicadores (D14), com os ajustes pedidos registrados em `docs/pedidos-de-alteracao.md` (template) e, se mudarem regra, em *Decisões*. A validação com os superiores fica a cargo do responsável.
 
 ### F2 — Base de dados e programação real (planejada)
 - **O quê:** tabelas, view e RLS no Supabase (por migração versionada); importação da planilha de equipes para `equipes`, `fiscais` e `equipe_fiscal`; telas de cadastro com vigência; sincronização da programação por Apps Script independente (na conta que já tem leitura), que lê a planilha a cada 15 min e envia para uma função serverless, que grava no banco com a `service_role`; `equipe_alias` preenchida; o painel passa a mostrar as programadas reais, com status Aguardando ou Sem retorno até a F3.
@@ -118,8 +119,12 @@ View `v_execucao_programacao`: uma linha por obra programada (sem removidas), co
 - **Critérios de aceite:** os das etapas acima. Estimativa: 3 a 6 meses do piloto à virada.
 - **Riscos:** resistência (piloto voluntário, padrinho, modelo antigo aceito); sinal fraco (botões exigem sinal na hora, então o plano B digitado não sai); celular compartilhado (vínculo por usuário, troca feita pelo administrador).
 
+### F7 — Solicitação de alteração da produção pelo fiscal via Telegram (planejada — depois da F3; escopo em P13)
+- **O quê:** bot em que o fiscal solicita a alteração da **produção** (itens e quantidades que a equipe executou numa obra num dia), informando **código da equipe** e **código do projeto (obra)**. A solicitação fica registrada (quem pediu, quando, valor antes e depois). Quem aprova e se o bot aplica na hora: P13.
+- **Critérios de aceite:** a definir com P13; toda solicitação e seu tratamento ficam auditados (requisito de auditoria).
+
 ## Regras de negócio e cálculos
-- **R1 — Unidade central:** uma linha da programação (data × equipe × obra), sem as removidas. Reports e correções se ligam a ela por código da obra + data.
+- **R1 — Unidade central:** uma linha da programação (data × equipe × obra), sem as removidas. Reports e correções se ligam a ela por **código da obra + data + equipe** (D8: a mesma obra pode ser programada para várias equipes e em vários dias, então o código sozinho nunca identifica a linha).
 - **R2 — Precedência do status:** correção manual > report do Telegram > regra automática. Ex.: report diz Executada e o fiscal corrige para Parcial → status final Parcial, origem "correção".
 - **R3 — Status:**
 
@@ -133,7 +138,7 @@ View `v_execucao_programacao`: uma linha por obra programada (sem removidas), co
 
   Horário de corte: sugestão 8h do dia seguinte (P2). Ex.: obra programada para 10/12, sem report → Aguardando até 11/12 às 07:59, Sem retorno a partir de 11/12 às 08:00 (America/Belem).
 - **R4 — Mais de um report da mesma obra no dia:** vale o mais recente. Ex.: 09:00 Parcial, 16:00 Executada → Executada.
-- **R5 — Aderência (%)** = Executadas ÷ Programadas × 100. Parciais aparecem separadas e **não** entram (provisório, P3). Ex.: 70 ÷ 100 = 70,0%. Borda: Programadas = 0 → "—", não 0% nem NaN.
+- **R5 — Aderência (%)** = (Executadas + Parciais aderentes) ÷ Programadas × 100 (**regra provisória, D9; será revisada, P3**). Parcial aderente = a obra ainda tem outro dia programado **depois** daquela data (para qualquer equipe); Parcial sem programação posterior **não** é aderente (conta 0, pois o programador terá de reprogramar a obra). Parciais continuam aparecendo separadas nos indicadores. Ex.: 70 Executadas + 5 Parciais com programação futura, em 100 programadas → 75,0%. Borda: Programadas = 0 → "—", não 0% nem NaN. Atenção: a classificação de uma Parcial pode mudar depois, quando o programador incluir novo dia; o número do período recalcula (a view calcula na hora, não guarda).
 - **R6 — Cobertura de report (%)** = (Programadas − Sem retorno) ÷ Programadas × 100. Mede a disciplina de report, não a execução. Ex.: (100 − 7) ÷ 100 = 93,0%. Aguardando conta como coberto? → P4. Borda: Programadas = 0 → "—".
 - **R7 — Motivos:** quantidade e % sobre as Não executadas. Ex.: 15 não executadas, 6 por chuva → 40,0%. "Outros" exige observação.
 - **R8 — Atribuição ao fiscal:** pela vigência equipe–fiscal na data da obra (não o fiscal atual). Equipe sem fiscal vigente → "Sem fiscal" e alerta. Ex.: EQ 05 passa do F1 para o F2 em 15/12; obra de 14/12 conta para o F1, obra de 15/12 para o F2.
@@ -218,6 +223,13 @@ Painéis futuros, com os mesmos filtros: Tempos de Turno (F4), Produção e Rank
 | D5 | 08/12/2026 | Projeto em repositório próprio (`painel-prog_exec`), e não como página nova do repositório do painel de metas | Repositório criado pelo responsável; o PRD original previa o mesmo repositório |
 | D6 | 08/12/2026 | Linha removida da programação não é apagada (`removida_em`); troca de fiscal abre nova vigência sem apagar a anterior; motivo usado nunca é apagado | Histórico e auditoria |
 | D7 | 08/12/2026 | O modelo fixo digitado no Telegram continua aceito para sempre, mesmo após o bot interativo | Plano B para sinal fraco ou falha do bot |
+| D8 | 09/12/2026 | A mesma obra pode ser programada para várias equipes e em vários dias; a ligação report↔programação usa obra + data + equipe | Resposta do responsável; o código da obra sozinho é ambíguo |
+| D9 | 09/12/2026 | Parcial com programação posterior da obra conta como aderente; Parcial sem programação posterior não conta (programador reprograma, entrando no fim da fila). Regra provisória, a revisar | Resposta do responsável; revisão da aderência fica para depois, prioridade é o resto |
+| D10 | 09/12/2026 | Horário de corte e "hoje/ontem" ficam como estão (sugestão 8h do dia seguinte): o atraso da informação hoje é pior que isso | Aceito pelo responsável como melhoria suficiente |
+| D12 | 09/12/2026 | A solicitação de alteração da produção (F7) fica **pendente até ser aprovada por alguém que não seja o próprio fiscal**; só então altera `report_itens`. Guarda valor antes e depois, quem pediu, quem aprovou e quando. Quem aprova: P13 | Resposta do responsável; a produção alimenta o ranking de fiscais, então o fiscal não aprova o próprio pedido |
+| D13 | 09/12/2026 | Quem aprova os pedidos da F7 é um **perfil novo de aprovador** (ex.: gestor ou coordenador de fiscais), distinto de leitor, contribuidor e administrador. Quem ocupa o papel: P13 | Resposta do responsável; não sobrecarrega o administrador |
+| D14 | 09/12/2026 | O responsável do projeto dá o aceite de cada fase e faz sozinho os pedidos de alteração, sem rito formal; os pedidos usam o template curto de `docs/pedidos-de-alteracao.md` | Resposta do responsável; evita burocracia |
+| D11 | 09/12/2026 | O fiscal pode enviar por bot do Telegram uma **solicitação de alteração da produção** (o que a equipe fez naquela obra naquele dia: itens e quantidades), informando código da equipe + código do projeto — ver F7. A correção de status e motivo segue como na F3 | Resposta do responsável; "produção" = itens executados, não um setor. Detalhes em P13 |
 
 ## Glossário
 - **Programação** — planilha com o que cada equipe deve executar em cada dia.
@@ -233,7 +245,7 @@ Painéis futuros, com os mesmos filtros: Tempos de Turno (F4), Produção e Rank
 ## Perguntas em aberto
 - **P1 — Amostra da programação** (responsável do projeto; F1 desejável, F2): print ou export de alguns dias — abas, colunas, como equipe e obra aparecem, se há cancelamento.
 - **P2 — Regras da gestão** (F1): horário de corte do Sem retorno (sugestão 8h do dia seguinte); lista oficial de motivos (pode começar com a sugerida).
-- **P3 — Parcial e datas** (gestão; F1): Parcial entra na aderência? Como tratar obra executada em data diferente da programada (conta como executada, fora da programação ou as duas)?
+- **P3 — Parcial e datas** (gestão; F1): Parcial: regra provisória em D9/R5, revisão adiada por decisão do responsável. Ainda aberto: como tratar obra executada em data diferente da programada (conta como executada, fora da programação ou as duas)?
 - **P4 — Detalhes de cálculo** (gestão; F1): Aguardando conta como coberto na cobertura de report? Qual é o "período anterior" de um período personalizado?
 - **P5 — Painel de metas e hospedagem:** o "painel de metas" é o `painel-indicadores`? Ele publica na **Vercel**, mas o PRD original fala em Netlify (funções para o webhook e o sync). Usar o mesmo projeto Supabase e a mesma tabela `equipes`?
 - **P6 — Login e perfis:** o PRD original diz que os perfis são os mesmos do painel de metas (Supabase Auth com RLS), mas o painel de metas hoje só tem leitura anônima e nenhum login. Criar Auth e perfis neste projeto?
@@ -242,4 +254,6 @@ Painéis futuros, com os mesmos filtros: Tempos de Turno (F4), Produção e Rank
 - **P9 — Planilha de equipes e fiscais (Excel)** (responsável; F2).
 - **P10 — Conta Google com leitura da programação** para o Apps Script (responsável; F2).
 - **P11 — Tempos de turno:** é a mesma extração do painel de metas? Formato do arquivo (responsável; F4).
+- **P13 — Bot de solicitações de alteração da produção (F7):** a alteração é aplicada na hora pelo bot (com auditoria) ou só depois de aprovada por alguém (quem)? A mensagem traz equipe + obra + data + itens e quantidades novos, e justificativa? Por que o fiscal altera a produção: o report da equipe veio errado ou incompleto? Ele também altera o status por esse bot ou só pela tela (F3)?
+- **P14 — Produção em obra de vários dias (F5):** se o report de cada dia traz as quantidades só daquele dia, a produção soma sem duplicar; se traz o acumulado, duplica. Qual é o caso (P8/P12)?
 - **P12 — Preços e itens:** fonte dos preços e se os reports trazem itens e quantidades (responsável e gestão; F5).
