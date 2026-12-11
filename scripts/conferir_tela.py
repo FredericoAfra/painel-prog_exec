@@ -10,7 +10,7 @@ Lê todos os elementos com data-ref/data-valor do DOM final e compara com o gaba
 Uso:
   python scripts/conferir_tela.py                       # todas as seções, todos os cenários
   python scripts/conferir_tela.py --secoes estado       # só data-estado (+ ?simular=erro|carregando|vazio)
-  python scripts/conferir_tela.py --cenario f2-chuva --secoes equipes,pendentes
+  python scripts/conferir_tela.py --cenario f2-chuva --secoes linhas,pendentes
 Código de saída 1 se algo falhar.
 """
 
@@ -28,16 +28,16 @@ import navegador  # noqa: E402
 PAGINA = RAIZ / "web" / "execucao.html"
 GABARITO = RAIZ / "testes" / "gabarito.json"
 TOL = 1e-6
-SECOES = ["estado", "indicadores", "dias", "motivos", "fiscais", "equipes", "pendentes", "fora"]
+SECOES = ["estado", "indicadores", "dias", "motivos", "fiscais", "linhas", "pendentes", "fora", "obras", "ranking"]
 # container da seção na página (usado para distinguir "stub vazio" de "implementado")
 CONTAINER = {"indicadores": "sec-indicadores", "dias": "sec-status-dia", "motivos": "sec-motivos",
-             "fiscais": "sec-aderencia-fiscal", "equipes": "sec-equipes", "pendentes": "sec-pendentes",
-             "fora": "sec-fora"}
-PREFIXO = {"indicadores": "ind.", "dias": "dia.", "motivos": "mot.", "fiscais": "fis.", "equipes": "eq."}
-CHAVES_IND = ["programadas", "executadas", "parciais", "nao_executadas", "sem_retorno", "aguardando",
+             "fiscais": "sec-aderencia-fiscal", "linhas": "sec-serie", "pendentes": "sec-pendentes",
+             "fora": "sec-fora", "obras": "sec-obras", "ranking": "sec-ranking"}
+PREFIXO = {"indicadores": "ind.", "dias": "dia.", "motivos": "mot.", "fiscais": "fis.", "linhas": "lin.", "obras": "ob.", "ranking": "rk."}
+CHAVES_IND = ["programadas", "executadas", "parciais", "nao_executadas", "aguardando",
               "aderencia", "cobertura"]
-COD_STATUS = ["executada", "parcial", "nao_executada", "sem_retorno", "aguardando"]
-COLS_EQ = ["programadas", "executadas", "parciais", "nao_executadas", "sem_retorno", "aderencia"]
+COD_STATUS = ["executada", "parcial", "nao_executada", "aguardando"]
+COLS_EQ = ["programadas", "executadas", "parciais", "nao_executadas", "aderencia"]
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
@@ -46,7 +46,7 @@ class Leitor(HTMLParser):
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.refs, self.linhas = {}, {"pend": [], "fora": []}
+        self.refs, self.linhas = {}, {"pend": [], "fora": [], "obra": []}
         self.estado = None
         self.pronto = None
         self.conteudo = set()
@@ -59,7 +59,7 @@ class Leitor(HTMLParser):
         if a.get("data-estado") is not None and a.get("id") == "conteudo":
             self.estado = a["data-estado"]
         ref = a.get("data-ref")
-        if ref in ("pend", "fora"):
+        if ref in ("pend", "fora", "obra"):
             self.linhas[ref].append(a.get("data-id"))
         elif ref is not None and ref not in self.refs:
             self.refs[ref] = a.get("data-valor")
@@ -130,12 +130,25 @@ def esperado(cen, secao):
         for f in cen["aderencia_fiscal"]:
             e[f"fis.{f['fiscal']}.aderencia"] = f["aderencia"]
             e[f"fis.{f['fiscal']}.programadas"] = f["programadas"]
-    elif secao == "equipes":
-        for r in cen["equipes"]:
-            for c in COLS_EQ:
-                e[f"eq.{r['equipe']}|{r['fiscal']}.{c}"] = r[c]
-        for c in COLS_EQ:
-            e[f"eq.total.{c}"] = cen["equipes_total"][c]
+    elif secao == "linhas":  # executadas = executada + parcial; programadas = todos os status do dia
+        for d, st in cen["status_por_dia"].items():
+            e[f"lin.{d}.programadas"] = sum(st.values())
+            e[f"lin.{d}.executadas"] = st.get("executada", 0) + st.get("parcial", 0)
+    elif secao == "obras":
+        for o in cen["obras"]:
+            for c in ("programadas", "executadas", "dias"):
+                e[f"ob.{o['obra']}.{c}"] = o[c]
+    elif secao == "ranking":
+        rk = cen["ranking"]
+        for f in rk["fiscais"]:
+            for c in ("pos", "aderencia", "programadas"):
+                e[f"rk.fis.{f['fiscal']}.{c}"] = f[c]
+        for q in rk["equipes"]:
+            for c in ("pos", "aderencia", "programadas"):
+                e[f"rk.eq.{q['equipe']}|{q['fiscal']}.{c}"] = q[c]
+        if rk["sem_fiscal"]:
+            e["rk.sem.aderencia"] = rk["sem_fiscal"]["aderencia"]
+            e["rk.sem.programadas"] = rk["sem_fiscal"]["programadas"]
     return e
 
 
@@ -176,7 +189,7 @@ def conferir_secao(cen, secao, p):
     if not presentes and CONTAINER[secao] not in p.conteudo:
         return "NAO IMPLEMENTADO", [f"sem data-ref '{pref}*' e container #{CONTAINER[secao]} vazio"]
     dif = []
-    zero_ok = secao == "dias"   # segmento de status por dia ausente = 0
+    zero_ok = secao in ("dias", "linhas")   # segmento/ponto sem programação ausente = 0 (seção mostra "Sem dados no filtro")
     for r, v in esp.items():
         if r not in presentes:
             if zero_ok and v == 0:
@@ -187,6 +200,10 @@ def conferir_secao(cen, secao, p):
     for r in presentes:
         if r not in esp:
             dif.append(f"inesperado: {r}={presentes[r]!r}")
+    if secao == "obras":   # ordem das linhas: última programação desc, obra asc
+        esp_ordem = [o["obra"] for o in cen["obras"]]
+        if p.linhas["obra"] != esp_ordem:
+            dif.append(f"ordem das obras: {len(esp_ordem)} esperadas, {len(p.linhas['obra'])} obtidas (ou fora de ordem)")
     return ("FALHOU" if dif else "OK"), dif
 
 

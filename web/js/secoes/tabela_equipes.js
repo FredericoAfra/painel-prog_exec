@@ -10,7 +10,6 @@
     { chave: 'executadas', rotulo: 'Executadas', tipo: 'inteiro' },
     { chave: 'parciais', rotulo: 'Parciais', tipo: 'inteiro' },
     { chave: 'nao_executadas', rotulo: 'Não executadas', tipo: 'inteiro' },
-    { chave: 'sem_retorno', rotulo: 'Sem retorno', tipo: 'inteiro' },
     { chave: 'aderencia', rotulo: 'Aderência %', tipo: 'pct' }
   ];
 
@@ -24,7 +23,11 @@
       return o;
     });
     el.innerHTML = '<h2>Execução por equipe</h2><div class="tabela-corpo"></div>';
+    var refAder = resultado.equipes_total && resultado.equipes_total.aderencia; // média geral: abaixo dela a barra vira alerta
     var cols = COLUNAS.map(function (c) {
+      if (c.chave === 'aderencia') {
+        return Object.assign({}, c, { barra: function (l, v) { return { alerta: typeof refAder === 'number' && v < refAder }; } });
+      }
       if (c.chave !== 'fiscal') return c;
       return Object.assign({}, c, {
         classe: function (l) { return l.fiscal_id === 'sem' ? 'sem-fiscal' : ''; },

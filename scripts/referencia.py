@@ -37,18 +37,20 @@ STATUS = {
     "Executada": "executada",
     "Parcial": "parcial",
     "Não executada": "nao_executada",
-    "Sem retorno": "sem_retorno",
     "Aguardando": "aguardando",
 }
 CODIGOS = list(STATUS.values())
 STATUS_INFORMADOS = {"Executada", "Parcial", "Não executada"}  # report/correção nunca é automático
+# D20: "Sem retorno" deixou de existir. Programada que passou do corte sem report vira Não executada SEM motivo
+# (motivo_id None = "Sem justificativa"); só a regra automática pode deixar a Não executada sem motivo.
+SEM_JUSTIFICATIVA = "sj"  # valor do filtro de motivo e id da categoria no gráfico de motivos
 COLUNAS_D15 = ["DATA", "SEMANA", "NOTA", "STATUS", "POSTE", "INTERVENÇAO", "PEP", "DESCRIÇÃO",
                "LOCALIDADE", "EQUIPE", "CLIENTES ATENDIDOS", "OBSERVAÇÃO"]
-ORDEM_HASH = ["p", "ini", "fim", "fis", "eq", "st", "mot", "det"]
+ORDEM_HASH = ["p", "ini", "fim", "fis", "eq", "st", "mot", "det", "v"]
 SEGUROS_URI = "!'()*-._~"
-CHAVES_IND = ["programadas", "executadas", "parciais", "nao_executadas", "sem_retorno", "aguardando",
+CHAVES_IND = ["programadas", "executadas", "parciais", "nao_executadas", "sem_justificativa", "aguardando",
               "parciais_aderentes", "aderencia", "cobertura"]
-COLUNAS_EQ = ["programadas", "executadas", "parciais", "nao_executadas", "sem_retorno", "aderencia"]
+COLUNAS_EQ = ["programadas", "executadas", "parciais", "nao_executadas", "aderencia"]
 
 
 # ----------------------------------------------------------------------------- leitura
@@ -87,34 +89,47 @@ def referencia_hora(dados: dict) -> datetime:
     return datetime.fromisoformat(dados["meta"]["referencia"])
 
 
-# ----------------------------------------------------------------------------- período (R11 provisória)
-def resolver_periodo(filtros: dict, ref: date) -> tuple[tuple[date, date], tuple[date, date]]:
-    """Devolve ((ini, fim), (ini_ant, fim_ant)) conforme as definições provisórias da R11."""
+# ----------------------------------------------------------------------------- período (R11, D20)
+def dias_ativos(dados: dict, ref: date) -> list[date]:
+    """Dias com programação OU apontamento (report), na base inteira (sem filtros), até a data de referência."""
+    todos = {l["data"] for l in dados["programacao"]} | {l["data"] for l in dados["fora_programacao"]}
+    return sorted(x for x in (d(t) for t in todos) if x <= ref)
+
+
+def resolver_periodo(filtros: dict, ref: date, ativos: list[date]) -> tuple[tuple[date, date], list[date]]:
+    """Devolve ((ini, fim), dias_do_periodo_anterior) conforme a R11 (D20): o anterior só tem dias com atividade.
+    hoje/ontem: o último dia com atividade antes do dia. semana/mês: os primeiros N dias com atividade da semana
+    (seg–dom) / do mês anterior, sendo N = dias com atividade do período atual. personalizado: os N dias com
+    atividade imediatamente antes do início."""
     p = filtros.get("p", "semana")
     um = timedelta(days=1)
     if p == "hoje":
         ini = fim = ref
-        ant = (ref - um, ref - um)
     elif p == "ontem":
         ini = fim = ref - um
-        ant = (ini - um, ini - um)
     elif p == "semana":
         ini = ref - timedelta(days=ref.weekday())  # segunda-feira (semana seg–dom)
         fim = ref
-        ant = (ini - timedelta(days=7), fim - timedelta(days=7))
     elif p == "mes":
         ini = ref.replace(day=1)
         fim = ref
-        ult_ant = ini - um
-        ant = (ult_ant.replace(day=1), ult_ant.replace(day=min(ref.day, ult_ant.day)))
     elif p == "pers":
         ini, fim = d(filtros["ini"]), d(filtros["fim"])
         if ini > fim or fim > ref:
             raise ValueError(f"período personalizado inválido: {ini}..{fim} (referência {ref})")
-        n = (fim - ini).days + 1
-        ant = (ini - timedelta(days=n), ini - um)
     else:
         raise ValueError(f"período desconhecido: {p!r}")
+    n = sum(1 for a in ativos if ini <= a <= fim)
+    antes = [a for a in ativos if a < ini]
+    if p in ("hoje", "ontem"):
+        ant = antes[-1:]
+    elif p == "semana":
+        ant = [a for a in antes if ini - timedelta(days=7) <= a][:n]
+    elif p == "mes":
+        ult_ant = ini - um
+        ant = [a for a in antes if a >= ult_ant.replace(day=1)][:n]
+    else:
+        ant = antes[len(antes) - n:] if n else []
     return (ini, fim), ant
 
 
@@ -123,8 +138,8 @@ def dias(ini: date, fim: date) -> list[date]:
 
 
 # ----------------------------------------------------------------------------- filtros (E)
-def passa(linha: dict, filtros: dict, ini: date, fim: date) -> bool:
-    if not (ini <= d(linha["data"]) <= fim):
+def passa(linha: dict, filtros: dict, dias_ok: set[date]) -> bool:
+    if d(linha["data"]) not in dias_ok:
         return False
     fis = filtros.get("fis")
     if fis is not None:
@@ -140,13 +155,18 @@ def passa(linha: dict, filtros: dict, ini: date, fim: date) -> bool:
     if st is not None and STATUS[linha["status"]] != st:
         return False
     mot = filtros.get("mot")
-    if mot is not None and linha["motivo_id"] != int(mot):
-        return False
+    if mot is not None:
+        if mot == SEM_JUSTIFICATIVA:
+            if not (linha["status"] == "Não executada" and linha["motivo_id"] is None):
+                return False
+        elif linha["motivo_id"] != int(mot):
+            return False
     return True
 
 
-def filtrar(linhas: list[dict], filtros: dict, ini: date, fim: date) -> list[dict]:
-    return [l for l in linhas if passa(l, filtros, ini, fim)]
+def filtrar(linhas: list[dict], filtros: dict, dias_ok) -> list[dict]:
+    dias_ok = set(dias_ok)
+    return [l for l in linhas if passa(l, filtros, dias_ok)]
 
 
 # ----------------------------------------------------------------------------- métricas
@@ -164,6 +184,8 @@ def contar(linhas: list[dict]) -> dict:
 def indicadores(linhas: list[dict]) -> dict:
     c = contar(linhas)
     prog = len(linhas)
+    sem_just = sum(1 for l in linhas if l["status"] == "Não executada" and l["motivo_id"] is None)
+    den = prog - c["aguardando"]  # D20: Aguardando sai do denominador da Aderência
     # R5/D9: Parcial aderente = Parcial cuja obra tem outro dia programado depois (qualquer equipe)
     par_ader = sum(1 for l in linhas if l["status"] == "Parcial" and l["tem_programacao_posterior"])
     return {
@@ -171,11 +193,11 @@ def indicadores(linhas: list[dict]) -> dict:
         "executadas": c["executada"],
         "parciais": c["parcial"],
         "nao_executadas": c["nao_executada"],
-        "sem_retorno": c["sem_retorno"],
+        "sem_justificativa": sem_just,
         "aguardando": c["aguardando"],
         "parciais_aderentes": par_ader,
-        "aderencia": pct(c["executada"] + par_ader, prog),               # R5
-        "cobertura": pct(prog - c["sem_retorno"], prog),                 # R6 + D17 (Aguardando coberto)
+        "aderencia": pct(c["executada"] + par_ader, den),                # R5 + D20 (sem Aguardando no denominador)
+        "cobertura": pct(prog - sem_just, prog),                         # R6 + D17 (Aguardando coberto) + D20
     }
 
 
@@ -199,10 +221,10 @@ def fracao(num: int, den: int) -> Fraction | None:
 def calcular_cenario(dados: dict, cen: dict) -> dict:
     filtros = cen["filtros"]
     ref = referencia_data(dados)
-    (ini, fim), (ai, af) = resolver_periodo(filtros, ref)
+    (ini, fim), dias_ant = resolver_periodo(filtros, ref, dias_ativos(dados, ref))
     P = dados["programacao"]
-    atual = filtrar(P, filtros, ini, fim)
-    anterior = filtrar(P, filtros, ai, af)
+    atual = filtrar(P, filtros, dias(ini, fim))
+    anterior = filtrar(P, filtros, dias_ant)
 
     # Status por dia: todos os dias do período, inclusive sem programação
     spd = {}
@@ -211,11 +233,12 @@ def calcular_cenario(dados: dict, cen: dict) -> dict:
 
     # Motivos (R7): sobre as Não executadas; só qtd > 0; qtd desc, id asc
     nao_exec = [l for l in atual if l["status"] == "Não executada"]
-    qtd: dict[int, int] = {}
+    qtd: dict = {}
     for l in nao_exec:
-        qtd[l["motivo_id"]] = qtd.get(l["motivo_id"], 0) + 1
+        k = SEM_JUSTIFICATIVA if l["motivo_id"] is None else l["motivo_id"]  # D20
+        qtd[k] = qtd.get(k, 0) + 1
     motivos = [{"motivo_id": m, "qtd": q, "pct": pct(q, len(nao_exec))}
-               for m, q in sorted(qtd.items(), key=lambda x: (-x[1], x[0]))]
+               for m, q in sorted(qtd.items(), key=lambda x: (-x[1], x[0] == SEM_JUSTIFICATIVA, 0 if x[0] == SEM_JUSTIFICATIVA else x[0]))]
 
     # Aderência por fiscal (R8: fiscal vigente na data, já na linha); só fiscais com programadas
     grupos_f: dict[str, list[dict]] = {}
@@ -226,10 +249,11 @@ def calcular_cenario(dados: dict, cen: dict) -> dict:
         ind = indicadores(ls)
         ader_f.append({"fiscal": chave, "programadas": ind["programadas"],
                        "aderentes": ind["executadas"] + ind["parciais_aderentes"],
+                       "base": ind["programadas"] - ind["aguardando"],  # denominador da aderência (D20); só auxiliar
                        "aderencia": ind["aderencia"]})
 
     def ordem_fiscal(x):
-        fr = fracao(x["aderentes"], x["programadas"])
+        fr = fracao(x["aderentes"], x["base"])
         return (fr is None, -(fr or 0), -x["programadas"], nome_fiscal(dados, x["fiscal"]))
     ader_f.sort(key=ordem_fiscal)
 
@@ -244,15 +268,55 @@ def calcular_cenario(dados: dict, cen: dict) -> dict:
     ind_atual = indicadores(atual)
     equipes_total = {k: ind_atual[k] for k in COLUNAS_EQ}
 
-    # Pendentes: Não executada e Sem retorno; data desc, equipe asc, obra asc
-    pend = [l for l in atual if l["status"] in ("Não executada", "Sem retorno")]
+    # Obras do período (tela Obras): uma linha por obra; última programação desc, obra asc.
+    # Município, prazo restante e % de conclusão não existem na F1 (ficam para a importação, F2).
+    por_obra: dict[str, list[dict]] = {}
+    for l in atual:
+        por_obra.setdefault(l["obra"], []).append(l)
+    obras = [{"obra": ob, "programadas": len(ls), "executadas": sum(1 for l in ls if l["status"] == "Executada"),
+              "dias": len({l["data"] for l in ls}), "equipes": sorted({l["equipe"] for l in ls}),
+              "ultima_data": max(l["data"] for l in ls)} for ob, ls in por_obra.items()]
+    obras.sort(key=lambda o: o["obra"])
+    obras.sort(key=lambda o: o["ultima_data"], reverse=True)
+
+    # Ranking por aderência (tela Ranking). Ordem: aderência desc (fração exata), programadas desc, id asc;
+    # empate divide a posição (1, 2, 2, 4); "Sem fiscal" fica fora do ranking de fiscais.
+    def ranquear(itens: list[dict]) -> list[dict]:
+        itens = sorted(itens, key=lambda x: (x["_fr"] is None, -(x["_fr"] or 0), -x["programadas"], x["_id"]))
+        saida, pos, ant = [], 0, None
+        for i, x in enumerate(itens):
+            if x["_fr"] is None:
+                p = None
+            else:
+                if ant is None or x["_fr"] != ant:
+                    pos = i + 1
+                ant = x["_fr"]
+                p = pos
+            saida.append({k: v for k, v in x.items() if not k.startswith("_")} | {"pos": p})
+        return saida
+
+    rk_fiscais = ranquear([{"fiscal": x["fiscal"], "programadas": x["programadas"], "aderencia": x["aderencia"],
+                            "_fr": fracao(x["aderentes"], x["base"]), "_id": x["fiscal"]}
+                           for x in ader_f if x["fiscal"] != "sem"])
+    rk_equipes = []
+    for (eq, fis) in sorted(grupos_e):
+        ind = indicadores(grupos_e[(eq, fis)])
+        rk_equipes.append({"equipe": eq, "fiscal": fis, "programadas": ind["programadas"], "aderencia": ind["aderencia"],
+                           "_fr": fracao(ind["executadas"] + ind["parciais_aderentes"], ind["programadas"] - ind["aguardando"]), "_id": f"{eq}|{fis}"})
+    rk_equipes = ranquear(rk_equipes)
+    sem = next((x for x in ader_f if x["fiscal"] == "sem"), None)
+    ranking = {"fiscais": rk_fiscais, "equipes": rk_equipes,
+               "sem_fiscal": None if sem is None else {"programadas": sem["programadas"], "aderencia": sem["aderencia"]}}
+
+    # Pendentes: Não executadas (inclui as sem justificativa); data desc, equipe asc, obra asc
+    pend = [l for l in atual if l["status"] == "Não executada"]
     pend.sort(key=lambda l: l["obra"])
     pend.sort(key=lambda l: l["equipe"])
     pend.sort(key=lambda l: l["data"], reverse=True)
 
     # Fora da programação (R9): mesmos filtros; status do próprio item; motivo null
     fora = [{**r, "motivo_id": None} for r in dados["fora_programacao"]]
-    fora = filtrar(fora, filtros, ini, fim)
+    fora = filtrar(fora, filtros, dias(ini, fim))
     fora.sort(key=lambda l: l["obra"])
     fora.sort(key=lambda l: l["equipe"])
     fora.sort(key=lambda l: l["data"], reverse=True)
@@ -262,15 +326,19 @@ def calcular_cenario(dados: dict, cen: dict) -> dict:
         "filtros": filtros,
         "hash": montar_hash(filtros),
         "periodo": {"inicio": ini.isoformat(), "fim": fim.isoformat()},
-        "anterior": {"inicio": ai.isoformat(), "fim": af.isoformat()},
+        "anterior": {"inicio": dias_ant[0].isoformat() if dias_ant else None,
+                     "fim": dias_ant[-1].isoformat() if dias_ant else None,
+                     "dias": [x.isoformat() for x in dias_ant]},
         "indicadores": ind_atual,
         "indicadores_anterior": indicadores(anterior),
         "status_por_dia": spd,
         "motivos": motivos,
-        "aderencia_fiscal": ader_f,
+        "aderencia_fiscal": [{k: v for k, v in x.items() if k != "base"} for x in ader_f],  # "base" é só auxiliar
         "equipes": equipes,
         "equipes_total": equipes_total,
         "pendentes": [l["id"] for l in pend],
+        "obras": obras,
+        "ranking": ranking,
         "fora_programacao": [r["id"] for r in fora],
     }
 
@@ -343,7 +411,9 @@ def validar_dados(dados: dict, F: Falhas):
 
     def checar_motivo(obj: dict, onde: str):
         st, mid, obs = obj["status"], obj["motivo_id"], obj.get("observacao") or ""
-        if st == "Não executada":
+        if st == "Não executada" and mid is None and obj.get("origem") == "automático":
+            F.checar(not obs.strip(), f"{onde}: Não executada sem justificativa não tem observação")
+        elif st == "Não executada":
             F.checar(mid in motivos, f"{onde}: Não executada sem motivo válido ({mid})")
             if mid in motivos and motivos[mid]["exige_observacao"]:
                 F.checar(obs.strip() != "", f"{onde}: motivo {mid} exige observação")
@@ -389,7 +459,7 @@ def validar_dados(dados: dict, F: Falhas):
             esperado = (r["status"], r["motivo_id"], r.get("observacao") or "", "report")
         else:
             corte = datetime.combine(d(l["data"]) + timedelta(days=1), HORA_CORTE, tzinfo=FUSO)
-            esperado = ("Sem retorno" if ref_h >= corte else "Aguardando", None, "", "automático")
+            esperado = ("Não executada" if ref_h >= corte else "Aguardando", None, "", "automático")  # D20: sem justificativa
         obtido = (l["status"], l["motivo_id"], l.get("observacao") or "", l["origem"])
         F.checar(obtido == esperado, f"{i}: (status, motivo, obs, origem) {obtido} ≠ esperado {esperado}")
         checar_motivo(l, i)
@@ -442,7 +512,8 @@ def validar_cenario(c: dict, F: Falhas):
     n = c["nome"]
     for chave in ("indicadores", "indicadores_anterior"):
         ind = c[chave]
-        soma = sum(ind[k] for k in ("executadas", "parciais", "nao_executadas", "sem_retorno", "aguardando"))
+        soma = sum(ind[k] for k in ("executadas", "parciais", "nao_executadas", "aguardando"))
+        F.checar(ind["sem_justificativa"] <= ind["nao_executadas"], f"[{n}] {chave}: sem_justificativa > nao_executadas")
         F.checar(soma == ind["programadas"], f"[{n}] {chave}: soma dos status ≠ programadas")
         F.checar(ind["parciais_aderentes"] <= ind["parciais"], f"[{n}] {chave}: parciais_aderentes > parciais")
         if ind["programadas"] == 0:
@@ -455,7 +526,7 @@ def validar_cenario(c: dict, F: Falhas):
     F.checar(list(c["status_por_dia"]) == [x.isoformat() for x in dias(ini, fim)], f"[{n}] status_por_dia sem todos os dias")
     for cod in CODIGOS:
         chave_ind = {"executada": "executadas", "parcial": "parciais", "nao_executada": "nao_executadas",
-                     "sem_retorno": "sem_retorno", "aguardando": "aguardando"}[cod]
+                     "aguardando": "aguardando"}[cod]
         F.checar(sum(v[cod] for v in c["status_por_dia"].values()) == ind[chave_ind],
                  f"[{n}] status_por_dia.{cod} ≠ indicadores.{chave_ind}")
     F.checar(sum(sum(v.values()) for v in c["status_por_dia"].values()) == ind["programadas"],
@@ -471,12 +542,25 @@ def validar_cenario(c: dict, F: Falhas):
              f"[{n}] soma de aderencia_fiscal.programadas ≠ programadas")
     F.checar(sum(f["aderentes"] for f in c["aderencia_fiscal"]) == ind["executadas"] + ind["parciais_aderentes"],
              f"[{n}] soma de aderentes por fiscal ≠ executadas + parciais aderentes")
-    F.checar(len(c["pendentes"]) == ind["nao_executadas"] + ind["sem_retorno"], f"[{n}] pendentes ≠ não exec. + sem retorno")
+    F.checar(len(c["pendentes"]) == ind["nao_executadas"], f"[{n}] pendentes ≠ não executadas")
+    F.checar(sum(m["qtd"] for m in c["motivos"] if m["motivo_id"] == SEM_JUSTIFICATIVA) == ind["sem_justificativa"],
+             f"[{n}] motivo 'sem justificativa' ≠ indicadores.sem_justificativa")
+    ant = c["anterior"]["dias"]
+    F.checar(ant == sorted(set(ant)) and all(x < c["periodo"]["inicio"] for x in ant), f"[{n}] dias do período anterior inválidos")
+    F.checar(sum(o["programadas"] for o in c["obras"]) == ind["programadas"], f"[{n}] soma de obras.programadas ≠ programadas")
+    F.checar(sum(o["executadas"] for o in c["obras"]) == ind["executadas"], f"[{n}] soma de obras.executadas ≠ executadas")
+    F.checar(len({o["obra"] for o in c["obras"]}) == len(c["obras"]), f"[{n}] obra repetida")
+    rk = c["ranking"]
+    F.checar(len(rk["fiscais"]) + (1 if rk["sem_fiscal"] else 0) == len(c["aderencia_fiscal"]), f"[{n}] ranking de fiscais ≠ aderencia_fiscal")
+    F.checar(len(rk["equipes"]) == len(c["equipes"]), f"[{n}] ranking de equipes ≠ linhas da tabela por equipe")
+    for chave in ("fiscais", "equipes"):
+        ads = [x["aderencia"] for x in rk[chave] if x["aderencia"] is not None]
+        F.checar(ads == sorted(ads, reverse=True), f"[{n}] ranking de {chave} fora de ordem")
     F.checar(len(set(c["pendentes"])) == len(c["pendentes"]), f"[{n}] pendente repetido")
 
 
 EXPECTATIVAS_PLANO = ["padrao", "mes", "hoje", "ontem", "pers-tudo", "pers-inicio", "f2", "f2-chuva",
-                      "sem-fiscal", "eq05", "sem-retorno", "vazio"]
+                      "sem-fiscal", "eq05", "sem-justificativa", "vazio"]
 
 
 def validar_expectativas(cens: dict, F: Falhas):
@@ -507,11 +591,13 @@ def validar_expectativas(cens: dict, F: Falhas):
         if nome in cens:
             F.checar(cens[nome]["indicadores"]["aguardando"] > 0, f"[{nome}] deveria ter Aguardando")
     if "ontem" in cens:
-        F.checar(cens["ontem"]["indicadores"]["sem_retorno"] > 0, "[ontem] deveria ter Sem retorno")
+        F.checar(cens["ontem"]["indicadores"]["sem_justificativa"] > 0, "[ontem] deveria ter Não executada sem justificativa")
         F.checar(cens["ontem"]["indicadores"]["aguardando"] == 0, "[ontem] não deveria ter Aguardando (corte passou)")
-    if "sem-retorno" in cens:
-        i = cens["sem-retorno"]["indicadores"]
-        F.checar(i["programadas"] == i["sem_retorno"] > 0, "[sem-retorno] só deveria ter Sem retorno")
+    if "sem-justificativa" in cens:
+        i = cens["sem-justificativa"]["indicadores"]
+        F.checar(i["programadas"] == i["nao_executadas"] == i["sem_justificativa"] > 0,
+                 "[sem-justificativa] só deveria ter Não executadas sem justificativa")
+
 
 
 # ----------------------------------------------------------------------------- resumo (pt-BR)
@@ -547,12 +633,12 @@ def imprimir_resumo(dados: dict, c: dict):
     nomes_mot = {m["id"]: m["nome"] for m in dados["motivos"]}
     print(f"Cenário: {c['nome']}   {c['hash']}")
     print(f"Período: {fmt_data(c['periodo']['inicio'])} a {fmt_data(c['periodo']['fim'])}"
-          f"   (anterior: {fmt_data(c['anterior']['inicio'])} a {fmt_data(c['anterior']['fim'])})")
+          f"   (anterior: {', '.join(fmt_data(x) for x in c['anterior']['dias']) or '—'})")
     print()
     print(f"{'Indicador':<24}{'Atual':>10}{'Anterior':>10}{'Variação':>14}")
     linhas = [("Programadas", "programadas"), ("Executadas", "executadas"), ("Parciais", "parciais"),
               ("  (aderentes, D9)", "parciais_aderentes"), ("Não executadas", "nao_executadas"),
-              ("Sem retorno", "sem_retorno"), ("Aguardando", "aguardando")]
+              ("  (sem justificativa)", "sem_justificativa"), ("Aguardando", "aguardando")]
     for rot, k in linhas:
         print(f"{rot:<24}{fmt_int(ind[k]):>10}{fmt_int(ant[k]):>10}{fmt_var_int(ind[k], ant[k], ant['programadas']):>14}")
     for rot, k in (("Aderência", "aderencia"), ("Cobertura de report", "cobertura")):
@@ -562,14 +648,14 @@ def imprimir_resumo(dados: dict, c: dict):
     if not c["motivos"]:
         print("  —")
     for m in c["motivos"]:
-        print(f"  {m['motivo_id']:>2} {nomes_mot.get(m['motivo_id'], '?'):<52}{fmt_int(m['qtd']):>5}{fmt_pct(m['pct']):>8}")
+        print(f"  {m['motivo_id']:>2} {'Sem justificativa' if m['motivo_id'] == SEM_JUSTIFICATIVA else nomes_mot.get(m['motivo_id'], '?'):<52}{fmt_int(m['qtd']):>5}{fmt_pct(m['pct']):>8}")
     print("Aderência por fiscal:")
     if not c["aderencia_fiscal"]:
         print("  —")
     for f in c["aderencia_fiscal"]:
         print(f"  {nome_fiscal(dados, f['fiscal']):<12}{fmt_pct(f['aderencia']):>8}   {fmt_int(f['programadas'])} programadas")
     print(f"Tabela por equipe: {len(c['equipes'])} linhas; total {fmt_int(c['equipes_total']['programadas'])} programadas")
-    print(f"Pendentes (Não executada + Sem retorno): {len(c['pendentes'])}")
+    print(f"Pendentes (Não executadas): {len(c['pendentes'])}")
     print(f"Fora da programação: {len(c['fora_programacao'])} {c['fora_programacao']}")
 
 

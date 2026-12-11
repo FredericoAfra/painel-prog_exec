@@ -1,9 +1,10 @@
 // Estado dos filtros na URL (hash). Puro, sem DOM: app.js liga ao location.hash. Namespace PAINEL.estado.
 (function () {
   var PAINEL = (window.PAINEL = window.PAINEL || {});
-  var CHAVES = ['p', 'ini', 'fim', 'fis', 'eq', 'st', 'mot', 'det'];
+  var CHAVES = ['p', 'ini', 'fim', 'fis', 'eq', 'st', 'mot', 'det', 'v'];
+  var VISTAS = ['obras', 'ranking']; // sem 'v' = tela principal (Execução)
   var PERIODOS = ['hoje', 'ontem', 'semana', 'mes', 'pers'];
-  var STATUS = ['executada', 'parcial', 'nao_executada', 'sem_retorno', 'aguardando'];
+  var STATUS = ['executada', 'parcial', 'nao_executada', 'aguardando'];
 
   function vazio() {
     var e = { p: 'semana' };
@@ -34,9 +35,10 @@
       e.ini = null;
       e.fim = null;
     }
+    if (VISTAS.indexOf(e.v) < 0) e.v = null;
     if (e.mot !== null) {
       var n = Number(e.mot);
-      e.mot = e.mot.trim() !== '' && isFinite(n) ? n : null;
+      e.mot = e.mot.trim() === 'sj' ? 'sj' : (e.mot.trim() !== '' && isFinite(n) ? n : null); // 'sj' = Sem justificativa (D20)
     }
     return e;
   }
@@ -64,7 +66,7 @@
   }
 
   function limpar(estado) {
-    return { p: estado.p, ini: estado.ini === undefined ? null : estado.ini, fim: estado.fim === undefined ? null : estado.fim, fis: null, eq: null, st: null, mot: null, det: null };
+    return { p: estado.p, ini: estado.ini === undefined ? null : estado.ini, fim: estado.fim === undefined ? null : estado.fim, fis: null, eq: null, st: null, mot: null, det: null, v: estado.v === undefined ? null : estado.v };
   }
 
   function dataValida(s) {
@@ -80,6 +82,7 @@
     CHAVES.forEach(function (k) {
       limpo[k] = estado[k] === undefined ? null : estado[k];
     });
+    if (limpo.v !== null && VISTAS.indexOf(limpo.v) < 0) descarta('v', 'tela inexistente');
     var fiscais = (dados && dados.fiscais) || [];
     var equipes = (dados && dados.equipes) || [];
     var motivos = (dados && dados.motivos) || [];
@@ -98,7 +101,7 @@
     if (limpo.st !== null && STATUS.indexOf(limpo.st) < 0) {
       descarta('st', 'status inexistente');
     }
-    if (limpo.mot !== null && !motivos.some(function (m) { return Number(m.id) === Number(limpo.mot); })) {
+    if (limpo.mot !== null && limpo.mot !== 'sj' && !motivos.some(function (m) { return Number(m.id) === Number(limpo.mot); })) {
       descarta('mot', 'motivo inexistente');
     }
     ['ini', 'fim'].forEach(function (k) {

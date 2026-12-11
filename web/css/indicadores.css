@@ -4,7 +4,6 @@
 .ind-cartao--executada{ border-left-color:var(--st-executada); }
 .ind-cartao--parcial{ border-left-color:var(--st-parcial); }
 .ind-cartao--nao-executada{ border-left-color:var(--st-nao-executada); }
-.ind-cartao--sem-retorno{ border-left-color:var(--st-sem-retorno); }
 .ind-rotulo{ margin:0; font-size:var(--tx-sm); font-weight:600; color:var(--ink-mid); }
 .ind-valor{ margin:var(--esp-1) 0 0; font-size:var(--tx-xl); font-weight:700; color:var(--ink); line-height:1.1; font-variant-numeric:tabular-nums; }
 .ind-ag{ margin:var(--esp-1) 0 0; font-size:var(--tx-sm); color:var(--ink-mid); }
@@ -20,9 +19,6 @@
 .ind-var{ margin-top:auto; padding-top:var(--esp-2); }
 .ind-chip--neu{ padding-left:0; padding-right:0; }
 
-/* T20 V3: texto dos chips de variação no tema escuro com contraste >= 4,5:1 */
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .ind-chip--ok{ color:#6FE0A6; } :root:not([data-theme="light"]) .ind-chip--bad{ color:#FF9A8A; } }
-:root[data-theme="dark"] .ind-chip--ok{ color:#6FE0A6; }
-:root[data-theme="dark"] .ind-chip--bad{ color:#FF9A8A; }
+/* (cores dos chips de variação: ver css/paleta.css e css/gauge.css) */
 /* V6: em 768 sem buraco na última linha (7 cartões: 4 colunas deixam 3) */
 @media (min-width:601px) and (max-width:1023px){ #sec-indicadores > :last-child:nth-child(4n+3){ grid-column:span 2; } }

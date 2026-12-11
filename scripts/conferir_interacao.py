@@ -130,17 +130,33 @@ def t_selects(s):
     checar("filtros: equipe EQ 05 -> hash == gabarito eq05, chip Equipe", e["hash"] == GAB["eq05"]["hash"]
            and e["chips"] == ["Equipe: EQ 05"], f'{e["hash"]} {e["chips"]}')
     s.escolher("[data-filtro=eq]", "")
-    s.escolher("[data-filtro=st]", "sem_retorno")
-    aguardar_hash(s, "#p=pers&ini=2026-11-16&fim=2026-12-09&st=sem_retorno")
+    s.escolher("[data-filtro=st]", "nao_executada")
+    aguardar_hash(s, "#p=pers&ini=2026-11-16&fim=2026-12-09&st=nao_executada")
     e = estado(s)
-    checar("filtros: status Sem retorno -> chip com rótulo exato", e["chips"] == ["Status: Sem retorno"], str(e["chips"]))
-    # combinação do cenário 'vazio' pela interface
+    checar("filtros: status Não executada -> chip com rótulo exato", e["chips"] == ["Status: Não executada"], str(e["chips"]))
+    opts = s.js("Array.from(document.querySelectorAll('[data-filtro=st] option')).map(function(o){return o.textContent})")
+    checar("filtros: Status tem 4 opções (sem 'Sem retorno', D20)", opts == ["Todos", "Executada", "Parcial", "Não executada", "Aguardando"], str(opts))
+    # D20: motivo 'Sem justificativa'
     s.escolher("[data-filtro=st]", "")
-    s.clicar('[data-periodo="semana"]')
-    aguardar_hash(s, "#p=semana")
+    s.escolher("[data-filtro=mot]", "sj")
+    aguardar_hash(s, "#p=pers&ini=2026-11-16&fim=2026-12-09&mot=sj")
+    e = estado(s)
+    checar("filtros: motivo Sem justificativa -> chip", e["chips"] == ["Motivo: Sem justificativa"], str(e["chips"]))
+    s.escolher("[data-filtro=mot]", "")
+    # D20: a lista de equipes é só a do fiscal escolhido; trocar o fiscal tira a equipe que não for dele
     s.escolher("[data-filtro=fis]", "F1")
-    s.escolher("[data-filtro=eq]", "EQ 24")
-    aguardar_hash(s, GAB["vazio"]["hash"])
+    aguardar_hash(s, "#p=pers&ini=2026-11-16&fim=2026-12-09&fis=F1")
+    eqs = s.js("Array.from(document.querySelectorAll('[data-filtro=eq] option')).map(function(o){return o.value}).filter(Boolean)")
+    checar("filtros: com Fiscal 1, só as equipes dele (EQ 01 sim, EQ 24 não)", "EQ 01" in eqs and "EQ 24" not in eqs and len(eqs) < 24, str(eqs))
+    s.escolher("[data-filtro=eq]", "EQ 01")
+    aguardar_hash(s, "#p=pers&ini=2026-11-16&fim=2026-12-09&fis=F1&eq=EQ%2001")
+    s.escolher("[data-filtro=fis]", "F2")
+    aguardar_hash(s, "#p=pers&ini=2026-11-16&fim=2026-12-09&fis=F2")
+    e = estado(s)
+    checar("filtros: trocar para Fiscal 2 limpa a equipe EQ 01 (não é dele)", e["sel"]["eq"] == "" and e["sel"]["fis"] == "F2", json.dumps(e["sel"]))
+    s.escolher("[data-filtro=fis]", "")
+    # combinação do cenário 'vazio' (ainda possível pelo endereço, não mais pelos filtros)
+    abrir(s, GAB["vazio"]["hash"])
     aguardar_estado(s, "document.getElementById('conteudo').dataset.estado==='vazio'", "estado vazio")
     e = estado(s)
     checar("filtros: F1 + EQ 24 -> hash == gabarito vazio e data-estado=vazio", e["hash"] == GAB["vazio"]["hash"]
@@ -317,23 +333,6 @@ def t_teclado(s):
     s.js("1")
     f = s.js("(document.activeElement||{}).getAttribute&&document.activeElement.getAttribute('data-periodo')")
     checar("teclado: botão de período mantém o foco após re-render", f == "mes", str(f))
-    # equipe: célula-botão da tabela por equipe
-    abrir(s, base)
-    cel = s.js("(function(){var b=document.querySelector('#sec-equipes tbody tr[data-id] .tabela-celula-link[data-chave=equipe]');"
-               "return b?b.closest('tr').getAttribute('data-id'):null})()")
-    checar("teclado: tabela por equipe tem botão de equipe", cel is not None)
-    sel = f'#sec-equipes tbody tr[data-id="{cel}"] .tabela-celula-link[data-chave="equipe"]'
-    checar("teclado: foco no botão da equipe", s.foco(sel))
-    s.tecla("Enter")
-    s.esperar("location.hash.indexOf('eq=')>=0", 8, "eq no hash")
-    s.drenar(0.3)
-    f = s.js("(function(){var a=document.activeElement;return a&&a.getAttribute('data-chave')==='equipe'&&a.closest('tr')&&a.closest('tr').getAttribute('data-id')})()")
-    checar("teclado: Enter na equipe filtra e o foco volta ao mesmo botão", f == cel, f"{f} vs {cel}")
-    s.tecla(" ")
-    s.esperar("location.hash.indexOf('eq=')<0", 8, "eq removido")
-    s.drenar(0.3)
-    f = s.js("(function(){var a=document.activeElement;return a&&a.getAttribute('data-chave')==='equipe'&&a.closest('tr')&&a.closest('tr').getAttribute('data-id')})()")
-    checar("teclado: 2º Espaço desfaz o filtro de equipe e mantém o foco", f == cel, f"{f} vs {cel}")
 
 
 @caso("teclado: linha da lista abre o detalhe e Esc devolve o foco")
@@ -405,6 +404,108 @@ def t_observers(s):
     checar("observers: Esc remove det= do hash", s.js("location.hash.indexOf('det=')<0"))
 
 
+@caso("telas: menu lateral (Execução | Obras | Ranking)")
+def t_telas(s):
+    visivel = "function(q){var e=document.querySelector(q);return !!e&&!e.hidden&&e.offsetParent!==null}"
+    abrir(s, "")
+    e = s.js("(function(){var v=%s;return {vista:document.body.dataset.tela,atual:(document.querySelector('.menu-item[aria-current=page]')||{}).textContent,"
+             "exec:v('#sec-indicadores'),obras:v('#sec-obras'),rank:v('#sec-ranking'),h1:document.querySelector('h1').textContent}})()" % visivel)
+    checar("telas: abre em Execução (menu atual, indicadores visíveis, obras e ranking ocultos)",
+           e["vista"] == "execucao" and e["atual"] == "Execução" and e["exec"] and not e["obras"] and not e["rank"], str(e))
+    s.clicar('.menu-item[data-vista-link="obras"]')
+    aguardar_estado(s, "document.body.dataset.tela==='obras'", "tela obras")
+    e = s.js("(function(){var v=%s;return {hash:location.hash,exec:v('#sec-indicadores'),obras:v('#sec-obras'),linhas:document.querySelectorAll('#sec-obras tbody tr[data-ref=obra]').length,"
+             "h1:document.querySelector('h1').textContent,atual:(document.querySelector('.menu-item[aria-current=page]')||{}).textContent}})()" % visivel)
+    checar("telas: clicar Obras -> hash v=obras, tabela de obras visível, principal oculta, título e menu atualizados",
+           "v=obras" in e["hash"] and e["obras"] and not e["exec"] and e["linhas"] > 0 and e["h1"] == "Obras da Programação" and e["atual"] == "Obras", str(e))
+    s.voltar()
+    aguardar_estado(s, "document.body.dataset.tela==='execucao'", "voltar à principal")
+    checar("telas: Voltar do navegador retorna à Execução", s.js("document.body.dataset.tela") == "execucao")
+
+    abrir(s, "#p=semana&fis=F2")
+    s.clicar('.menu-item[data-vista-link="ranking"]')
+    aguardar_estado(s, "document.body.dataset.tela==='ranking'", "tela ranking")
+    e = s.js("(function(){return {hash:location.hash,fiscais:document.querySelectorAll('#sec-ranking .rk-painel:first-child .rk-linha').length,chips:document.querySelectorAll('.chip').length}})()")
+    checar("telas: trocar de tela mantém os filtros (fis=F2 no hash, 1 chip, ranking só com o Fiscal 2)",
+           "fis=F2" in e["hash"] and "v=ranking" in e["hash"] and e["chips"] == 1 and e["fiscais"] == 1, str(e))
+
+    abrir(s, "#v=ranking")
+    s.clicar('#sec-ranking .rk-linha[data-acao="fis"][data-acao-valor="F1"]')
+    aguardar_estado(s, "location.hash.indexOf('fis=F1')>=0", "filtro F1 pelo ranking")
+    e = s.js("(function(){var b=document.querySelector('#sec-ranking .rk-linha[data-acao-valor=F1]');return {hash:location.hash,pressed:b&&b.getAttribute('aria-pressed'),vista:document.body.dataset.tela}})()")
+    checar("telas: clicar um fiscal no ranking filtra (fis=F1), continua no ranking e marca a linha",
+           "v=ranking" in e["hash"] and e["pressed"] == "true" and e["vista"] == "ranking", str(e))
+    s.clicar('#sec-ranking .rk-linha[data-acao="fis"][data-acao-valor="F1"]')
+    aguardar_estado(s, "location.hash.indexOf('fis=F1')<0", "filtro F1 desfeito")
+    checar("telas: segundo clique desfaz o filtro", s.js("location.hash.indexOf('fis=')<0 && location.hash.indexOf('v=ranking')>=0"))
+
+    abrir(s, "#v=xyz")
+    checar("telas: v inválido cai na Execução", s.js("document.body.dataset.tela") == "execucao")
+
+
+@caso("menu: retrair/expandir e lembrar a escolha")
+def t_menu(s):
+    abrir(s, "")
+    s.js("try{localStorage.removeItem('painel.menu')}catch(e){}")
+    abrir(s, "")
+    med = "(function(){var m=document.querySelector('.menu-lateral');return {largura:Math.round(m.getBoundingClientRect().width),attr:document.documentElement.getAttribute('data-menu'),exp:document.getElementById('btn-menu').getAttribute('aria-expanded'),rot:document.getElementById('btn-menu').getAttribute('aria-label'),visivel:(function(){var r=document.querySelector('.menu-item .menu-rotulo').getBoundingClientRect();return r.width>5})()}})()"
+    e = s.js(med)
+    checar("menu: abre expandido (rótulos visíveis, aria-expanded=true)", e["attr"] is None and e["exp"] == "true" and e["visivel"] and e["largura"] > 150, str(e))
+    s.clicar("#btn-menu")
+    s.esperar("document.documentElement.getAttribute('data-menu')==='recolhido'", 5, "recolhido")
+    s.drenar(0.5)
+    e = s.js(med)
+    checar("menu: clicar retrai (só ícones, faixa estreita, aria-expanded=false, rótulo do botão 'Expandir menu')",
+           e["exp"] == "false" and not e["visivel"] and e["largura"] < 100 and e["rot"] == "Expandir menu", str(e))
+    abrir(s, "#v=obras")
+    e = s.js(med)
+    checar("menu: a escolha é lembrada ao recarregar e vale em todas as telas", e["attr"] == "recolhido" and e["exp"] == "false", str(e))
+    s.clicar("#btn-menu")
+    s.esperar("document.documentElement.getAttribute('data-menu')===null", 5, "expandido")
+    s.drenar(0.5)
+    e = s.js(med)
+    checar("menu: clicar de novo expande", e["exp"] == "true" and e["visivel"] and e["largura"] > 150, str(e))
+    s.js("try{localStorage.removeItem('painel.menu')}catch(e){}")
+
+
+@caso("menu: ilha desliza até o item atual; menu vai do topo; sem logo")
+def t_ilha(s):
+    abrir(s, "")
+    geo = ("(function(){var i=document.getElementById('menu-ilha').getBoundingClientRect(),a=document.querySelector('.menu-item[aria-current=page]').getBoundingClientRect(),"
+           "n=document.querySelector('.menu-lateral').getBoundingClientRect();return {it:Math.round(i.top),ih:Math.round(i.height),at:Math.round(a.top),ah:Math.round(a.height),navTop:Math.round(n.top),"
+           "navH:Math.round(n.height),doc:document.documentElement.scrollHeight,imgs:document.querySelectorAll('img').length,ativa:document.querySelector('.menu-lateral').hasAttribute('data-ilha')}})()")
+    e = s.js(geo)
+    checar("ilha: começa sobre o item Execução (sem deslizar da origem)", e["ativa"] and abs(e["it"] - e["at"]) <= 1 and abs(e["ih"] - e["ah"]) <= 1, str(e))
+    checar("menu: começa no topo da página e vai até o rodapé; sem imagem (logo removida)",
+           e["navTop"] == 0 and e["navH"] >= e["doc"] - 1 and e["imgs"] == 0, str(e))
+    s.js("document.querySelector('.menu-item[data-vista-link=ranking]').click()")
+    s.drenar(0.08)
+    meio = s.js("(function(){var i=document.getElementById('menu-ilha').getBoundingClientRect();return Math.round(i.height)})()")
+    s.drenar(0.9)
+    e = s.js(geo)
+    checar("ilha: no meio do caminho ela estica (mais alta que um item)", meio > e["ah"], f"altura no meio={meio}, item={e['ah']}")
+    checar("ilha: termina exatamente sobre o item Ranking", abs(e["it"] - e["at"]) <= 1 and abs(e["ih"] - e["ah"]) <= 1, str(e))
+    abrir(s, "#v=ranking")
+    e = s.js(geo)
+    checar("ilha: abrir direto em #v=ranking já posiciona a ilha no item (sem animar do topo)", abs(e["it"] - e["at"]) <= 1, str(e))
+
+
+@caso("gráfico de linhas: guia tracejada e rótulo só aparecem ao passar o mouse no dia")
+def t_linhas(s):
+    abrir(s, "#p=pers&ini=2026-11-16&fim=2026-12-09")
+    op = "(function(i){var g=document.querySelectorAll('#sec-serie .g-dia')[i];return {guia:getComputedStyle(g.querySelector('.g-guia')).opacity,dica:getComputedStyle(g.querySelector('.g-dica')).opacity,txt:g.querySelector('.g-dica').textContent}})(%d)"
+    e0 = s.js(op % 3)
+    checar("linhas: sem mouse, guia e rótulo ficam ocultos", e0["guia"] == "0" and e0["dica"] == "0", str(e0))
+    s.js("document.getElementById('sec-serie').scrollIntoView()")
+    s.drenar(0.2)
+    p = s.js("(function(){var h=document.querySelectorAll('#sec-serie .g-dia')[3].querySelector('.g-dia-hit').getBoundingClientRect();return [h.left+h.width/2,h.top+h.height/2]})()")
+    s.cmd("Input.dispatchMouseEvent", type="mouseMoved", x=p[0], y=p[1])
+    s.drenar(0.4)
+    e1 = s.js(op % 3)
+    checar("linhas: com o mouse no dia, guia e rótulo aparecem", e1["guia"] == "1" and e1["dica"] == "1", str(e1))
+    checar("linhas: o rótulo traz data, programadas e executadas do dia (19/11: 36 prog.)", "19/11/2026" in e1["txt"] and "Programadas: 36" in e1["txt"] and "Executadas: 31" in e1["txt"], e1["txt"])
+
+
 @caso("hash invertido é normalizado")
 def t_invertido(s):
     abrir(s, "#p=pers&ini=2026-12-09&fim=2026-11-16")
@@ -418,7 +519,7 @@ def t_invertido(s):
 def main():
     with navegador.Sessao() as s:
         # console limpo em cada carga: registra tudo desde o início
-        for f in (t_periodo, t_selects, t_chips, t_historico, t_teclado, t_linha, t_observers, t_invertido):
+        for f in (t_periodo, t_selects, t_chips, t_historico, t_teclado, t_linha, t_observers, t_invertido, t_telas, t_menu, t_ilha, t_linhas):
             f(s)
         t_simular(s)
         s.drenar(0.5)

@@ -1,10 +1,10 @@
-// Lista "Obras não executadas e sem retorno" (R3, R7): usa PAINEL.tabela; clique/Enter na linha abre o detalhe.
+// Lista "Obras não executadas" (R3, R7): usa PAINEL.tabela; clique/Enter na linha abre o detalhe.
 (function () {
   var P = (window.PAINEL = window.PAINEL || {});
   P.secoes = P.secoes || {};
 
-  var CODIGOS = { 'Executada': 'executada', 'Parcial': 'parcial', 'Não executada': 'nao-executada', 'Sem retorno': 'sem-retorno', 'Aguardando': 'aguardando' };
-  var MARCAS = { 'Executada': '✔', 'Parcial': '◐', 'Não executada': '✖', 'Sem retorno': '○', 'Aguardando': '…' };
+  var CODIGOS = { 'Executada': 'executada', 'Parcial': 'parcial', 'Não executada': 'nao-executada', 'Aguardando': 'aguardando' };
+  var MARCAS = { 'Executada': '✔', 'Parcial': '◐', 'Não executada': '✖', 'Aguardando': '…' };
   var lembrado = null; // id da linha que abriu o detalhe, para devolver o foco ao fechar
 
   function trecho(texto) {
@@ -52,14 +52,14 @@
       var r = L.ultimoReport(l);
       return {
         id: l.id, data: l.data, equipe: l.equipe, fiscal: l.fiscal ? (fiscais[l.fiscal] || l.fiscal) : 'Sem fiscal',
-        obra: l.obra, status: l.status, motivo: l.motivo_id != null ? (motivos[l.motivo_id] || '') : '',
+        obra: l.obra, status: l.status, motivo: l.motivo_id != null ? (motivos[l.motivo_id] || '') : (l.status === 'Não executada' ? 'Sem justificativa' : ''),
         observacao: l.observacao || '', trecho: r ? L.trecho(r.texto) : ''
       };
     });
-    el.innerHTML = '<h2>Obras não executadas e sem retorno</h2><div class="tabela-corpo"></div>';
+    el.innerHTML = '<h2>Obras não executadas</h2><div class="tabela-corpo"></div>';
     var corpo = el.querySelector('.tabela-corpo');
     if (!linhas.length) {
-      corpo.innerHTML = '<p class="lista-vazia">Nenhuma obra não executada ou sem retorno no filtro</p>';
+      corpo.innerHTML = '<p class="lista-vazia">Nenhuma obra não executada no filtro</p>';
       return;
     }
     P.tabela.render(corpo, {
@@ -82,7 +82,7 @@
       idLinha: function (l) { return l.id; },
       aoClicarLinha: function (l) { ctx.acoes.abrirDetalhe(l.id); },
       linhaFocavel: 'pend',
-      exportar: { nome: 'pendentes', titulo: 'Obras não executadas e sem retorno' },
+      exportar: { nome: 'pendentes', titulo: 'Obras não executadas' },
       ctx: ctx
     });
     L.ligar(corpo, 'pend', ctx.acoes.abrirDetalhe);

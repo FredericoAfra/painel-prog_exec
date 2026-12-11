@@ -1,8 +1,8 @@
 // Status por dia: barras empilhadas com os 5 status nas cores fixas (R3).
 (function () {
   var P = (window.PAINEL = window.PAINEL || {}); P.secoes = P.secoes || {};
-  var COR = { executada: 'var(--st-executada)', parcial: 'var(--st-parcial)', nao_executada: 'var(--st-nao-executada)', sem_retorno: 'var(--st-sem-retorno)', aguardando: 'var(--st-aguardando)' };
-  var ORDEM = ['executada', 'parcial', 'nao_executada', 'sem_retorno', 'aguardando'];
+  var COR = { executada: 'var(--st-executada)', parcial: 'var(--st-parcial)', nao_executada: 'var(--st-nao-executada)', aguardando: 'var(--st-aguardando)' };
+  var ORDEM = ['executada', 'parcial', 'nao_executada', 'aguardando'];
 
   var mq = window.matchMedia ? window.matchMedia('(min-width:1024px)') : null, ultimo = null;
   if (mq && mq.addEventListener) mq.addEventListener('change', function () {
@@ -17,6 +17,7 @@
       var dias = Object.keys(resultado.status_por_dia).sort();
       var cab = '<h2>Status por dia</h2>';
       var soma = 0;
+      var hoje = ctx.dados && ctx.dados.meta && ctx.dados.meta.referencia ? P.periodo.hojeDe(ctx.dados.meta.referencia) : null;
       var series = dias.map(function (d) {
         var st = resultado.status_por_dia[d], t = 0;
         var partes = ORDEM.map(function (c) {
@@ -25,7 +26,7 @@
         });
         soma += t;
         return {
-          rotulo: f.diaMes(d), ref: 'dia.' + d, valor: t, partes: partes,
+          rotulo: f.diaMes(d), ref: 'dia.' + d, valor: t, partes: partes, marca: d === hoje ? 'HOJE' : null,
           titulo: f.data(d) + ' — ' + ORDEM.map(function (c) { return rot[c] + ': ' + (st[c] || 0); }).join('; ')
         };
       });

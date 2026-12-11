@@ -2,16 +2,16 @@
  "descricao": "Cenários conferidos pelo cálculo de referência (scripts/referencia.py) e pela tela. Filtros no formato do hash (plano/PLANO.md › Formato do hash): valores em texto; 'fis' = 'sem' para Sem fiscal; 'mot' = id do motivo.",
  "cenarios": [
   {"nome": "padrao", "filtros": {"p": "semana"}, "exercita": "visão inicial; Aguardando de hoje"},
-  {"nome": "mes", "filtros": {"p": "mes"}, "exercita": "anterior sem dados → variação \"—\""},
+  {"nome": "mes", "filtros": {"p": "mes"}, "exercita": "anterior = primeiros N dias com atividade de novembro (D20)"},
   {"nome": "hoje", "filtros": {"p": "hoje"}, "exercita": "Aguardando e reports da manhã"},
-  {"nome": "ontem", "filtros": {"p": "ontem"}, "exercita": "Sem retorno após o corte; conferido à mão"},
+  {"nome": "ontem", "filtros": {"p": "ontem"}, "exercita": "Não executada sem justificativa após o corte; conferido à mão"},
   {"nome": "pers-tudo", "filtros": {"p": "pers", "ini": "2026-11-16", "fim": "2026-12-09"}, "exercita": "24 dias no gráfico"},
   {"nome": "pers-inicio", "filtros": {"p": "pers", "ini": "2026-11-16", "fim": "2026-11-22"}, "exercita": "anterior com Programadas 0"},
   {"nome": "f2", "filtros": {"p": "pers", "ini": "2026-11-16", "fim": "2026-12-09", "fis": "F2"}, "exercita": "filtro de fiscal; EQ 05 após a troca"},
   {"nome": "f2-chuva", "filtros": {"p": "pers", "ini": "2026-11-16", "fim": "2026-12-09", "fis": "F2", "mot": "1"}, "exercita": "exemplo do PRD (total da tabela = Não executadas)"},
   {"nome": "sem-fiscal", "filtros": {"p": "pers", "ini": "2026-11-16", "fim": "2026-12-09", "fis": "sem"}, "exercita": "R8 \"Sem fiscal\""},
   {"nome": "eq05", "filtros": {"p": "pers", "ini": "2026-11-16", "fim": "2026-12-09", "eq": "EQ 05"}, "exercita": "troca de fiscal → 2 linhas na tabela por equipe"},
-  {"nome": "sem-retorno", "filtros": {"p": "mes", "st": "sem_retorno"}, "exercita": "filtro de status"},
+  {"nome": "sem-justificativa", "filtros": {"p": "mes", "mot": "sj"}, "exercita": "D20: Não executada sem justificativa (antigo Sem retorno); filtro de motivo"},
   {"nome": "vazio", "filtros": {"p": "semana", "eq": "EQ 24", "fis": "F1"}, "exercita": "borda: sem dados, \"—\", sem NaN"}
  ]
 }

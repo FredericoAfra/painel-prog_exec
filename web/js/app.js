@@ -3,15 +3,33 @@
   var P = (window.PAINEL = window.PAINEL || {});
   P.secoes = P.secoes || {};
 
-  var ORDEM = ['cabecalho', 'filtros', 'indicadores', 'status_dia', 'motivos', 'aderencia_fiscal', 'tabela_equipes', 'pendentes', 'fora_programacao'];
+  var ORDEM = ['cabecalho', 'filtros', 'indicadores', 'status_dia', 'motivos', 'aderencia_fiscal', 'serie_dia', 'pendentes', 'fora_programacao', 'obras', 'ranking'];
   var ELEMENTOS = {
     cabecalho: 'sec-cabecalho', filtros: 'sec-filtros', indicadores: 'sec-indicadores', status_dia: 'sec-status-dia',
-    motivos: 'sec-motivos', aderencia_fiscal: 'sec-aderencia-fiscal', tabela_equipes: 'sec-equipes',
-    pendentes: 'sec-pendentes', fora_programacao: 'sec-fora'
+    motivos: 'sec-motivos', aderencia_fiscal: 'sec-aderencia-fiscal', serie_dia: 'sec-serie',
+    pendentes: 'sec-pendentes', fora_programacao: 'sec-fora', obras: 'sec-obras', ranking: 'sec-ranking'
   };
 
   var dados = null;
   var estadoAtual = null;
+  var vistaAnterior = null;
+
+  // Telas: execução (principal), obras e ranking. Elementos [data-vista] só aparecem na tela correspondente;
+  // os links do menu carregam os filtros atuais (só a tela muda).
+  function aplicarVista() {
+    var v = estadoAtual.v || 'execucao';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-vista]'), function (e) { e.hidden = e.getAttribute('data-vista') !== v; });
+    document.body.dataset.tela = v; // não usar data-vista aqui: [data-vista] são as seções que alternam
+    Array.prototype.forEach.call(document.querySelectorAll('.menu-item'), function (a) {
+      var alvo = a.getAttribute('data-vista-link');
+      var h = P.estado.escrever(Object.assign({}, estadoAtual, { v: alvo === 'execucao' ? null : alvo, det: null }));
+      a.setAttribute('href', h || '#');
+      if (alvo === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (P.menu && P.menu.atualizarIlha) P.menu.atualizarIlha(); // a ilha do menu desliza até o item atual
+    if (vistaAnterior !== null && vistaAnterior !== v && window.scrollTo) window.scrollTo(0, 0);
+    vistaAnterior = v;
+  }
 
   function principal() { return document.getElementById('conteudo'); }
   function esc(t) { return P.formato.esc(t); }
@@ -37,10 +55,17 @@
     location.hash = h;
   }
 
+  // D20: com um fiscal escolhido, a lista de equipes é só a dele; trocar o fiscal tira a equipe que não for dele.
+  function ajustarEquipe(novo, parcial) {
+    if (!('fis' in parcial) || !dados || novo.fis === null || novo.fis === undefined || !novo.eq) return;
+    if (P.metricas.equipesDoFiscal(dados, String(novo.fis)).indexOf(novo.eq) < 0) novo.eq = null;
+  }
+
   var acoes = {
-    alternarFiltro: function (chave, valor) { mudarHash(P.estado.alternar(estadoAtual, chave, valor)); },
+    alternarFiltro: function (chave, valor) { var novo = P.estado.alternar(estadoAtual, chave, valor); ajustarEquipe(novo, chave === 'fis' ? { fis: 1 } : {}); mudarHash(novo); },
     definirFiltros: function (parcial) {
       var novo = Object.assign({}, estadoAtual, parcial);
+      ajustarEquipe(novo, parcial);
       if (!('det' in parcial)) novo.det = null;
       mudarHash(novo);
     },
@@ -113,6 +138,7 @@
       var hn = P.estado.escrever(estadoAtual);
       if (history.replaceState) history.replaceState(null, '', location.pathname + location.search + (hn || '#'));
     }
+    aplicarVista();
     var resultado = P.metricas.calcular(dados, estadoAtual);
     var ctx = { dados: dados, estado: estadoAtual, resultado: resultado, formato: P.formato, acoes: acoes, descartados: v.descartados };
 

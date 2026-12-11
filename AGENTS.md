@@ -45,8 +45,8 @@ Detalhes do produto, dados, regras de cálculo e decisões: `PRD.md` (leia a se�
 - Uma branch por fase, criada a partir da `main` atualizada, com nome `feat/f<N>-<assunto-kebab>` (ex.: `feat/f1-prototipo-execucao`). Todo o trabalho da fase (código, PRD, plano) fica nela; `plano.json` › `branch` registra o nome. Nada de commit direto na `main`; a fase só entra na `main` após o aceite do responsável, por merge feito por ele (push e merge só com confirmação).
 - Segredos (token do bot do Telegram, `service_role`, token do webhook) só em variáveis de ambiente da hospedagem e no `.env` local; nunca no front, no git ou em logs.
 - Fuso America/Belem (UTC−3) em todo cálculo de data e horário de corte; datas na tela em dd/mm/aaaa.
-- Interface em português, com os nomes de status exatos: Executada, Parcial, Não executada, Sem retorno, Aguardando.
-- Visual (cores, fontes, temas): reaproveitar as variáveis CSS do painel de metas (`../painel-indicadores/web/estilo.css`); copiar, não importar entre repositórios.
+- Interface em português, com os nomes de status exatos: Executada, Parcial, Não executada, Aguardando (o antigo "Sem retorno" virou Não executada com motivo "Sem justificativa", PRD D20).
+- Visual próprio, não herdado do painel de metas (PRD D19): toda cor (fundo, textos, gráficos, status, menu) mora em `web/css/paleta.css`; nenhum outro CSS/JS tem cor fixa. Trocar o visual = editar só a paleta.
 - F1 não acessa o Supabase: todos os dados passam por uma única camada de dados, a única peça trocada na F2.
 - Não alterar o painel de metas (`../painel-indicadores`) nem suas tabelas; compartilhar só o que o `PRD.md` decidir (P5/P6).
 - Hospedagem ainda indefinida (Netlify × Vercel, `PRD.md` P5): não crie configuração de deploy antes da decisão.

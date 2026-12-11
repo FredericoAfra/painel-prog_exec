@@ -48,9 +48,9 @@ test('dif e pp nunca exibem sinal de zero', () => {
 test('indicadores: chip neutro quando o valor exibido arredonda para zero', () => {
   const c = carregar(['web/js/formato.js', 'web/js/secoes/indicadores.js']);
   const mk = (atual, ant) => ({
-    indicadores: { programadas: 10, executadas: 5, parciais: 0, nao_executadas: 0, sem_retorno: 0, aguardando: 0, aderencia: atual, cobertura: 50 },
-    indicadores_anterior: { programadas: 10, executadas: 5, parciais: 0, nao_executadas: 0, sem_retorno: 0, aguardando: 0, aderencia: ant, cobertura: 50 },
-    anterior: { inicio: '2026-11-01', fim: '2026-11-07' },
+    indicadores: { programadas: 10, executadas: 5, parciais: 0, nao_executadas: 0, sem_justificativa: 0, aguardando: 0, aderencia: atual, cobertura: 50 },
+    indicadores_anterior: { programadas: 10, executadas: 5, parciais: 0, nao_executadas: 0, sem_justificativa: 0, aguardando: 0, aderencia: ant, cobertura: 50 },
+    anterior: { inicio: '2026-11-01', fim: '2026-11-07', dias: ['2026-11-01', '2026-11-07'] },
   });
   const el = { innerHTML: '' };
   c.PAINEL.secoes.indicadores.render(el, mk(70.02, 70));
