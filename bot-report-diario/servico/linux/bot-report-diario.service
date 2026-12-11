@@ -1,0 +1,20 @@
+[Unit]
+Description=Bot de report diario (Telegram)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=botreport
+WorkingDirectory=/opt/bot-report-diario
+ExecStart=/usr/bin/python3 /opt/bot-report-diario/bot_report.py
+Restart=always
+RestartSec=10
+# Saidas 1 (config invalida ou token recusado), 2 (webhook) e 3 (ja rodando): reiniciar
+# nao resolve. Corrija a causa e rode: sudo systemctl restart bot-report-diario
+RestartPreventExitStatus=1 2 3
+# Proxy de rede: pode ir no .env (HTTPS_PROXY=...), o bot o le; nao precisa de Environment aqui.
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

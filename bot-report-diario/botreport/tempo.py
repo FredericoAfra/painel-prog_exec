@@ -41,3 +41,18 @@ def fmt_data_hora(dt: datetime) -> str:
 def iso(dt: datetime) -> str:
     """ISO 8601 com offset, sem fração (ex.: 2026-12-14T06:00:00-03:00)."""
     return dt.replace(microsecond=0).isoformat()
+
+
+EXPIRA_SESSAO = timedelta(hours=12)
+
+
+def sessao_expirada(sessao: dict, agora: datetime) -> bool:
+    """True se a sessão está sem atividade há mais de 12 h (atualizado_em, ou iniciado_em)."""
+    bruto = sessao.get("atualizado_em") or sessao.get("iniciado_em")
+    try:
+        ultima = datetime.fromisoformat(bruto)
+    except (TypeError, ValueError):
+        return False
+    if (ultima.tzinfo is None) != (agora.tzinfo is None):
+        ultima = ultima.replace(tzinfo=agora.tzinfo)
+    return agora - ultima > EXPIRA_SESSAO

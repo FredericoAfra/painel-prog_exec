@@ -44,6 +44,7 @@ class TestConfig(Base):
         self.assertIsNone(c.lembrete_repetir)
         self.assertEqual(c.modo, "ambos")
         self.assertEqual(c.autorizacao, "lista")
+        self.assertTrue(c.piloto)
         self.assertEqual(c.dados_dir, self.dir / "dados")
         self.assertEqual(c.backup_dir, self.dir / "dados" / "backups")
         self.assertEqual(c.backup_hora, time(23, 30))
@@ -62,6 +63,18 @@ class TestConfig(Base):
         self.assertEqual(carregar_config(self.dir, f).modo, "formulario")
         self.assertEqual(ler_env(f)["MODO"], "formulario")
 
+    def test_proxy_do_env_vai_para_o_ambiente_sem_sobrescrever(self):
+        # Base já isola os.environ (patch.dict) e o restaura no fim.
+        with tempfile.TemporaryDirectory() as d:
+            env = Path(d) / ".env"
+            env.write_text("HTTPS_PROXY=http://proxy:3128\nHTTP_PROXY=http://outro:80\n"
+                           "NO_PROXY=localhost\n", encoding="utf-8")
+            os.environ["HTTP_PROXY"] = "http://do-sistema:1"
+            carregar_config(Path(d), env, exigir_token=False)
+            self.assertEqual(os.environ["HTTPS_PROXY"], "http://proxy:3128")
+            self.assertEqual(os.environ["NO_PROXY"], "localhost")
+            self.assertEqual(os.environ["HTTP_PROXY"], "http://do-sistema:1")  # ambiente prevalece
+
     def test_dias(self):
         self.assertEqual(self.cfg("LEMBRETE_DIAS=seg,sab\n").lembrete_dias, {0, 5})
 
@@ -75,6 +88,12 @@ class TestConfig(Base):
         for v in ("17:00", "23:00", "22:00"):
             with self.assertRaises(ErroConfig):
                 self.cfg(f"LEMBRETE_REPETIR={v}\n")
+
+    def test_piloto(self):
+        self.assertTrue(self.cfg("PILOTO=sim\n").piloto)
+        self.assertFalse(self.cfg("PILOTO=nao\n").piloto)
+        with self.assertRaises(ErroConfig):
+            self.cfg("PILOTO=talvez\n")
 
     def test_token_invalido_nao_vaza(self):
         ruim = "SEGREDO-123:curto"
@@ -105,7 +124,7 @@ class TestConfig(Base):
         d = ler_env(PASTA / ".env.exemplo")
         esperadas = {"TELEGRAM_TOKEN", "ADMIN_IDS", "FUSO", "LEMBRETE_HORA",
                      "LEMBRETE_DIAS", "LEMBRETE_ATE", "LEMBRETE_REPETIR", "MODO",
-                     "AUTORIZACAO", "DADOS_DIR", "BACKUP_DIR", "BACKUP_HORA",
+                     "AUTORIZACAO", "PILOTO", "DADOS_DIR", "BACKUP_DIR", "BACKUP_HORA",
                      "BACKUP_MANTER_DIAS", "CAMPOS_ARQUIVO", "LOG_NIVEL"}
         self.assertEqual(set(d), esperadas)
         self.assertEqual(d["TELEGRAM_TOKEN"], "")

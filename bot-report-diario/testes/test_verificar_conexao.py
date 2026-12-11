@@ -19,6 +19,7 @@ def config(admins=(10, 20)):
         token=TOKEN, admin_ids=frozenset(admins), fuso="America/Belem",
         lembrete_hora=time(18), lembrete_dias=frozenset({0}), lembrete_ate=time(22),
         lembrete_repetir=None, modo="ambos", autorizacao="lista",
+        piloto=True,
         dados_dir=Path("d"), backup_dir=Path("b"), backup_hora=time(23, 30),
         backup_manter_dias=30, campos_arquivo=Path("c.json"), log_nivel="INFO",
     )

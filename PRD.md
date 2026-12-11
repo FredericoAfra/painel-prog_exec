@@ -160,6 +160,9 @@ View `v_execucao_programacao`: uma linha por obra programada (sem removidas), co
 | D21 | 09/12/2026 | Dados pessoais da F8 (nomes, matrículas, placas) e o token ficam só no servidor (SQLite, `.env`, backups); nunca no git | `AGENTS.md` (dados reais e segredos fora do git) |
 | D22 | 09/12/2026 | O usuário inicia o report por comando a qualquer hora do dia; o bot manda lembrete às **18:00** (configurável) só a quem ainda não reportou no dia; **um report por NOTA** (vários por dia por equipe) | Respostas do responsável a P21 ("o bot manda às 6 horas da TARDE (18:00), mas o usuário pode fazer o report a qualquer hora do dia, basta mandar um comando") e P22 ("um por NOTA") |
 
+D23 (10/12/2026): /corrigir lista os reports do dia para escolher quando houver mais de um; sessão de report expira após 12 h sem atividade; mensagem editada/de grupo não registra o usuário; no modo 'aberta', não autorizado que não manda /start recebe 'Envie /start para começar.'
+D24 (10/12/2026): reports do administrador ficam liberados só durante o piloto. A configuração `PILOTO=sim` permite que os IDs em `ADMIN_IDS` iniciem e corrijam reports como usuários; `PILOTO=não` bloqueia esses reports, sem retirar os comandos administrativos (/autorizar, /remover, /usuarios, /exportar).
+
 #### Perguntas da F8 (P20+)
 - **P20 — Premissas técnicas provisórias** (responsável): Python só com biblioteca padrão; *long-polling*; SQLite + CSV; bot **novo e separado** do bot da F3; conversa privada; Windows pelo Agendador de Tarefas e Linux pelo systemd. Confirmar ou trocar.
 - ~~**P21 — Momento do report**~~ — respondida em 09/12/2026: report por comando a qualquer hora; lembrete às 18:00 (D22).

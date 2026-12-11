@@ -1,0 +1,6 @@
+# Fins de linha dos scripts de serviço (vale também com core.autocrlf=true no Windows):
+# .sh/.service com CRLF quebram no Linux ("bash\r: not found", unidade inválida).
+*.sh text eol=lf
+*.service text eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf

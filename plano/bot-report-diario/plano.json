@@ -380,9 +380,9 @@
         "Conferido em T19 com usuários reais no Telegram."
       ],
       "comUsuario": false,
-      "status": "pendente",
-      "tentativas": 0,
-      "notas": "P21/P22 respondidas em 09/12/2026 (D22). Data do report atrasado (depois da meia-noite) segue a premissa R20 até a resposta de P25."
+      "status": "verificado",
+      "tentativas": 1,
+      "notas": "P21/P22 respondidas em 09/12/2026 (D22). Data do report atrasado (depois da meia-noite) segue a premissa R20 até a resposta de P25. | 10/12/2026: verificado (verificador sonnet). 21 testes test_conversa + suíte 134 OK. Desvios aceitos a confirmar com o usuário: upsert não chamado em edited/grupo/bot; modo aberta responde \"Envie /start para começar.\"; /corrigir mantém data_referencia/iniciado_em do original. BAIXA: conversa.py ~386 trata todo ErroBanco de gravar_report como \"já corrigido\", sem log nem teste."
     },
     {
       "id": "T11",
@@ -463,9 +463,9 @@
         "Conferido em T18/T19 no servidor com o bot real."
       ],
       "comUsuario": false,
-      "status": "pendente",
-      "tentativas": 0,
-      "notas": "--verificar com DADOS_DIR padrão cria bot-report-diario/dados/ (ignorada pelo git)."
+      "status": "verificado",
+      "tentativas": 1,
+      "notas": "--verificar com DADOS_DIR padrão cria bot-report-diario/dados/ (ignorada pelo git). | 10/12/2026: verificado (verificador haiku). 155 testes OK; --verificar EXIT 0. Lembrete registrado só após envio OK (INTEGRAÇÃO prevalece sobre ok=False), backoff em memória 5/10/20/30 min. BAIXA pendentes: na partida, 429 não usa retry_after e exceções fora de ErroRede/ErroTelegram derrubam; Ctrl+C espera o long-polling (até ~35 s); 401 encerra com código 1."
     },
     {
       "id": "T13",
@@ -541,9 +541,9 @@
         "Linux: sudo systemctl status bot-report-diario mostra active (running); sudo reboot; depois do boot, /meuid responde; journalctl -u bot-report-diario não mostra o token."
       ],
       "comUsuario": false,
-      "status": "pendente",
-      "tentativas": 0,
-      "notas": "São 7 arquivos pequenos; o tamanho G é pelo risco (privilégio no servidor real), não pelo volume. Não dividir, para manter Windows e Linux coerentes."
+      "status": "verificado",
+      "tentativas": 1,
+      "notas": "São 7 arquivos pequenos; o tamanho G é pelo risco (privilégio no servidor real), não pelo volume. Não dividir, para manter Windows e Linux coerentes. | 10/12/2026: verificado (executor opus; verificador sonnet). test_servico 15 OK, suíte 177 OK. Desvios aceitos: gatilho vigia Windows (-Once, repetição 5 min sem duração, IgnoreNew); Linux enable+restart em vez de enable --now; servico/.gitattributes (eol lf para .sh/.service, crlf para .ps1/.cmd). BAIXA: su -s /bin/sh com printf %q (só sem runuser); Stop-ScheduledTask com ErrorAction Stop numa reinstalação com tarefa parada. Instalação real não testada (T18)."
     },
     {
       "id": "T15",
@@ -575,9 +575,9 @@
         "D21"
       ],
       "comUsuario": false,
-      "status": "pendente",
-      "tentativas": 0,
-      "notas": ""
+      "status": "verificado",
+      "tentativas": 1,
+      "notas": "10/12/2026: verificado pelo orquestrador. test_entrega 7 OK EXIT 0; --zip 38 arquivos sem .env/dados/backups; --pasta em destino limpo copia (sem .env); destino com dados/ é recusado com código 1; dist/ ignorado pelo git. --com-wheelhouse não testado. Zip gerado antes da T14: reempacotar depois de T14/T16."
     },
     {
       "id": "T16",
@@ -612,9 +612,49 @@
         "D22"
       ],
       "comUsuario": false,
-      "status": "pendente",
-      "tentativas": 0,
-      "notas": ""
+      "status": "verificado",
+      "tentativas": 1,
+      "notas": "10/12/2026: verificado pelo orquestrador: 13 seções; toda opção --x do LEIAME existe no código (exceto --no-index/--find-links do pip e --version do python); variáveis do .env conferidas com .env.exemplo/config.py; testar.py 177 OK. Conflitos spec×código resolvidos pelo código: ADMIN_IDS exige número (LEIAME usa provisório 1 para descobrir o ID); pular = pular, - ou /pular; instalador Linux copia sozinho para /opt mas exige .env lá."
+    },
+    {
+      "id": "T24",
+      "titulo": "Reports temporários do administrador durante o piloto",
+      "descricao": "Adicionar PILOTO=sim/não ao .env e à configuração; quando não, bloquear report, correção e sessão em andamento para IDs ADMIN_IDS, mantendo /usuarios e os demais comandos administrativos. Registrar D24 no PRD e documentar no LEIAME.",
+      "dependeDe": [],
+      "arquivos": [
+        "bot-report-diario/botreport/config.py",
+        "bot-report-diario/botreport/conversa.py",
+        "bot-report-diario/.env.exemplo",
+        "bot-report-diario/LEIAME.md",
+        "bot-report-diario/testes/test_config_tempo.py",
+        "bot-report-diario/testes/test_conversa.py",
+        "PRD.md"
+      ],
+      "pontos": 1,
+      "tamanho": "P",
+      "agente": "executor-leve",
+      "modelo": "haiku",
+      "esforco": "low",
+      "motivoEsforco": "mudança pequena em configuração e conversa",
+      "criterios": [
+        "PILOTO=sim permite reports do administrador",
+        "PILOTO=não bloqueia início, correção e continuidade de report do administrador",
+        "Comandos administrativos continuam disponíveis",
+        "D24 e LEIAME registrados"
+      ],
+      "verificacao": [
+        "python bot-report-diario/testar.py",
+        "python bot-report-diario/bot_report.py --verificar --env bot-report-diario/.env.exemplo --sem-token"
+      ],
+      "prd": [
+        "F8",
+        "R25",
+        "D24"
+      ],
+      "comUsuario": false,
+      "status": "feito",
+      "tentativas": 1,
+      "notas": "10/12/2026: implementação pelo Copilot. Testes focados config 18 OK e conversa 34 OK; suíte 198 OK (6 ignorados); --verificar exit 0; empacotar --zip gerou 47 arquivos. Não verificado no Telegram real nem instalação real."
     },
     {
       "id": "T17",

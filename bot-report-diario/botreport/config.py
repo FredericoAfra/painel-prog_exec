@@ -15,6 +15,7 @@ _HORA_RE = re.compile(r"^(\d{1,2}):(\d{2})$")
 _DIAS = {"seg": 0, "ter": 1, "qua": 2, "qui": 3, "sex": 4, "sab": 5, "dom": 6}
 _MODOS = ("perguntas", "formulario", "ambos")
 _AUTORIZACOES = ("lista", "aberta")
+_PILOTOS = ("sim", "nao")
 _NIVEIS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 
 PADROES = {
@@ -27,6 +28,7 @@ PADROES = {
     "LEMBRETE_REPETIR": "",
     "MODO": "ambos",
     "AUTORIZACAO": "lista",
+    "PILOTO": "sim",
     "DADOS_DIR": "dados",
     "BACKUP_DIR": "dados/backups",
     "BACKUP_HORA": "23:30",
@@ -61,6 +63,18 @@ def ler_env(caminho: Path) -> dict[str, str]:
     return valores
 
 
+_VARS_PROXY = ("HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY")
+
+
+def _exportar_proxy(valores: dict[str, str]) -> None:
+    """Exporta proxy do .env para os.environ (o urllib lê de lá), sem sobrescrever
+    o que já estiver no ambiente do processo."""
+    for chave in _VARS_PROXY:
+        valor = valores.get(chave, "").strip()
+        if valor and chave not in os.environ:
+            os.environ[chave] = valor
+
+
 @dataclass
 class Config:
     token: str
@@ -72,6 +86,7 @@ class Config:
     lembrete_repetir: "time | None"
     modo: str
     autorizacao: str
+    piloto: bool
     dados_dir: Path
     backup_dir: Path
     backup_hora: time
@@ -114,6 +129,7 @@ def carregar_config(
     arquivo: dict[str, str] = {}
     if caminho_env.is_file():
         arquivo = ler_env(caminho_env)
+        _exportar_proxy(arquivo)
     elif not caminho_env.exists() and exigir_token:
         erros.append(f"Arquivo de configuração não encontrado: {caminho_env}. "
                      "Copie .env.exemplo para .env e preencha.")
@@ -191,6 +207,10 @@ def carregar_config(
     autorizacao = pegar("AUTORIZACAO").lower()
     if autorizacao not in _AUTORIZACOES:
         erros.append("AUTORIZACAO: use lista ou aberta.")
+    piloto_txt = pegar("PILOTO").lower()
+    if piloto_txt not in _PILOTOS:
+        erros.append("PILOTO: use sim ou nao.")
+    piloto = piloto_txt == "sim"
 
     manter = 0
     try:
@@ -223,6 +243,7 @@ def carregar_config(
         lembrete_repetir=repetir,
         modo=modo,
         autorizacao=autorizacao,
+        piloto=piloto,
         dados_dir=caminho("DADOS_DIR"),
         backup_dir=caminho("BACKUP_DIR"),
         backup_hora=backup_hora,

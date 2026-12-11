@@ -96,6 +96,34 @@ class TestAgenda(unittest.TestCase):
         self.b.gravar_sessao(B, {"data_referencia": "2026-12-13"}, "x")
         self.assertEqual(self.ids(em(14, 18, 0)), [(B, "principal")])
 
+    def test_sessao_de_hoje_sem_atividade_ha_12h_nao_isenta(self):
+        self.b.gravar_sessao(B, {"data_referencia": HOJE, "iniciado_em": "2026-12-14T00:30:00-03:00",
+                                 "atualizado_em": "2026-12-14T05:00:00-03:00"}, "x")
+        # 18:00: 13h sem atividade -> recebe; sessão de C (sem datas) continua isentando
+        self.assertEqual(self.ids(em(14, 18, 0)), [(B, "principal")])
+        self.b.gravar_sessao(B, {"data_referencia": HOJE, "iniciado_em": "2026-12-14T00:30:00-03:00",
+                                 "atualizado_em": "2026-12-14T07:00:00-03:00"}, "x")
+        self.assertEqual(self.ids(em(14, 18, 0)), [])
+
+    def test_janela_perdida_loga_info_uma_vez_por_dia(self):
+        with self.assertLogs("botreport.agenda", "INFO") as cap:
+            self.assertEqual(self.ids(em(14, 22, 30)), [])
+            self.assertEqual(self.ids(em(14, 22, 35)), [])
+            self.assertEqual(self.ids(em(14, 23, 0)), [])
+        self.assertEqual(len(cap.records), 1)
+        self.assertEqual(
+            cap.records[0].getMessage(),
+            "lembrete de 14/12/2026 não enviado: bot voltou depois de LEMBRETE_ATE")
+        # no dia seguinte (terça) loga de novo
+        with self.assertLogs("botreport.agenda", "INFO") as cap:
+            self.ids(em(15, 22, 30))
+        self.assertEqual(len(cap.records), 1)
+
+    def test_sem_log_se_lembrete_foi_enviado(self):
+        self.registrar(lembretes_devidos(self.b, self.cfg, self.campos, em(14, 18, 0)))
+        with self.assertNoLogs("botreport.agenda", "INFO"):
+            self.ids(em(14, 22, 30))
+
     def test_domingo(self):
         self.assertEqual(self.ids(em(13, 18, 0)), [])
 

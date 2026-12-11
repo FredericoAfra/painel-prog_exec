@@ -7,10 +7,13 @@ fuso da config), sem relógio real.
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime
 
-from .tempo import fmt_data
+from .tempo import fmt_data, sessao_expirada
 from .tipos import Envio
+
+log = logging.getLogger("botreport.agenda")
 
 
 def _no_fuso(config, agora: datetime) -> datetime:
@@ -30,18 +33,35 @@ def _teclado(config, campos) -> list[list[str]]:
     return botoes
 
 
-def _pendentes(banco, hoje: str) -> list[int]:
-    """Autorizados sem report de hoje e sem sessão aberta iniciada hoje (R24, D22)."""
+def _pendentes(banco, hoje: str, agora: datetime | None = None) -> list[int]:
+    """Autorizados sem report de hoje e sem sessão aberta iniciada hoje (R24, D22).
+
+    Sessão sem atividade há mais de 12 h conta como descartada (ainda não limpa).
+    """
     saida = []
     for u in banco.listar_autorizados():
         uid = u["user_id"]
         if banco.tem_report(uid, hoje):
             continue
         sessao = banco.ler_sessao(uid)
-        if sessao and sessao.get("data_referencia") == hoje:
+        if (sessao and sessao.get("data_referencia") == hoje
+                and not (agora is not None and sessao_expirada(sessao, agora))):
             continue
         saida.append(uid)
     return saida
+
+
+def _avisar_janela_perdida(banco, hoje: str, agora: datetime | None = None) -> None:
+    """R24: bot voltou depois de LEMBRETE_ATE sem ter enviado o lembrete do dia.
+
+    Registra uma linha INFO por dia (o dia fica em meta para não repetir a cada ciclo).
+    """
+    if banco.meta_get("lembrete_perdido_data") == hoje:
+        return
+    if not any(not banco.lembrete_enviado(uid, hoje, "principal") for uid in _pendentes(banco, hoje, agora)):
+        return
+    log.info("lembrete de %s não enviado: bot voltou depois de LEMBRETE_ATE", fmt_data(datetime.fromisoformat(hoje)))
+    banco.meta_set("lembrete_perdido_data", hoje)
 
 
 def lembretes_devidos(banco, config, campos, agora: datetime) -> list[tuple[int, str, Envio]]:
@@ -51,13 +71,16 @@ def lembretes_devidos(banco, config, campos, agora: datetime) -> list[tuple[int,
         return []
     hoje = agora.date().isoformat()
     hora = agora.time().replace(tzinfo=None)
-    if not (config.lembrete_hora <= hora < config.lembrete_ate):
+    if hora >= config.lembrete_ate:
+        _avisar_janela_perdida(banco, hoje, agora)
+        return []
+    if hora < config.lembrete_hora:
         return []
 
     data_txt = fmt_data(agora.date())
     teclado = _teclado(config, campos)
     saida: list[tuple[int, str, Envio]] = []
-    for uid in _pendentes(banco, hoje):
+    for uid in _pendentes(banco, hoje, agora):
         if not banco.lembrete_enviado(uid, hoje, "principal"):
             tipo, nome = "principal", "lembrete"
         elif (config.lembrete_repetir is not None
