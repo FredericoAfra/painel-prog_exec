@@ -1,7 +1,7 @@
 /* Detalhe da obra (modal) */
 #detalhe:not(.aberto){ display:none; }
 body.det-aberto{ overflow:hidden; }
-.det-fundo{ position:fixed; inset:0; z-index:100; background:rgba(10,22,33,.55); display:flex; align-items:center; justify-content:center; padding:var(--esp-4); }
+.det-fundo{ position:fixed; inset:0; z-index:100; background:var(--p-veu); display:flex; align-items:center; justify-content:center; padding:var(--esp-4); }
 .det-painel{ position:relative; background:var(--surface); color:var(--ink); border:1px solid var(--border); border-radius:var(--raio-3); box-shadow:var(--shadow); width:100%; max-width:720px; max-height:100%; display:flex; flex-direction:column; min-width:0; }
 .det-painel:focus{ outline:none; }
 .det-fechar{ position:absolute; top:var(--esp-3); right:var(--esp-3); background:var(--surface2); color:var(--ink); border:1px solid var(--border-strong); border-radius:var(--raio-2); padding:var(--esp-1) var(--esp-3); font:inherit; font-size:var(--tx-sm); cursor:pointer; }

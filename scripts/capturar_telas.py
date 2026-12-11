@@ -13,7 +13,7 @@ Saída: <estado>_<tema>_<largura>.png (página inteira) e medidas.json com, por 
 innerWidth, scrollHeight, overflow (scrollWidth > innerWidth), colunas da grade de indicadores e, em 390,
 se #sec-motivos e #sec-aderencia-fiscal estão empilhados (mesmo offsetLeft e tops diferentes).
 Larguras 390 e 1440 em todos os estados; 768 só em 'padrao'. Temas claro e escuro (?tema=).
-Estados: padrao, filtro, vazio, carregando, erro, detalhe, fora-aberto.
+Estados: padrao, filtro, vazio, carregando, erro, detalhe, fora-aberto, obras, ranking (telas do menu lateral).
 Código de saída 1 se houver overflow, se em 390 a grade de indicadores não tiver 2 colunas ou se os
 gráficos não estiverem empilhados em 390 (checagens de grade/empilhamento só nos estados com dados:
 os que mostram as seções de indicadores e gráficos preenchidas). Não corrige CSS: só mede.
@@ -48,6 +48,8 @@ ESTADOS = {
     "erro": ("simular=erro", ""),
     "detalhe": ("", "#det={ID}"),
     "fora-aberto": ("", ""),
+    "obras": ("", "#v=obras"),
+    "ranking": ("", "#v=ranking"),
 }
 JS_ABRIR_FORA = "(function(){var d=document.getElementById('sec-fora');if(d)d.open=true;return !!d;})()"
 
@@ -55,14 +57,14 @@ JS_MEDIR = r"""(function(){
   var d = document.documentElement;
   var g = document.getElementById('sec-indicadores');
   var cols = 0, filhos = 0;
-  if (g) {
+  if (g && g.offsetParent !== null) { // seção oculta (outra tela do menu) não conta
     filhos = g.children.length;
     var t = getComputedStyle(g).gridTemplateColumns;
     cols = (t && t !== 'none') ? t.trim().split(/\s+/).length : 0;
   }
   var m = document.getElementById('sec-motivos'), a = document.getElementById('sec-aderencia-fiscal');
   var empilhado = null, graf = {};
-  if (m && a) {
+  if (m && a && m.offsetParent !== null) {
     var rm = m.getBoundingClientRect(), ra = a.getBoundingClientRect();
     graf = {motivos_left: m.offsetLeft, fiscal_left: a.offsetLeft, motivos_h: Math.round(rm.height), fiscal_h: Math.round(ra.height)};
     empilhado = m.offsetLeft === a.offsetLeft && Math.abs(rm.top - ra.top) > 1;

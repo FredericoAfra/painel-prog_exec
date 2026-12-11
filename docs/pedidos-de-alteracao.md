@@ -15,4 +15,25 @@
 ```
 
 ## Pedidos
-(nenhum ainda)
+### PA-003 — Tela Obras: campos que dependem da importação (F2)
+- Data: 11/12/2026
+- Fase/tela: F1 (experimento visual) → F2 (importação e tratamento), tela Obras
+- O que mudar: a tela mostra hoje obra, equipes programadas, programações, executadas, dias com programação e última programação. Faltam **município**, **dias restantes para concluir** e **% de conclusão estimada**: aparecem como "—".
+- Perguntas para a F2: de onde vem o município (planilha? cadastro?); como definir "dias restantes" (uma obra tem vários itens, e obras são muito diferentes entre si: prazo por obra, por item ou por tipo de obra?); como estimar a % de conclusão (itens concluídos ÷ itens da obra? peso por item?). Cada regra vira decisão no `PRD.md` e ganha cálculo de referência antes de entrar na tela.
+- Prioridade: média
+- Situação: aberto
+
+### PA-002 — Tela Ranking: regras a confirmar
+- Data: 11/12/2026
+- Fase/tela: F1 (experimento visual), tela Ranking
+- O que mudar: ranking por **aderência** (regra provisória D9), fiscais e equipes, empate divide a posição (1, 2, 2, 4). Decisões tomadas por mim e **a confirmar**: (a) "Sem fiscal" fica fora do ranking de fiscais e aparece como nota; (b) sem mínimo de programadas (uma equipe com 3 programadas pode liderar com 100%); (c) desempate por programadas (mais programadas primeiro); (d) equipe com troca de fiscal no período aparece em duas linhas (equipe × fiscal), como na tabela por equipe.
+- Prioridade: média
+- Situação: aberto
+
+### PA-001 — Visual inspirado no painel Gauge (experimento)
+- Data: 11/12/2026
+- Fase/tela: F1, todas as telas (branch `feat/f1-experimento-visual-gauge`)
+- O que mudar: sem cartões, papel + tinta, cor só onde há problema (vermelho), Executada e melhorias em verde, Parcial hachurado em amarelo, filtros compactos, mini-barras na Aderência, marcação "HOJE", menu lateral (Execução | Obras | Ranking). Muda a identidade herdada do painel de metas (AGENTS.md › Regras): precisa de decisão do responsável antes de ir para a `main`.
+- Prioridade: alta
+- Situação: aberto (aguardando avaliação dos superiores)
+

@@ -89,11 +89,15 @@
       if (extra) cls.push(extra);
       var pre = !ehTotal && col.prefixo ? col.prefixo(l) : '';
       var conteudo = (pre ? '<span class="tabela-pre" aria-hidden="true">' + esc(pre) + '</span> ' : '') + esc(txt);
+      if (!ehTotal && col.barra && ehNum(v)) { // mini-barra decorativa (0..100); o texto da célula não muda
+        var b = col.barra(l, v) || {};
+        conteudo = '<span class="mini-barra' + (b.alerta ? ' mini-barra--alerta' : '') + '" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, v)) + '%"></i></span>' + conteudo;
+      }
       var temClique = !ehTotal && def.aoClicarCelula && def.aoClicarCelula[col.chave];
       if (temClique) conteudo = '<button type="button" class="tabela-celula-link" data-chave="' + esc(col.chave) + '">' + conteudo + '</button>';
       var attrs = '';
       var refBase = ehTotal ? (def.refTotal || 'total') : (def.refLinha ? def.refLinha(l) : null);
-      if (col.tipo !== 'texto' && refBase) {
+      if (col.tipo !== 'texto' && col.tipo !== 'data' && refBase) { // datas não são números conferíveis
         attrs = ' data-ref="' + esc(refBase + '.' + (col.ref || col.chave)) + '" data-valor="' + (ehNum(v) ? String(v) : '') + '"';
       }
       return '<' + (ehTotal && primeira ? 'th scope="row"' : 'td') + ' class="' + cls.join(' ') + '"' + attrs + '>' + conteudo + '</' + (ehTotal && primeira ? 'th' : 'td') + '>';

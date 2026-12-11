@@ -17,6 +17,7 @@
       var dias = Object.keys(resultado.status_por_dia).sort();
       var cab = '<h2>Status por dia</h2>';
       var soma = 0;
+      var hoje = ctx.dados && ctx.dados.meta && ctx.dados.meta.referencia ? P.periodo.hojeDe(ctx.dados.meta.referencia) : null;
       var series = dias.map(function (d) {
         var st = resultado.status_por_dia[d], t = 0;
         var partes = ORDEM.map(function (c) {
@@ -25,7 +26,7 @@
         });
         soma += t;
         return {
-          rotulo: f.diaMes(d), ref: 'dia.' + d, valor: t, partes: partes,
+          rotulo: f.diaMes(d), ref: 'dia.' + d, valor: t, partes: partes, marca: d === hoje ? 'HOJE' : null,
           titulo: f.data(d) + ' — ' + ORDEM.map(function (c) { return rot[c] + ': ' + (st[c] || 0); }).join('; ')
         };
       });

@@ -1,0 +1,102 @@
+/* =====================================================================================
+   PALETA DO PAINEL — única fonte de cor.
+   Para trocar o visual, edite SÓ os valores abaixo (três blocos: claro, escuro automático, escuro manual).
+   Nenhum outro CSS ou JS tem cor fixa: tudo usa estes nomes (--p-*).
+   Os blocos "escuro" precisam ser mantidos iguais entre si (um vale quando o sistema está no escuro,
+   o outro quando o usuário escolhe "Tema" escuro).
+   ===================================================================================== */
+
+/* ---------- TEMA CLARO ---------- */
+:root{
+  /* Fundos e linhas */
+  --p-fundo:#F3F2EC;            /* página e superfícies (sem cartões) */
+  --p-fundo-2:#EBEAE3;          /* passar o mouse, faixas leves */
+  --p-fundo-3:#E4E3DB;          /* linha selecionada, trilha das mini-barras */
+  --p-linha:#DAD8CF;            /* divisórias finas */
+  --p-linha-forte:#BDBAAF;      /* bordas de controles */
+  --p-grade:#CFCDC3;            /* grade tracejada dos gráficos */
+
+  /* Textos */
+  --p-texto:#1B1A12;            /* principal */
+  --p-texto-2:#5A5846;          /* secundário */
+  --p-texto-3:#7B7966;          /* rótulos, legendas */
+
+  /* Ação (botão selecionado) e foco do teclado */
+  --p-acao:#241F01;
+  --p-acao-texto:#F3F2EC;
+  --p-foco:#241F01;
+
+  /* Sinais */
+  --p-melhora:#418A17;          /* indicador que melhorou (verde) */
+  --p-alerta:#D8391A;           /* problema (vermelho) */
+  --p-alerta-fundo:#F6E3DC;
+
+  /* Status das programações (gráfico de dias, legenda, tabelas) */
+  --p-executada:#418A17;
+  --p-parcial:#F2DD1D;          /* hachurado */
+  --p-nao-executada:#D8391A;
+  --p-sem-retorno:#8C8A78;
+  --p-aguardando:#AAA898;       /* hachurado */
+
+  /* Gráficos */
+  --p-barra:#241F01;            /* barras neutras (aderência por fiscal, mini-barras, ranking) */
+  --p-barra-trilha:#E4E3DB;     /* fundo das mini-barras e do ranking */
+  --p-marca-hoje:#EBEAE3;       /* faixa "HOJE" atrás da coluna do dia */
+
+  /* Menu lateral (cor própria; por padrão, o fundo do tema oposto) */
+  --p-menu-fundo:#241F01;
+  --p-menu-texto:#F3F2EC;
+  --p-menu-texto-2:#A4A293;     /* itens não selecionados */
+  --p-menu-hover:#393419;
+  --p-menu-linha:#49452B;
+  --p-menu-destaque:#241F01;    /* ícone/rótulo do item selecionado (que fica na cor da página) */
+
+  /* Outros */
+  --p-veu:rgba(20,17,0,.55);   /* escurecimento atrás da janela de detalhe */
+  --p-sombra:rgba(36,31,1,.18);/* sombra que avisa rolagem lateral das tabelas */
+}
+
+/* ---------- TEMA ESCURO (automático, pelo sistema) ---------- */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --p-fundo:#121211; --p-fundo-2:#1B1B19; --p-fundo-3:#232321;
+    --p-linha:#2A2A27; --p-linha-forte:#44443F; --p-grade:#33332F;
+    --p-texto:#ECEBE6; --p-texto-2:#B5B4AD; --p-texto-3:#8A8983;
+    --p-acao:#ECEBE6; --p-acao-texto:#121211; --p-foco:#ECEBE6;
+    --p-melhora:#5FAE2E; --p-alerta:#FF6A45; --p-alerta-fundo:#3A1A12;
+    --p-executada:#5FAE2E; --p-parcial:#F2DD1D; --p-nao-executada:#FF6A45; --p-sem-retorno:#8A8983; --p-aguardando:#5E5E58;
+    --p-barra:#ECEBE6; --p-barra-trilha:#232321; --p-marca-hoje:#1B1B19;
+    --p-menu-fundo:#F3F2EC; --p-menu-texto:#241F01; --p-menu-texto-2:#6B6850; --p-menu-hover:#E7E5D6; --p-menu-linha:#CFCDB8; --p-menu-destaque:#F3F2EC;
+    --p-veu:rgba(0,0,0,.65); --p-sombra:rgba(0,0,0,.45);
+  }
+}
+
+/* ---------- TEMA ESCURO (escolhido no botão Tema) — mesmos valores do bloco acima ---------- */
+:root[data-theme="dark"]{
+  --p-fundo:#121211; --p-fundo-2:#1B1B19; --p-fundo-3:#232321;
+  --p-linha:#2A2A27; --p-linha-forte:#44443F; --p-grade:#33332F;
+  --p-texto:#ECEBE6; --p-texto-2:#B5B4AD; --p-texto-3:#8A8983;
+  --p-acao:#ECEBE6; --p-acao-texto:#121211; --p-foco:#ECEBE6;
+  --p-melhora:#5FAE2E; --p-alerta:#FF6A45; --p-alerta-fundo:#3A1A12;
+  --p-executada:#5FAE2E; --p-parcial:#F2DD1D; --p-nao-executada:#FF6A45; --p-sem-retorno:#8A8983; --p-aguardando:#5E5E58;
+  --p-barra:#ECEBE6; --p-barra-trilha:#232321; --p-marca-hoje:#1B1B19;
+  --p-menu-fundo:#F3F2EC; --p-menu-texto:#241F01; --p-menu-texto-2:#6B6850; --p-menu-hover:#E7E5D6; --p-menu-linha:#CFCDB8; --p-menu-destaque:#F3F2EC;
+  --p-veu:rgba(0,0,0,.65); --p-sombra:rgba(0,0,0,.45);
+}
+
+/* ---------- LIGAÇÃO COM OS NOMES ANTIGOS (não editar) ----------
+   O CSS herdado do painel de metas usa --ground, --ink, --st-*... Aqui eles passam a apontar para a paleta.
+   Seletor reforçado (:root:root:root) para vencer as definições de estilo.css em qualquer tema. */
+:root:root:root{
+  --ground:var(--p-fundo); --surface:var(--p-fundo); --surface2:var(--p-fundo-2); --surface3:var(--p-fundo-3);
+  --border:var(--p-linha); --border-strong:var(--p-linha-forte); --grid:var(--p-grade);
+  --ink:var(--p-texto); --ink-mid:var(--p-texto-2); --ink-weak:var(--p-texto-3);
+  --accent:var(--p-barra); --foco:var(--p-foco);
+  --marca:var(--p-acao); --marca-ink:var(--p-acao-texto); --marca-claro:var(--p-fundo-3);
+  --ok:var(--p-melhora); --ok-bg:transparent; --bad:var(--p-alerta); --bad-bg:var(--p-alerta-fundo);
+  --warn:var(--p-alerta); --warn-bg:var(--p-alerta-fundo);
+  --st-executada:var(--p-executada); --st-parcial:var(--p-parcial); --st-nao-executada:var(--p-nao-executada);
+  --st-sem-retorno:var(--p-sem-retorno); --st-aguardando:var(--p-aguardando);
+  --navy:var(--p-fundo); --navy-ink:var(--p-texto); --navy-weak:var(--p-texto-3);
+  --shadow:none;
+}

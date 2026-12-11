@@ -3,7 +3,6 @@
 .prototipo{ background:var(--warn-bg); color:var(--ink); border-bottom:1px solid var(--warn); text-align:center; padding:var(--esp-2) var(--esp-4); font-size:var(--tx-sm); font-weight:600; }
 .topo{ background:var(--navy); color:var(--navy-ink); }
 .topo .wrap{ display:flex; align-items:center; justify-content:space-between; gap:var(--esp-3); padding-top:var(--esp-3); padding-bottom:var(--esp-3); }
-.topo img{ height:32px; width:auto; display:block; }
 .btn-tema{ background:transparent; color:var(--navy-ink); border:1px solid var(--navy-weak); border-radius:var(--raio-2); padding:var(--esp-2) var(--esp-3); font:inherit; font-size:var(--tx-sm); cursor:pointer; }
 .btn-tema:focus-visible{ outline:2px solid var(--foco); outline-offset:2px; }
 main{ padding-top:var(--esp-4); padding-bottom:var(--esp-6); display:flex; flex-direction:column; gap:var(--esp-4); }
@@ -32,13 +31,12 @@ main{ padding-top:var(--esp-4); padding-bottom:var(--esp-6); display:flex; flex-
 .filtro-campo{ display:flex; flex-direction:column; gap:var(--esp-1); font-size:var(--tx-sm); color:var(--ink-mid); min-width:0; }
 .filtro-campo select,.filtro-campo input{ font:inherit; font-size:var(--tx-md); color:var(--ink); background:var(--surface); border:1px solid var(--border-strong); border-radius:var(--raio-2); padding:var(--esp-2); min-width:0; width:100%; box-sizing:border-box; }
 .filtros-chips{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--esp-2); }
-.chip{ display:inline-flex; align-items:center; gap:var(--esp-1); background:var(--marca-claro); color:#1F2D3D; border-radius:999px; padding:2px var(--esp-2) 2px var(--esp-3); font-size:var(--tx-sm); }
+.chip{ display:inline-flex; align-items:center; gap:var(--esp-1); background:var(--marca-claro); color:var(--ink); border-radius:999px; padding:2px var(--esp-2) 2px var(--esp-3); font-size:var(--tx-sm); }
 .chip-x{ background:transparent; border:0; color:inherit; font-size:var(--tx-lg); line-height:1; cursor:pointer; padding:0 var(--esp-1); }
 .filtros-aviso{ margin:0; font-size:var(--tx-sm); color:var(--ink-weak); }
 #aviso-estado .btn-filtro{ margin-left:var(--esp-2); }
 
 /* T20 */
-.topo img{ height:36px; border-radius:var(--raio-1); background:#fff; padding:2px; }
 .grade-graficos > .cartao{ min-width:0; }
 @media (max-width:600px){
   #sec-indicadores > :last-child:nth-child(odd){ grid-column:1 / -1; }

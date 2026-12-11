@@ -44,7 +44,7 @@ CODIGOS = list(STATUS.values())
 STATUS_INFORMADOS = {"Executada", "Parcial", "Não executada"}  # report/correção nunca é automático
 COLUNAS_D15 = ["DATA", "SEMANA", "NOTA", "STATUS", "POSTE", "INTERVENÇAO", "PEP", "DESCRIÇÃO",
                "LOCALIDADE", "EQUIPE", "CLIENTES ATENDIDOS", "OBSERVAÇÃO"]
-ORDEM_HASH = ["p", "ini", "fim", "fis", "eq", "st", "mot", "det"]
+ORDEM_HASH = ["p", "ini", "fim", "fis", "eq", "st", "mot", "det", "v"]
 SEGUROS_URI = "!'()*-._~"
 CHAVES_IND = ["programadas", "executadas", "parciais", "nao_executadas", "sem_retorno", "aguardando",
               "parciais_aderentes", "aderencia", "cobertura"]
@@ -244,6 +244,46 @@ def calcular_cenario(dados: dict, cen: dict) -> dict:
     ind_atual = indicadores(atual)
     equipes_total = {k: ind_atual[k] for k in COLUNAS_EQ}
 
+    # Obras do período (tela Obras): uma linha por obra; última programação desc, obra asc.
+    # Município, prazo restante e % de conclusão não existem na F1 (ficam para a importação, F2).
+    por_obra: dict[str, list[dict]] = {}
+    for l in atual:
+        por_obra.setdefault(l["obra"], []).append(l)
+    obras = [{"obra": ob, "programadas": len(ls), "executadas": sum(1 for l in ls if l["status"] == "Executada"),
+              "dias": len({l["data"] for l in ls}), "equipes": sorted({l["equipe"] for l in ls}),
+              "ultima_data": max(l["data"] for l in ls)} for ob, ls in por_obra.items()]
+    obras.sort(key=lambda o: o["obra"])
+    obras.sort(key=lambda o: o["ultima_data"], reverse=True)
+
+    # Ranking por aderência (tela Ranking). Ordem: aderência desc (fração exata), programadas desc, id asc;
+    # empate divide a posição (1, 2, 2, 4); "Sem fiscal" fica fora do ranking de fiscais.
+    def ranquear(itens: list[dict]) -> list[dict]:
+        itens = sorted(itens, key=lambda x: (x["_fr"] is None, -(x["_fr"] or 0), -x["programadas"], x["_id"]))
+        saida, pos, ant = [], 0, None
+        for i, x in enumerate(itens):
+            if x["_fr"] is None:
+                p = None
+            else:
+                if ant is None or x["_fr"] != ant:
+                    pos = i + 1
+                ant = x["_fr"]
+                p = pos
+            saida.append({k: v for k, v in x.items() if not k.startswith("_")} | {"pos": p})
+        return saida
+
+    rk_fiscais = ranquear([{"fiscal": x["fiscal"], "programadas": x["programadas"], "aderencia": x["aderencia"],
+                            "_fr": fracao(x["aderentes"], x["programadas"]), "_id": x["fiscal"]}
+                           for x in ader_f if x["fiscal"] != "sem"])
+    rk_equipes = []
+    for (eq, fis) in sorted(grupos_e):
+        ind = indicadores(grupos_e[(eq, fis)])
+        rk_equipes.append({"equipe": eq, "fiscal": fis, "programadas": ind["programadas"], "aderencia": ind["aderencia"],
+                           "_fr": fracao(ind["executadas"] + ind["parciais_aderentes"], ind["programadas"]), "_id": f"{eq}|{fis}"})
+    rk_equipes = ranquear(rk_equipes)
+    sem = next((x for x in ader_f if x["fiscal"] == "sem"), None)
+    ranking = {"fiscais": rk_fiscais, "equipes": rk_equipes,
+               "sem_fiscal": None if sem is None else {"programadas": sem["programadas"], "aderencia": sem["aderencia"]}}
+
     # Pendentes: Não executada e Sem retorno; data desc, equipe asc, obra asc
     pend = [l for l in atual if l["status"] in ("Não executada", "Sem retorno")]
     pend.sort(key=lambda l: l["obra"])
@@ -271,6 +311,8 @@ def calcular_cenario(dados: dict, cen: dict) -> dict:
         "equipes": equipes,
         "equipes_total": equipes_total,
         "pendentes": [l["id"] for l in pend],
+        "obras": obras,
+        "ranking": ranking,
         "fora_programacao": [r["id"] for r in fora],
     }
 
@@ -472,6 +514,15 @@ def validar_cenario(c: dict, F: Falhas):
     F.checar(sum(f["aderentes"] for f in c["aderencia_fiscal"]) == ind["executadas"] + ind["parciais_aderentes"],
              f"[{n}] soma de aderentes por fiscal ≠ executadas + parciais aderentes")
     F.checar(len(c["pendentes"]) == ind["nao_executadas"] + ind["sem_retorno"], f"[{n}] pendentes ≠ não exec. + sem retorno")
+    F.checar(sum(o["programadas"] for o in c["obras"]) == ind["programadas"], f"[{n}] soma de obras.programadas ≠ programadas")
+    F.checar(sum(o["executadas"] for o in c["obras"]) == ind["executadas"], f"[{n}] soma de obras.executadas ≠ executadas")
+    F.checar(len({o["obra"] for o in c["obras"]}) == len(c["obras"]), f"[{n}] obra repetida")
+    rk = c["ranking"]
+    F.checar(len(rk["fiscais"]) + (1 if rk["sem_fiscal"] else 0) == len(c["aderencia_fiscal"]), f"[{n}] ranking de fiscais ≠ aderencia_fiscal")
+    F.checar(len(rk["equipes"]) == len(c["equipes"]), f"[{n}] ranking de equipes ≠ linhas da tabela por equipe")
+    for chave in ("fiscais", "equipes"):
+        ads = [x["aderencia"] for x in rk[chave] if x["aderencia"] is not None]
+        F.checar(ads == sorted(ads, reverse=True), f"[{n}] ranking de {chave} fora de ordem")
     F.checar(len(set(c["pendentes"])) == len(c["pendentes"]), f"[{n}] pendente repetido")
 
 

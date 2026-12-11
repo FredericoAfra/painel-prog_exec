@@ -16,9 +16,9 @@
 .tabela-ordenar:focus-visible,.tabela-celula-link:focus-visible{ outline:2px solid var(--foco); outline-offset:-2px; }
 .tabela-seta{ display:inline-block; min-width:1em; font-size:.8em; }
 .tabela tbody tr:hover{ background:var(--surface2); }
-.tabela tbody tr.ativa{ background:var(--marca-claro); color:#1F2D3D; }
+.tabela tbody tr.ativa{ background:var(--marca-claro); color:var(--ink); }
 .tabela-celula-link{ background:transparent; border:0; padding:0; font:inherit; color:var(--accent); text-decoration:underline; text-underline-offset:2px; cursor:pointer; text-align:inherit; }
-.tabela tbody tr.ativa .tabela-celula-link{ color:#0E5468; }
+.tabela tbody tr.ativa .tabela-celula-link{ color:var(--ink); }
 .tabela td.sem-fiscal{ color:var(--bad); font-weight:600; }
 .tabela td.sem-fiscal .tabela-celula-link{ color:var(--bad); }
 .tabela-pre{ font-weight:700; }
@@ -42,7 +42,7 @@
 
 /* T20: cabeçalho numérico alinhado com os valores (seta não desloca o texto) */
 .tabela th.num .tabela-seta{ margin-right:calc(-1 * 1em); }
-.tabela-rolagem{ background:linear-gradient(to right,var(--surface) 30%,transparent),linear-gradient(to left,var(--surface) 30%,transparent) 100% 0,linear-gradient(to right,rgba(14,42,71,.18),transparent) 0 0,linear-gradient(to left,rgba(14,42,71,.18),transparent) 100% 0; background-repeat:no-repeat; background-size:32px 100%,32px 100%,12px 100%,12px 100%; background-attachment:local,local,scroll,scroll; }
+.tabela-rolagem{ background:linear-gradient(to right,var(--surface) 30%,transparent),linear-gradient(to left,var(--surface) 30%,transparent) 100% 0,linear-gradient(to right,var(--p-sombra),transparent) 0 0,linear-gradient(to left,var(--p-sombra),transparent) 100% 0; background-repeat:no-repeat; background-size:32px 100%,32px 100%,12px 100%,12px 100%; background-attachment:local,local,scroll,scroll; }
 .tabela-rolagem:focus-visible{ outline:2px solid var(--foco); outline-offset:2px; }
 .tabela-barra .btn-filtro{ white-space:nowrap; }
 @media (max-width:600px){

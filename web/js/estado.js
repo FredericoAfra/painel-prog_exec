@@ -1,7 +1,8 @@
 // Estado dos filtros na URL (hash). Puro, sem DOM: app.js liga ao location.hash. Namespace PAINEL.estado.
 (function () {
   var PAINEL = (window.PAINEL = window.PAINEL || {});
-  var CHAVES = ['p', 'ini', 'fim', 'fis', 'eq', 'st', 'mot', 'det'];
+  var CHAVES = ['p', 'ini', 'fim', 'fis', 'eq', 'st', 'mot', 'det', 'v'];
+  var VISTAS = ['obras', 'ranking']; // sem 'v' = tela principal (Execução)
   var PERIODOS = ['hoje', 'ontem', 'semana', 'mes', 'pers'];
   var STATUS = ['executada', 'parcial', 'nao_executada', 'sem_retorno', 'aguardando'];
 
@@ -34,6 +35,7 @@
       e.ini = null;
       e.fim = null;
     }
+    if (VISTAS.indexOf(e.v) < 0) e.v = null;
     if (e.mot !== null) {
       var n = Number(e.mot);
       e.mot = e.mot.trim() !== '' && isFinite(n) ? n : null;
@@ -64,7 +66,7 @@
   }
 
   function limpar(estado) {
-    return { p: estado.p, ini: estado.ini === undefined ? null : estado.ini, fim: estado.fim === undefined ? null : estado.fim, fis: null, eq: null, st: null, mot: null, det: null };
+    return { p: estado.p, ini: estado.ini === undefined ? null : estado.ini, fim: estado.fim === undefined ? null : estado.fim, fis: null, eq: null, st: null, mot: null, det: null, v: estado.v === undefined ? null : estado.v };
   }
 
   function dataValida(s) {
@@ -80,6 +82,7 @@
     CHAVES.forEach(function (k) {
       limpo[k] = estado[k] === undefined ? null : estado[k];
     });
+    if (limpo.v !== null && VISTAS.indexOf(limpo.v) < 0) descarta('v', 'tela inexistente');
     var fiscais = (dados && dados.fiscais) || [];
     var equipes = (dados && dados.equipes) || [];
     var motivos = (dados && dados.motivos) || [];

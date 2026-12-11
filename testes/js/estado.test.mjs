@@ -12,7 +12,7 @@ const DADOS = {
 
 test('vazio: padrão p=semana e demais chaves null', () => {
   const e = E.ler('');
-  assert.deepEqual({ ...e }, { p: 'semana', ini: null, fim: null, fis: null, eq: null, st: null, mot: null, det: null });
+  assert.deepEqual({ ...e }, { p: 'semana', ini: null, fim: null, fis: null, eq: null, st: null, mot: null, det: null, v: null });
   assert.equal(E.escrever(e), '#p=semana');
 });
 
@@ -45,7 +45,7 @@ test('alternar limpa det e limpar mantém só o período', () => {
   e = E.alternar(e, 'st', 'parcial');
   assert.equal(e.det, null);
   const l = E.limpar(E.ler('#p=pers&ini=2026-11-16&fim=2026-11-22&fis=F1&mot=1'));
-  assert.deepEqual({ ...l }, { p: 'pers', ini: '2026-11-16', fim: '2026-11-22', fis: null, eq: null, st: null, mot: null, det: null });
+  assert.deepEqual({ ...l }, { p: 'pers', ini: '2026-11-16', fim: '2026-11-22', fis: null, eq: null, st: null, mot: null, det: null, v: null });
 });
 
 test('status inválido xyz é descartado e reportado', () => {
@@ -86,4 +86,18 @@ test('valido normaliza intervalo invertido (ini > fim) trocando ini/fim', () => 
   assert.equal(E.escrever(r.estado), '#p=pers&ini=2026-11-16&fim=2026-12-09');
   const ok = E.valido(E.ler('#p=pers&ini=2026-11-16&fim=2026-12-09'), DADOS);
   assert.equal(ok.normalizado, false);
+});
+
+test('tela (v): só obras|ranking; inválida vira null; escrever omite null; limpar mantém a tela', () => {
+  assert.equal(E.ler('#v=obras').v, 'obras');
+  assert.equal(E.ler('#v=ranking&fis=F1').v, 'ranking');
+  assert.equal(E.ler('#v=execucao').v, null);
+  assert.equal(E.ler('#v=xyz').v, null);
+  assert.equal(E.escrever(E.ler('#v=obras')), '#p=semana&v=obras');
+  assert.ok(E.escrever(E.ler('')).indexOf('v=') < 0);
+  const l = E.limpar(E.ler('#v=ranking&fis=F1&eq=EQ%2005'));
+  assert.equal(l.v, 'ranking');
+  assert.equal(l.fis, null);
+  const alt = E.alternar(E.ler('#v=obras'), 'fis', 'F1');
+  assert.equal(alt.v, 'obras');
 });

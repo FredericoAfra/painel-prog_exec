@@ -122,6 +122,42 @@
       return o;
     }).sort(function (a, b) { return cmpTxt(a.equipe, b.equipe) || cmpTxt(a.fiscal, b.fiscal); });
 
+    // Obras no período: uma linha por obra (nº da obra), com o que a programação já permite calcular.
+    // Município, prazo restante e % de conclusão não existem nos dados da F1: ficam para a importação (F2).
+    var go = {};
+    linhas.forEach(function (l) { (go[l.obra] = go[l.obra] || []).push(l); });
+    var obras = Object.keys(go).map(function (k) {
+      var ls = go[k], eq = {}, dd = {};
+      ls.forEach(function (l) { eq[l.equipe] = 1; dd[l.data] = 1; });
+      var c = contagem(ls);
+      var ultima = ls.reduce(function (a, l) { return l.data > a ? l.data : a; }, '');
+      return { obra: k, equipes: Object.keys(eq).sort(cmpTxt), programadas: c.programadas, executadas: c.executadas, dias: Object.keys(dd).length, ultima_data: ultima };
+    }).sort(function (a, b) { return cmpTxt(b.ultima_data, a.ultima_data) || cmpTxt(a.obra, b.obra); });
+
+    // Ranking por aderência. Empate divide a posição (1, 2, 2, 4). Sem aderência (sem programadas Aderentes na base) fica sem posição.
+    function posicionar(lista) {
+      var pos = 0, ant = null;
+      return lista.map(function (x, i) {
+        if (x.aderencia == null) return Object.assign({}, x, { pos: null });
+        if (ant === null || Math.abs(x.aderencia - ant) > 1e-9) pos = i + 1;
+        ant = x.aderencia;
+        return Object.assign({}, x, { pos: pos });
+      });
+    }
+    function porAderencia(a, b) {
+      var an = a.aderencia == null, bn = b.aderencia == null;
+      if (an !== bn) return an ? 1 : -1;
+      if (!an && Math.abs(a.aderencia - b.aderencia) > 1e-9) return b.aderencia - a.aderencia;
+      return b.programadas - a.programadas || cmpTxt(a.id, b.id);
+    }
+    var rkFiscais = posicionar(aderFiscal.filter(function (f) { return f.fiscal !== 'sem'; }).map(function (f) {
+      return { id: f.fiscal, fiscal: f.fiscal, programadas: f.programadas, aderencia: f.aderencia };
+    }).sort(porAderencia));
+    var rkEquipes = posicionar(equipes.map(function (e) {
+      return { id: e.equipe + '|' + e.fiscal, equipe: e.equipe, fiscal: e.fiscal, programadas: e.programadas, aderencia: e.aderencia };
+    }).sort(porAderencia));
+    var semFiscal = aderFiscal.filter(function (f) { return f.fiscal === 'sem'; })[0] || null;
+
     // Pendentes (Não executada e Sem retorno)
     var pendentes = linhas.filter(function (l) {
       return l.status === ROTULOS.nao_executada || l.status === ROTULOS.sem_retorno;
@@ -148,6 +184,8 @@
       equipes: equipes,
       equipes_total: colunas(ind),
       pendentes: pendentes,
+      obras: obras,
+      ranking: { fiscais: rkFiscais, equipes: rkEquipes, sem_fiscal: semFiscal },
       fora_programacao: fora
     };
   }
