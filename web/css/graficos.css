@@ -21,3 +21,11 @@
 #sec-aderencia-fiscal .g-alerta .g-rotulo{ fill:var(--warn); font-weight:700; }
 #sec-aderencia-fiscal .alerta-sem-fiscal{ margin:var(--esp-2) 0 0; padding:var(--esp-1) var(--esp-2); background:var(--warn-bg); color:var(--warn); border:1px solid var(--warn); border-radius:var(--raio-1); font-size:var(--tx-sm); font-weight:600; }
 #sec-aderencia-fiscal .alerta-icone{ display:inline-block; width:1.4em; text-align:center; font-weight:800; }
+
+/* T20 */
+#sec-status-dia .grafico-caixa{ max-width:960px; }
+.grafico-svg .g-clicavel:focus{ outline:none; }
+.grafico-svg .g-clicavel:focus-visible{ outline:none; }
+.grafico-svg .g-clicavel:focus-visible .g-hit{ fill:var(--surface2); stroke:var(--foco); stroke-width:2; }
+.grafico-svg .g-seg{ stroke:var(--surface); stroke-width:1.5; }
+.legenda{ row-gap:var(--esp-2); }

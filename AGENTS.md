@@ -10,10 +10,10 @@ Detalhes do produto, dados, regras de cálculo e decisões: `PRD.md` (leia a se�
 
 ## Comandos
 ```
-# instalar:
-# rodar:
-# testar/verificar:
-# publicar:
+# instalar: nada a instalar (Python 3, Node 18+ e Chrome ou Edge)
+# rodar: abrir web/execucao.html no navegador
+# testar/verificar: python scripts/verificar_f1.py
+# publicar: indefinido (PRD P5)
 ```
 
 ## Preferências (todos os projetos)

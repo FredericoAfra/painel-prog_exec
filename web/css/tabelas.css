@@ -39,3 +39,27 @@
 #sec-fora > summary{ cursor:pointer; font-weight:600; font-size:var(--tx-lg, 1.1rem); }
 #sec-fora > summary:focus-visible{ outline:2px solid var(--foco); outline-offset:2px; }
 #sec-fora[open] > summary{ margin-bottom:var(--esp-3); }
+
+/* T20: cabeçalho numérico alinhado com os valores (seta não desloca o texto) */
+.tabela th.num .tabela-seta{ margin-right:calc(-1 * 1em); }
+.tabela-rolagem{ background:linear-gradient(to right,var(--surface) 30%,transparent),linear-gradient(to left,var(--surface) 30%,transparent) 100% 0,linear-gradient(to right,rgba(14,42,71,.18),transparent) 0 0,linear-gradient(to left,rgba(14,42,71,.18),transparent) 100% 0; background-repeat:no-repeat; background-size:32px 100%,32px 100%,12px 100%,12px 100%; background-attachment:local,local,scroll,scroll; }
+.tabela-rolagem:focus-visible{ outline:2px solid var(--foco); outline-offset:2px; }
+.tabela-barra .btn-filtro{ white-space:nowrap; }
+@media (max-width:600px){
+  .tabela{ font-size:var(--tx-sm); }
+  .tabela th,.tabela td{ padding:var(--esp-2); }
+  .tabela-ordenar{ padding:var(--esp-2); }
+  .tabela td:first-child,.tabela tfoot th:first-child{ position:sticky; left:0; background:var(--surface); z-index:1; }
+  .tabela tbody tr:hover td:first-child{ background:var(--surface2); }
+  .tabela tbody tr.ativa td:first-child{ background:var(--marca-claro); }
+  .tabela tfoot th:first-child{ background:var(--surface3); }
+  .tabela thead th:first-child{ position:sticky; left:0; z-index:2; }
+  .tabela-busca input{ width:140px; }
+  #sec-pendentes td.trecho,#sec-fora td.trecho{ min-width:180px; }
+}
+
+/* T20 (reprovação V1): estado vazio inteiro na largura visível em 390 */
+@media (max-width:600px){
+  .tabela-vazia td{ text-align:left; white-space:normal; }
+  .tabela-vazia td:first-child{ left:0; }
+}

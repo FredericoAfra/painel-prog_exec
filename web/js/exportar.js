@@ -1,4 +1,4 @@
-// Exportação CSV e XLSX das tabelas (T18). PAINEL.exportar.baixar(formato, def, linhasVisiveis) é chamado por tabela.js.
+// Exportação CSV e XLSX das tabelas (T18). PAINEL.exportar.baixar(formato, def, linhasVisiveis, {busca}) é chamado por tabela.js.
 // CSV: ';', UTF-8 com BOM, CRLF, decimal com vírgula. XLSX: SheetJS CE local (window.XLSX, web/vendor/sheetjs), sem CDN.
 // Segurança: texto que começa com = + - @ TAB CR é neutralizado (CSV: apóstrofo; XLSX: célula do tipo string).
 (function () {
@@ -117,16 +117,12 @@
     return wb;
   }
 
-  // ---- contexto (período, filtros) lido do hash + dados, pois tabela.js não repassa ctx ----
+  // ---- contexto (período, filtros): vem só do ctx de render das seções (dados e estado já validados em app.js); sem ler window nem hash ----
   function contexto(ctx) {
-    if (ctx && ctx.estado && ctx.dados) return ctx;
-    var d = window.DADOS_FICTICIOS || null;
-    var h = (window.location && window.location.hash) || '';
-    var estado = ctx && ctx.estado ? ctx.estado : (P.estado ? P.estado.ler(h) : { p: 'semana' });
-    return { estado: estado, dados: ctx && ctx.dados ? ctx.dados : d };
+    return { estado: (ctx && ctx.estado) || {}, dados: (ctx && ctx.dados) || null };
   }
 
-  function filtrosTexto(ctx) {
+  function filtrosTexto(ctx, busca) {
     var c = contexto(ctx);
     var e = c.estado || {};
     var d = c.dados || {};
@@ -142,7 +138,7 @@
     linhas.push(['Equipe', e.eq || 'Todas']);
     linhas.push(['Status', e.st ? (st[e.st] || e.st) : 'Todos']);
     linhas.push(['Motivo', e.mot ? nomeDe(d.motivos, e.mot) : 'Todos']);
-    linhas.push(['Busca', e.busca || '']);
+    linhas.push(['Busca', busca === null || busca === undefined ? '' : String(busca)]);
     linhas.push(['Data de referência', ref ? dataBr(ref) : '']);
     if (d.meta && d.meta.fonte === 'ficticio') linhas.push(['Dados fictícios', 'Sim']);
     return linhas;
@@ -170,14 +166,17 @@
     setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
   }
 
-  // (d) formato 'csv' | 'xlsx'; def = definição da tabela; linhas = linhas visíveis (filtradas e ordenadas); ctx opcional.
-  function baixar(formato, def, linhas, ctx) {
+  // (d) formato 'csv' | 'xlsx'; def = definição da tabela (def.ctx = ctx de render da seção); linhas = linhas visíveis
+  // (filtradas e ordenadas); opc = {busca} com o texto de busca atual da tabela (estado vive em tabela.js).
+  function baixar(formato, def, linhas, opc) {
+    var ctx = def && def.ctx;
+    var busca = opc && opc.busca;
     var tab = dados(def, linhas);
     var f = String(formato).toLowerCase();
     if (f === 'csv') {
       salvar(new Blob([csv(tab)], { type: 'text/csv;charset=utf-8' }), nomeArquivo(tab.nome, ctx, 'csv'));
     } else if (f === 'xlsx') {
-      var buf = window.XLSX.write(xlsx(tab, filtrosTexto(ctx)), { bookType: 'xlsx', type: 'array' });
+      var buf = window.XLSX.write(xlsx(tab, filtrosTexto(ctx, busca)), { bookType: 'xlsx', type: 'array' });
       salvar(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), nomeArquivo(tab.nome, ctx, 'xlsx'));
     } else {
       throw new Error('Formato de exportação desconhecido: ' + formato);

@@ -46,3 +46,27 @@ navegador.py, conferir_tela.py, conferir_interacao.py. Secoes sem dados = NAO IM
 ## 2026-12-09 T19 — verificado; 12 problemas visuais seguem para T20
 
 ## 2026-12-09 plano: criada T20b (a11y/robustez) em paralelo a T20; T21 depende das duas
+
+## 2026-12-10 T20b — verificado (executor/sonnet; verificador/haiku + orquestrador)
+- Itens 1–6 já estavam implementados no commit "inicio F1"; só scripts/conferir_interacao.py mudou nesta sessão.
+- 1ª verificação REPROVADA: t_observers não instalava o contador (antes None, depois None) e havia checar(..., True) fixo. Corrigido; teste provado contra regressão (observer reintroduzido → antes 1, depois 8 → FALHOU; revertido).
+- Evidência: grep MutationObserver web/js → nada; conferir_interacao 58 OK EXIT=0; node --test testes/js/ 56/56; conferir_tela 99 OK.
+- Aprendizado: addScriptToEvaluateOnNewDocument só vale para documentos novos; troca de hash não recarrega. Registrar antes da primeira navegação.
+
+## 2026-12-10 T20 — verificado (executor/sonnet; verificador/haiku + orquestrador)
+- Arquivos: web/estilo.css, web/css/{layout,indicadores,graficos,tabelas}.css, web/js/graficos.js, web/js/secoes/{status_dia,motivos}.js.
+- 1ª verificação REPROVADA (texto "Nenhuma linha." cortado em 390); corrigido em tabelas.css. Extras: contraste dos chips no tema escuro, grade de 768 sem buraco, rótulos de motivo inteiros.
+- Evidência: capturar_telas 30 capturas 0 falha; conferir_tela 99 OK; conferir_interacao 58 OK; node 56/56; capturas olhadas pelo orquestrador.
+- Pendente menor: cortar() ainda corta motivos com mais de ~35 caracteres (dados reais podem ter); contraste não medido por ferramenta exceto chips.
+
+## 2026-12-10 T21 — verificado (executor-leve/haiku; conferido pelo orquestrador)
+- Arquivos: scripts/verificar_f1.py (novo), AGENTS.md (só Comandos), web/LEIAME.md (novo).
+- Evidência: `python scripts/verificar_f1.py` → RESUMO "F1 verificada: 8 passos + checagem web/ OK", EXIT 0 (rodado pelo orquestrador).
+- Atenção: o passo g regrava plano/visual/capturas/.
+
+## 2026-12-10 Revisão final F1 — opus APROVADO com ressalvas; Copilot INCOMPLETE → 5 correções (executor/sonnet; conferido pelo orquestrador)
+- Correções: verificar_f1.py inclui conferir_interacao (9 passos); exportação usa o ctx validado (não lê DADOS_FICTICIOS nem hash cru); aba Filtros do XLSX registra a busca; rótulos de motivo quebram em 2 linhas (teste com 49 caracteres); motivos/aderência re-renderizam ao cruzar breakpoint (matchMedia registrado 1x).
+- Evidência: `python scripts/verificar_f1.py` → "9 passos + checagem web/ OK" EXIT 0 (orquestrador); node 62/62.
+- Para a F2 (registrar no contrato): formato.dataHora depende de '-03:00' na string; metricas conta status desconhecido em Programadas sem coluna.
+- T22 aguardando o usuário. Decidir no aceite: P4 (Aguardando no denominador da Aderência derruba a semana corrente para 50%) e R11.
+- Checklist do aceite: abrir web/execucao.html; conferir topo, indicadores (98/49/8/7/2, 50,0%, 98,0%), totais da tabela = cartões, motivos somam 7, pendentes 9; períodos (incl. De > Até invertendo); filtro Fiscal 2 + barra Chuva → 10 não executadas; cliques filtram e desfazem; EQ 24 "Sem fiscal"; detalhe da obra (Esc fecha); fora da programação (2); exportar CSV/XLSX com busca e ordenação; tema e 390 px; ?simular=carregando|erro|vazio; nomes de status e motivos; registrar pedidos em docs/pedidos-de-alteracao.md.

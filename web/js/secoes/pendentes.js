@@ -82,7 +82,8 @@
       idLinha: function (l) { return l.id; },
       aoClicarLinha: function (l) { ctx.acoes.abrirDetalhe(l.id); },
       linhaFocavel: 'pend',
-      exportar: { nome: 'pendentes', titulo: 'Obras não executadas e sem retorno' }
+      exportar: { nome: 'pendentes', titulo: 'Obras não executadas e sem retorno' },
+      ctx: ctx
     });
     L.ligar(corpo, 'pend', ctx.acoes.abrirDetalhe);
     L.devolverFoco(el, 'pend', ctx.estado);

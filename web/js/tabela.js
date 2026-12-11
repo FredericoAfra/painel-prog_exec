@@ -1,7 +1,7 @@
 // Tabela genérica ordenável: PAINEL.tabela.render(el, def). Ver contrato em plano/plano.json (T15).
 // def = {id, colunas:[{chave, rotulo, tipo:'texto'|'inteiro'|'pct'|'data', ref?, classe?(l), prefixo?(l)}], linhas, total?,
 //        ordem:{chave, dir}, busca?:{rotulo, campo}, idLinha?(l), refLinha?(l), refTotal?, aoClicarLinha?(l),
-//        aoClicarCelula?{chave: fn(l)}, linhaAtiva?(l), classeLinha?(l), linhaFocavel?:'ref' (tr com tabindex=0 e data-ref), exportar?:{nome, titulo}}
+//        aoClicarCelula?{chave: fn(l)}, linhaAtiva?(l), classeLinha?(l), linhaFocavel?:'ref' (tr com tabindex=0 e data-ref), exportar?:{nome, titulo}, ctx? (ctx de render da seção: estado/dados validados, usado na exportação)}
 // data-ref de célula numérica = refLinha(l) + '.' + (coluna.ref || coluna.chave); total: refTotal (padrão 'total').
 (function () {
   var P = (window.PAINEL = window.PAINEL || {});
@@ -160,7 +160,7 @@
     }
     Array.prototype.forEach.call(el.querySelectorAll('.tabela-exportar'), function (b) {
       b.addEventListener('click', function () {
-        if (P.exportar && typeof P.exportar.baixar === 'function') P.exportar.baixar(b.getAttribute('data-formato'), def, visiveis[id] || []);
+        if (P.exportar && typeof P.exportar.baixar === 'function') P.exportar.baixar(b.getAttribute('data-formato'), def, visiveis[id] || [], { busca: est.busca });
       });
     });
     desenhar();

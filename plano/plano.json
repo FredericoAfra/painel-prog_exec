@@ -763,9 +763,9 @@
         "F1"
       ],
       "comUsuario": false,
-      "status": "pendente",
-      "tentativas": 0,
-      "notas": ""
+      "status": "verificado",
+      "tentativas": 2,
+      "notas": "10/12/2026: CSS (estilo, layout, indicadores, graficos, tabelas), graficos.js (largura barra 72 se W>600), status_dia.js (viewBox 960 em >=1024 via matchMedia registrado 1x), motivos.js (rotW 282/300, rótulos inteiros). 1ª verificação REPROVADA: estado vazio cortado em 390 (corrigido: .tabela-vazia td alinhado à esquerda com quebra). Também: contraste dos chips no escuro 8,8:1/8,1:1; buraco da grade em 768. Capturas olhadas pelo orquestrador: padrao_claro_390, vazio_claro_390, padrao_escuro_1440. capturar_telas 30/0 falhas, conferir_tela 99 OK, conferir_interacao 58 OK, node 56/56. Pendente menor: cortar() em motivos.js ainda corta motivos > ~35 caracteres; contraste geral só visual."
     },
     {
       "id": "T20b",
@@ -814,9 +814,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
-      "tentativas": 0,
-      "notas": "Criada em 09/12/2026 a partir dos achados dos verificadores de T10, T12, T14, T16, T18 e T19."
+      "status": "verificado",
+      "tentativas": 2,
+      "notas": "Criada em 09/12/2026 a partir dos achados dos verificadores de T10, T12, T14, T16, T18 e T19. | 10/12/2026: código dos itens 1-6 já estava no commit \"inicio F1\". 1ª verificação REPROVADA (teste de observers vazio e check fixo em True em conferir_interacao.py); corrigido o script (hook antes da navegação, exige contagem não nula; checks reais de det= no Enter/Esc) e provado que detecta regressão (antes 1, depois 8 com observer reintroduzido). Verificado pelo orquestrador: grep MutationObserver web/js vazio; conferir_interacao 58 OK EXIT=0; node --test 56/56; conferir_tela 99 OK."
     },
     {
       "id": "T21",
@@ -849,9 +849,9 @@
         "F1"
       ],
       "comUsuario": false,
-      "status": "pendente",
-      "tentativas": 0,
-      "notas": ""
+      "status": "verificado",
+      "tentativas": 1,
+      "notas": "10/12/2026: verificado pelo orquestrador: python scripts/verificar_f1.py EXIT 0 (8 passos + checagem web/); AGENTS.md só bloco Comandos (4+/4-); web/LEIAME.md criado. Exceção no passo h: linha de comentário \"F2:\" sem URL (web/js/dados.js:4)."
     },
     {
       "id": "T22",
@@ -898,9 +898,9 @@
         "12. Responda: aprova? Quais premissas provisórias trocar? Pedidos em docs/pedidos-de-alteracao.md."
       ],
       "comUsuario": true,
-      "status": "pendente",
+      "status": "aguardando-usuario",
       "tentativas": 0,
-      "notas": "comUsuario: o orquestrador não delega; pede ao usuário e marca aguardando-usuario."
+      "notas": "comUsuario: o orquestrador não delega; pede ao usuário e marca aguardando-usuario. | 10/12/2026: F1 pronta para aceite. Checklist no progresso.md (revisão final). Decidir também P4 (Aguardando no denominador da Aderência) e R11 (comparação com a semana anterior completa)."
     }
   ]
 }

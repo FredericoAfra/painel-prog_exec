@@ -366,7 +366,7 @@ def t_linha(s):
 
 @caso("T16: sem observers acumulando após trocas de hash")
 def t_observers(s):
-    s.abrir(PAGINA + "#p=semana")
+    s.abrir("about:blank")  # documento novo: o hook abaixo vale na próxima navegação real
     # conta MutationObserver criados a partir de agora (injeta antes de qualquer script da página)
     s.cmd("Page.addScriptToEvaluateOnNewDocument", source="window.__mo=0;(function(){var O=window.MutationObserver;"
           "window.MutationObserver=function(cb){window.__mo++;return new O(cb)};window.MutationObserver.prototype=O.prototype;})();")
@@ -376,7 +376,8 @@ def t_observers(s):
         s.js("location.hash=%s" % json.dumps(h))
         s.drenar(0.5)
     depois = s.js("window.__mo")
-    checar("observers: 7 trocas de hash não criam MutationObserver (antes %s, depois %s)" % (base, depois), depois == base, f"{base} -> {depois}")
+    checar("observers: 7 trocas de hash não criam MutationObserver (antes %s, depois %s)" % (base, depois),
+           base is not None and depois is not None and depois == base, f"{base} -> {depois}")
     abrir(s, "#p=pers&ini=2026-11-16&fim=2026-12-09")
     id_ = s.js("(function(){var t=document.querySelector('#sec-pendentes tbody tr[data-id]');return t?t.getAttribute('data-id'):null})()")
     # clique real na linha abre o detalhe; Esc fecha
@@ -394,9 +395,14 @@ def t_observers(s):
     s.foco(f'#sec-pendentes tbody tr[data-id="{id2}"]')
     s.tecla("Enter")
     s.esperar("location.hash.indexOf('det=')>=0", 8, "det por Enter após ordenar")
+    s.drenar(0.3)
+    abriu = s.js("location.hash.indexOf('det=%s')>=0" % id2) and s.js(
+        "!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('[role=dialog],dialog,#sec-detalhe'))")
+    checar("observers: Enter após ordenar abre o detalhe (det=id no hash, foco nele)", abriu)
     s.tecla("Escape")
     s.esperar("location.hash.indexOf('det=')<0", 8, "det fechado")
-    checar("observers: clique, Enter e Esc continuam funcionando", True)
+    s.drenar(0.3)
+    checar("observers: Esc remove det= do hash", s.js("location.hash.indexOf('det=')<0"))
 
 
 @caso("hash invertido é normalizado")

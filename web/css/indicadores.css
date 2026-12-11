@@ -14,3 +14,15 @@
 .ind-chip--ok{ color:var(--ok); background:var(--ok-bg); }
 .ind-chip--bad{ color:var(--bad); background:var(--bad-bg); }
 .ind-chip--neu{ color:var(--ink-mid); }
+
+/* T20: cartões alinhados (valor e variação na mesma linha em todos) */
+.ind-cartao{ display:flex; flex-direction:column; }
+.ind-var{ margin-top:auto; padding-top:var(--esp-2); }
+.ind-chip--neu{ padding-left:0; padding-right:0; }
+
+/* T20 V3: texto dos chips de variação no tema escuro com contraste >= 4,5:1 */
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .ind-chip--ok{ color:#6FE0A6; } :root:not([data-theme="light"]) .ind-chip--bad{ color:#FF9A8A; } }
+:root[data-theme="dark"] .ind-chip--ok{ color:#6FE0A6; }
+:root[data-theme="dark"] .ind-chip--bad{ color:#FF9A8A; }
+/* V6: em 768 sem buraco na última linha (7 cartões: 4 colunas deixam 3) */
+@media (min-width:601px) and (max-width:1023px){ #sec-indicadores > :last-child:nth-child(4n+3){ grid-column:span 2; } }

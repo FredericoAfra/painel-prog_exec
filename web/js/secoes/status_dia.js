@@ -4,8 +4,15 @@
   var COR = { executada: 'var(--st-executada)', parcial: 'var(--st-parcial)', nao_executada: 'var(--st-nao-executada)', sem_retorno: 'var(--st-sem-retorno)', aguardando: 'var(--st-aguardando)' };
   var ORDEM = ['executada', 'parcial', 'nao_executada', 'sem_retorno', 'aguardando'];
 
+  var mq = window.matchMedia ? window.matchMedia('(min-width:1024px)') : null, ultimo = null;
+  if (mq && mq.addEventListener) mq.addEventListener('change', function () {
+    if (ultimo && ultimo.el.isConnected) P.secoes.status_dia.render(ultimo.el, ultimo.r, ultimo.c);
+  });
+
   P.secoes.status_dia = {
     render: function (el, resultado, ctx) {
+      ultimo = { el: el, r: resultado, c: ctx };
+      var larga = !!(mq && mq.matches);
       var f = ctx.formato, rot = P.metricas.ROTULOS, G = P.graficos;
       var dias = Object.keys(resultado.status_por_dia).sort();
       var cab = '<h2>Status por dia</h2>';
@@ -27,7 +34,7 @@
         return '<li><span class="legenda-cor" style="background:' + COR[c] + '"></span>' + rot[c] + '</li>';
       }).join('') + '</ul>';
       el.innerHTML = cab + legenda + '<div class="grafico-caixa">' +
-        G.barrasEmpilhadas(series, { titulo: 'Status das programações por dia, de ' + f.data(dias[0]) + ' a ' + f.data(dias[dias.length - 1]) }) + '</div>';
+        G.barrasEmpilhadas(series, { largura: larga ? 960 : 480, altura: larga ? 300 : 260, titulo: 'Status das programações por dia, de ' + f.data(dias[0]) + ' a ' + f.data(dias[dias.length - 1]) }) + '</div>';
     }
   };
 })();

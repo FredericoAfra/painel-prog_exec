@@ -12,6 +12,16 @@
     });
   }
 
+  // Largura decidida no render; recalculada ao cruzar o breakpoint. Um único listener por consulta, registrado no carregamento do módulo.
+  var consultas = window.matchMedia ? ['(min-width:640px)', '(min-width:1024px)', '(min-width:1280px)'].map(function (q) { return window.matchMedia(q); }) : [];
+  var ultimo = null;
+  consultas.forEach(function (mq) {
+    if (mq.addEventListener) mq.addEventListener('change', function () {
+      if (ultimo && ultimo.el.isConnected && ehLargo(ultimo.el) !== ultimo.largo) P.secoes.aderencia_fiscal.render(ultimo.el, ultimo.r, ultimo.c);
+    });
+  });
+  function ehLargo(el) { return (el.clientWidth || 0) >= 600; }
+
   function ligar(el, ctx) {
     function agir(alvo) {
       var g = alvo && alvo.closest ? alvo.closest('[data-acao="fis"]') : null;
@@ -28,12 +38,13 @@
       var f = ctx.formato, G = P.graficos;
       var cab = '<h2>Aderência por fiscal</h2>';
       var lista = resultado.aderencia_fiscal || [];
-      if (!lista.length) { el.innerHTML = cab + '<div class="estado-vazio">Sem programadas no filtro</div>'; el.onclick = el.onkeydown = null; return; }
+      if (!lista.length) { el.innerHTML = cab + '<div class="estado-vazio">Sem programadas no filtro</div>'; el.onclick = el.onkeydown = null; ultimo = null; return; }
       var nomes = {};
       (ctx.dados.fiscais || []).forEach(function (x) { nomes[x.id] = x.nome; });
       var ativo = ctx.estado.fis == null ? null : String(ctx.estado.fis);
       var temSem = false;
-      var largo = (el.clientWidth || 0) >= 600;
+      var largo = ehLargo(el);
+      ultimo = { el: el, r: resultado, c: ctx, largo: largo };
       var W = largo ? 640 : 480, rotW = largo ? 150 : 125, CHAR = 9.3;
       var maxTxt = lista.reduce(function (a, r) { return Math.max(a, (f.pct(r.aderencia) + ' · ' + f.int(r.programadas) + ' prog.').length); }, 0);
       var k = Math.max(0.3, 1 - Math.max(0, maxTxt * CHAR - 30) / (W - rotW - 56));

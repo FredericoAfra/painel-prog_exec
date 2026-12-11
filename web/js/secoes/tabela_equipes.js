@@ -47,7 +47,8 @@
         equipe: function (l) { ctx.acoes.alternarFiltro('eq', l.equipe); },
         fiscal: function (l) { ctx.acoes.alternarFiltro('fis', l.fiscal_id); }
       },
-      exportar: { nome: 'equipes', titulo: 'Execução por equipe' }
+      exportar: { nome: 'equipes', titulo: 'Execução por equipe' },
+      ctx: ctx
     });
   }
 

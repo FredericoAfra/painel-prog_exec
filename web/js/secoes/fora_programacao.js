@@ -36,7 +36,8 @@
       idLinha: function (l) { return l.id; },
       aoClicarLinha: function (l) { ctx.acoes.abrirDetalhe(l.id); },
       linhaFocavel: 'fora',
-      exportar: { nome: 'fora_programacao', titulo: 'Executadas fora da programação' }
+      exportar: { nome: 'fora_programacao', titulo: 'Executadas fora da programação' },
+      ctx: ctx
     });
     L.ligar(corpo, 'fora', ctx.acoes.abrirDetalhe);
     L.devolverFoco(el, 'fora', ctx.estado);

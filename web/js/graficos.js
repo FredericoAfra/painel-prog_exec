@@ -30,7 +30,7 @@
       var t = s.partes.reduce(function (a, p) { return a + p.valor; }, 0); if (t > max) max = t;
     });
     var pas = passo(max), topo = Math.max(pas, Math.ceil(max / pas) * pas);
-    var pw = W - m.e - m.d, ph = H - m.t - m.b, slot = pw / Math.max(n, 1), bw = Math.min(slot * 0.7, 36);
+    var pw = W - m.e - m.d, ph = H - m.t - m.b, slot = pw / Math.max(n, 1), bw = Math.min(slot * 0.7, W > 600 ? 72 : 36);
     var y = function (v) { return m.t + ph - (v / topo) * ph; };
     var passoR = opcoes.passoRotulo || (n <= 14 ? 1 : n <= 20 ? 2 : 7);
     var o = '<svg class="grafico-svg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(opcoes.titulo || 'Gráfico de barras empilhadas') + '">';
@@ -71,7 +71,15 @@
       if (it.clicavel) extra += ' role="button" tabindex="0" data-acao="' + esc(a.chave) + '" data-acao-valor="' + esc(a.valor) + '" aria-label="' + esc(it.titulo || it.rotulo) + '"';
       o += '<g class="g-linha' + (it.clicavel ? ' g-clicavel' : '') + '"' + extra + '><title>' + esc(it.titulo || it.rotulo) + '</title>';
       o += '<rect class="g-hit" x="0" y="' + yy + '" width="' + W + '" height="' + lin + '"/>';
-      o += '<text class="g-rotulo" x="' + (rotW - 8) + '" y="' + (yy + lin / 2 + 4) + '" text-anchor="end">' + esc(it.rotulo) + '</text>';
+      var ls = it.rotuloLinhas && it.rotuloLinhas.length > 1 ? it.rotuloLinhas : null; // rótulo em várias linhas (tspans), centrado na faixa da barra
+      if (ls) {
+        var y0 = yy + lin / 2 + 4 - (ls.length - 1) * 7;
+        o += '<text class="g-rotulo" x="' + (rotW - 8) + '" y="' + num(y0) + '" text-anchor="end">' + ls.map(function (t, j) {
+          return '<tspan x="' + (rotW - 8) + '"' + (j ? ' dy="14"' : '') + '>' + esc(t) + '</tspan>';
+        }).join('') + '</text>';
+      } else {
+        o += '<text class="g-rotulo" x="' + (rotW - 8) + '" y="' + (yy + lin / 2 + 4) + '" text-anchor="end">' + esc(it.rotulo) + '</text>';
+      }
       o += '<rect class="g-seg" x="' + rotW + '" y="' + (yy + 5) + '" width="' + num(bw) + '" height="' + (lin - 10) + '" rx="3" style="fill:' + esc(it.cor || 'var(--accent)') + '"/>';
       o += '<text class="g-valor" x="' + num(rotW + bw + 6) + '" y="' + (yy + lin / 2 + 4) + '">' + esc(it.texto != null ? it.texto : it.valor) + '</text></g>';
     });

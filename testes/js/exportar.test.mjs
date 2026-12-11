@@ -95,3 +95,52 @@ test('CSV: fórmula precedida de espaço ou caractere de controle também é neu
   const s = P.exportar.csv(t).slice(1);
   assert.equal(s, "a;b;c;d\r\n' =1+1;'\u0001+cmd;'  @SUM(A1);texto normal\r\n");
 });
+
+// ---- baixar(): filtros vêm do ctx validado da seção (def.ctx), não do hash nem de window.DADOS_FICTICIOS ----
+function baixarCapturando(formato, defX, linhas, opc) {
+  const salvos = [];
+  ctx.URL = { createObjectURL: (b) => { salvos.push(b); return 'blob:x'; }, revokeObjectURL: () => {} };
+  ctx.Blob = Blob;
+  const a = { click() {}, style: {} };
+  ctx.document = { createElement: () => a, body: { appendChild() {}, removeChild() {} } };
+  ctx.window.location = { hash: '#fis=XX&st=executada&mot=999' }; // hash cru com filtros inválidos: não pode vazar
+  ctx.setTimeout = () => 0;
+  P.exportar.baixar(formato, defX, linhas, opc);
+  return { blob: salvos[0], arquivo: a.download };
+}
+
+test('baixar XLSX: aba Filtros usa o ctx da definição (nomes, período, arquivo com datas) e a busca atual', async () => {
+  const dx = Object.assign({}, def, { ctx: { dados: ctx.DADOS_FICTICIOS, estado } });
+  const r = baixarCapturando('xlsx', dx, def.linhas, { busca: 'alfa' });
+  assert.equal(r.arquivo, 'execucao_equipes_2026-11-16_a_2026-12-09.xlsx');
+  const wb = X.read(Buffer.from(await r.blob.arrayBuffer()), { type: 'buffer' });
+  const m = Object.fromEntries(X.utils.sheet_to_json(wb.Sheets.Filtros, { header: 1 }));
+  assert.equal(m['Período'], '16/11/2026 a 09/12/2026');
+  assert.notEqual(m['Fiscal'], 'Todos');
+  assert.ok(!/^\d+$/.test(m['Fiscal']), 'fiscal pelo nome, não pelo id');
+  assert.ok(m['Motivo'].includes('Chuva'));
+  assert.equal(m['Busca'], 'alfa');
+});
+
+test('baixar XLSX: filtro inválido descartado no estado validado não aparece nos Filtros', async () => {
+  const lido = P.estado.ler('#fis=XX&st=executada&mot=999');
+  const v = P.estado.valido(lido, ctx.DADOS_FICTICIOS);
+  assert.equal(v.estado.fis, null);
+  const dx = Object.assign({}, def, { ctx: { dados: ctx.DADOS_FICTICIOS, estado: v.estado } });
+  const r = baixarCapturando('xlsx', dx, def.linhas, { busca: '' });
+  const wb = X.read(Buffer.from(await r.blob.arrayBuffer()), { type: 'buffer' });
+  const m = Object.fromEntries(X.utils.sheet_to_json(wb.Sheets.Filtros, { header: 1 }));
+  assert.equal(m['Fiscal'], 'Todos');
+  assert.equal(m['Motivo'], 'Todos');
+  assert.equal(m['Status'], 'Executada');
+  assert.equal(m['Busca'] ?? '', '');
+});
+
+test('filtrosTexto: sem ctx não lê window.DADOS_FICTICIOS nem o hash', () => {
+  ctx.window.location = { hash: '#fis=1&mot=1' };
+  const f = Object.fromEntries(P.exportar.filtrosTexto(undefined, 'x'));
+  assert.equal(f['Período'], 'Todos');
+  assert.equal(f['Fiscal'], 'Todos');
+  assert.equal(f['Busca'], 'x');
+  assert.equal(P.exportar.nomeArquivo('t', undefined, 'csv'), 'execucao_t.csv');
+});
