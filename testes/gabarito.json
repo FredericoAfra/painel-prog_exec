@@ -1,5 +1,5 @@
 {
- "sha256_dados": "60d122d66356ff6b787440ccea0c440d8aa7506dd21d40dac75074701f472bdb",
+ "sha256_dados": "7608b567ddcee2028bdab83a73380d5d9508f743fcfa1db550e88072010b67fe",
  "referencia": "2026-12-09T10:00:00-03:00",
  "cenarios": [
   {
@@ -14,25 +14,30 @@
    },
    "anterior": {
     "inicio": "2026-11-30",
-    "fim": "2026-12-02"
+    "fim": "2026-12-02",
+    "dias": [
+     "2026-11-30",
+     "2026-12-01",
+     "2026-12-02"
+    ]
    },
    "indicadores": {
     "programadas": 98,
     "executadas": 49,
     "parciais": 8,
-    "nao_executadas": 7,
-    "sem_retorno": 2,
+    "nao_executadas": 9,
+    "sem_justificativa": 2,
     "aguardando": 32,
     "parciais_aderentes": 0,
-    "aderencia": 50.0,
+    "aderencia": 74.24242424242425,
     "cobertura": 97.95918367346938
    },
    "indicadores_anterior": {
     "programadas": 92,
     "executadas": 66,
     "parciais": 6,
-    "nao_executadas": 11,
-    "sem_retorno": 9,
+    "nao_executadas": 20,
+    "sem_justificativa": 9,
     "aguardando": 0,
     "parciais_aderentes": 3,
     "aderencia": 75.0,
@@ -42,22 +47,19 @@
     "2026-12-07": {
      "executada": 21,
      "parcial": 4,
-     "nao_executada": 4,
-     "sem_retorno": 1,
+     "nao_executada": 5,
      "aguardando": 0
     },
     "2026-12-08": {
      "executada": 26,
      "parcial": 1,
-     "nao_executada": 2,
-     "sem_retorno": 1,
+     "nao_executada": 3,
      "aguardando": 0
     },
     "2026-12-09": {
      "executada": 2,
      "parcial": 3,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 32
     }
    },
@@ -65,22 +67,27 @@
     {
      "motivo_id": 1,
      "qtd": 3,
-     "pct": 42.857142857142854
+     "pct": 33.33333333333333
     },
     {
      "motivo_id": 2,
      "qtd": 2,
-     "pct": 28.57142857142857
+     "pct": 22.22222222222222
+    },
+    {
+     "motivo_id": "sj",
+     "qtd": 2,
+     "pct": 22.22222222222222
     },
     {
      "motivo_id": 5,
      "qtd": 1,
-     "pct": 14.285714285714285
+     "pct": 11.11111111111111
     },
     {
      "motivo_id": 8,
      "qtd": 1,
-     "pct": 14.285714285714285
+     "pct": 11.11111111111111
     }
    ],
    "aderencia_fiscal": [
@@ -88,37 +95,37 @@
      "fiscal": "F1",
      "programadas": 22,
      "aderentes": 14,
-     "aderencia": 63.63636363636363
+     "aderencia": 93.33333333333333
     },
     {
      "fiscal": "F3",
      "programadas": 18,
      "aderentes": 10,
-     "aderencia": 55.55555555555556
-    },
-    {
-     "fiscal": "F4",
-     "programadas": 18,
-     "aderentes": 9,
-     "aderencia": 50.0
+     "aderencia": 76.92307692307693
     },
     {
      "fiscal": "F5",
      "programadas": 12,
      "aderentes": 6,
-     "aderencia": 50.0
+     "aderencia": 75.0
+    },
+    {
+     "fiscal": "F4",
+     "programadas": 18,
+     "aderentes": 9,
+     "aderencia": 69.23076923076923
     },
     {
      "fiscal": "F2",
      "programadas": 24,
      "aderentes": 9,
-     "aderencia": 37.5
+     "aderencia": 60.0
     },
     {
      "fiscal": "sem",
      "programadas": 4,
      "aderentes": 1,
-     "aderencia": 25.0
+     "aderencia": 50.0
     }
    ],
    "equipes": [
@@ -129,8 +136,7 @@
      "executadas": 3,
      "parciais": 0,
      "nao_executadas": 1,
-     "sem_retorno": 0,
-     "aderencia": 60.0
+     "aderencia": 75.0
     },
     {
      "equipe": "EQ 02",
@@ -139,8 +145,7 @@
      "executadas": 2,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 66.66666666666666
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 03",
@@ -149,8 +154,7 @@
      "executadas": 3,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 75.0
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 04",
@@ -159,8 +163,7 @@
      "executadas": 3,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 60.0
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 05",
@@ -169,8 +172,7 @@
      "executadas": 3,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 60.0
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 06",
@@ -179,8 +181,7 @@
      "executadas": 3,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 60.0
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 07",
@@ -189,8 +190,7 @@
      "executadas": 1,
      "parciais": 2,
      "nao_executadas": 1,
-     "sem_retorno": 0,
-     "aderencia": 20.0
+     "aderencia": 25.0
     },
     {
      "equipe": "EQ 08",
@@ -199,7 +199,6 @@
      "executadas": 1,
      "parciais": 1,
      "nao_executadas": 1,
-     "sem_retorno": 0,
      "aderencia": 33.33333333333333
     },
     {
@@ -209,7 +208,6 @@
      "executadas": 2,
      "parciais": 2,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 50.0
     },
     {
@@ -219,8 +217,7 @@
      "executadas": 2,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 50.0
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 11",
@@ -229,8 +226,7 @@
      "executadas": 2,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 50.0
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 12",
@@ -238,8 +234,7 @@
      "programadas": 3,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 1,
-     "sem_retorno": 1,
+     "nao_executadas": 2,
      "aderencia": 0.0
     },
     {
@@ -249,8 +244,7 @@
      "executadas": 3,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 60.0
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 14",
@@ -259,8 +253,7 @@
      "executadas": 3,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 60.0
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 15",
@@ -269,8 +262,7 @@
      "executadas": 2,
      "parciais": 2,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 40.0
+     "aderencia": 50.0
     },
     {
      "equipe": "EQ 16",
@@ -279,8 +271,7 @@
      "executadas": 3,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 75.0
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 17",
@@ -289,8 +280,7 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 1,
-     "sem_retorno": 0,
-     "aderencia": 25.0
+     "aderencia": 50.0
     },
     {
      "equipe": "EQ 18",
@@ -299,8 +289,7 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 1,
-     "sem_retorno": 0,
-     "aderencia": 33.33333333333333
+     "aderencia": 50.0
     },
     {
      "equipe": "EQ 19",
@@ -308,9 +297,8 @@
      "programadas": 4,
      "executadas": 1,
      "parciais": 1,
-     "nao_executadas": 0,
-     "sem_retorno": 1,
-     "aderencia": 25.0
+     "nao_executadas": 1,
+     "aderencia": 33.33333333333333
     },
     {
      "equipe": "EQ 20",
@@ -319,8 +307,7 @@
      "executadas": 2,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 66.66666666666666
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 21",
@@ -329,8 +316,7 @@
      "executadas": 3,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 75.0
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 22",
@@ -339,8 +325,7 @@
      "executadas": 2,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 50.0
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 23",
@@ -349,8 +334,7 @@
      "executadas": 2,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 66.66666666666666
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 24",
@@ -359,17 +343,15 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 1,
-     "sem_retorno": 0,
-     "aderencia": 25.0
+     "aderencia": 50.0
     }
    ],
    "equipes_total": {
     "programadas": 98,
     "executadas": 49,
     "parciais": 8,
-    "nao_executadas": 7,
-    "sem_retorno": 2,
-    "aderencia": 50.0
+    "nao_executadas": 9,
+    "aderencia": 74.24242424242425
    },
    "pendentes": [
     "P0658",
@@ -1333,194 +1315,194 @@
      {
       "fiscal": "F1",
       "programadas": 22,
-      "aderencia": 63.63636363636363,
+      "aderencia": 93.33333333333333,
       "pos": 1
      },
      {
       "fiscal": "F3",
       "programadas": 18,
-      "aderencia": 55.55555555555556,
+      "aderencia": 76.92307692307693,
       "pos": 2
-     },
-     {
-      "fiscal": "F4",
-      "programadas": 18,
-      "aderencia": 50.0,
-      "pos": 3
      },
      {
       "fiscal": "F5",
       "programadas": 12,
-      "aderencia": 50.0,
+      "aderencia": 75.0,
       "pos": 3
+     },
+     {
+      "fiscal": "F4",
+      "programadas": 18,
+      "aderencia": 69.23076923076923,
+      "pos": 4
      },
      {
       "fiscal": "F2",
       "programadas": 24,
-      "aderencia": 37.5,
+      "aderencia": 60.0,
       "pos": 5
      }
     ],
     "equipes": [
      {
+      "equipe": "EQ 04",
+      "fiscal": "F4",
+      "programadas": 5,
+      "aderencia": 100.0,
+      "pos": 1
+     },
+     {
+      "equipe": "EQ 05",
+      "fiscal": "F2",
+      "programadas": 5,
+      "aderencia": 100.0,
+      "pos": 1
+     },
+     {
+      "equipe": "EQ 06",
+      "fiscal": "F1",
+      "programadas": 5,
+      "aderencia": 100.0,
+      "pos": 1
+     },
+     {
+      "equipe": "EQ 13",
+      "fiscal": "F3",
+      "programadas": 5,
+      "aderencia": 100.0,
+      "pos": 1
+     },
+     {
+      "equipe": "EQ 14",
+      "fiscal": "F4",
+      "programadas": 5,
+      "aderencia": 100.0,
+      "pos": 1
+     },
+     {
       "equipe": "EQ 03",
       "fiscal": "F3",
       "programadas": 4,
-      "aderencia": 75.0,
+      "aderencia": 100.0,
+      "pos": 1
+     },
+     {
+      "equipe": "EQ 10",
+      "fiscal": "F5",
+      "programadas": 4,
+      "aderencia": 100.0,
+      "pos": 1
+     },
+     {
+      "equipe": "EQ 11",
+      "fiscal": "F1",
+      "programadas": 4,
+      "aderencia": 100.0,
       "pos": 1
      },
      {
       "equipe": "EQ 16",
       "fiscal": "F1",
       "programadas": 4,
-      "aderencia": 75.0,
+      "aderencia": 100.0,
       "pos": 1
      },
      {
       "equipe": "EQ 21",
       "fiscal": "F1",
       "programadas": 4,
-      "aderencia": 75.0,
+      "aderencia": 100.0,
+      "pos": 1
+     },
+     {
+      "equipe": "EQ 22",
+      "fiscal": "F2",
+      "programadas": 4,
+      "aderencia": 100.0,
       "pos": 1
      },
      {
       "equipe": "EQ 02",
       "fiscal": "F2",
       "programadas": 3,
-      "aderencia": 66.66666666666666,
-      "pos": 4
+      "aderencia": 100.0,
+      "pos": 1
      },
      {
       "equipe": "EQ 20",
       "fiscal": "F5",
       "programadas": 3,
-      "aderencia": 66.66666666666666,
-      "pos": 4
+      "aderencia": 100.0,
+      "pos": 1
      },
      {
       "equipe": "EQ 23",
       "fiscal": "F3",
       "programadas": 3,
-      "aderencia": 66.66666666666666,
-      "pos": 4
+      "aderencia": 100.0,
+      "pos": 1
      },
      {
       "equipe": "EQ 01",
       "fiscal": "F1",
       "programadas": 5,
-      "aderencia": 60.0,
-      "pos": 7
+      "aderencia": 75.0,
+      "pos": 15
      },
      {
-      "equipe": "EQ 04",
-      "fiscal": "F4",
+      "equipe": "EQ 15",
+      "fiscal": "F5",
       "programadas": 5,
-      "aderencia": 60.0,
-      "pos": 7
-     },
-     {
-      "equipe": "EQ 05",
-      "fiscal": "F2",
-      "programadas": 5,
-      "aderencia": 60.0,
-      "pos": 7
-     },
-     {
-      "equipe": "EQ 06",
-      "fiscal": "F1",
-      "programadas": 5,
-      "aderencia": 60.0,
-      "pos": 7
-     },
-     {
-      "equipe": "EQ 13",
-      "fiscal": "F3",
-      "programadas": 5,
-      "aderencia": 60.0,
-      "pos": 7
-     },
-     {
-      "equipe": "EQ 14",
-      "fiscal": "F4",
-      "programadas": 5,
-      "aderencia": 60.0,
-      "pos": 7
+      "aderencia": 50.0,
+      "pos": 16
      },
      {
       "equipe": "EQ 09",
       "fiscal": "F4",
       "programadas": 4,
       "aderencia": 50.0,
-      "pos": 13
+      "pos": 16
      },
      {
-      "equipe": "EQ 10",
-      "fiscal": "F5",
-      "programadas": 4,
-      "aderencia": 50.0,
-      "pos": 13
-     },
-     {
-      "equipe": "EQ 11",
-      "fiscal": "F1",
-      "programadas": 4,
-      "aderencia": 50.0,
-      "pos": 13
-     },
-     {
-      "equipe": "EQ 22",
+      "equipe": "EQ 17",
       "fiscal": "F2",
       "programadas": 4,
       "aderencia": 50.0,
-      "pos": 13
+      "pos": 16
      },
      {
-      "equipe": "EQ 15",
-      "fiscal": "F5",
-      "programadas": 5,
-      "aderencia": 40.0,
-      "pos": 17
+      "equipe": "EQ 24",
+      "fiscal": "sem",
+      "programadas": 4,
+      "aderencia": 50.0,
+      "pos": 16
+     },
+     {
+      "equipe": "EQ 18",
+      "fiscal": "F3",
+      "programadas": 3,
+      "aderencia": 50.0,
+      "pos": 16
+     },
+     {
+      "equipe": "EQ 19",
+      "fiscal": "F4",
+      "programadas": 4,
+      "aderencia": 33.33333333333333,
+      "pos": 21
      },
      {
       "equipe": "EQ 08",
       "fiscal": "F3",
       "programadas": 3,
       "aderencia": 33.33333333333333,
-      "pos": 18
-     },
-     {
-      "equipe": "EQ 18",
-      "fiscal": "F3",
-      "programadas": 3,
-      "aderencia": 33.33333333333333,
-      "pos": 18
-     },
-     {
-      "equipe": "EQ 17",
-      "fiscal": "F2",
-      "programadas": 4,
-      "aderencia": 25.0,
-      "pos": 20
-     },
-     {
-      "equipe": "EQ 19",
-      "fiscal": "F4",
-      "programadas": 4,
-      "aderencia": 25.0,
-      "pos": 20
-     },
-     {
-      "equipe": "EQ 24",
-      "fiscal": "sem",
-      "programadas": 4,
-      "aderencia": 25.0,
-      "pos": 20
+      "pos": 21
      },
      {
       "equipe": "EQ 07",
       "fiscal": "F2",
       "programadas": 5,
-      "aderencia": 20.0,
+      "aderencia": 25.0,
       "pos": 23
      },
      {
@@ -1533,7 +1515,7 @@
     ],
     "sem_fiscal": {
      "programadas": 4,
-     "aderencia": 25.0
+     "aderencia": 50.0
     }
    },
    "fora_programacao": [
@@ -1552,141 +1534,147 @@
     "fim": "2026-12-09"
    },
    "anterior": {
-    "inicio": "2026-11-01",
-    "fim": "2026-11-09"
+    "inicio": "2026-11-16",
+    "fim": "2026-11-24",
+    "dias": [
+     "2026-11-16",
+     "2026-11-17",
+     "2026-11-18",
+     "2026-11-19",
+     "2026-11-20",
+     "2026-11-21",
+     "2026-11-23",
+     "2026-11-24"
+    ]
    },
    "indicadores": {
     "programadas": 262,
     "executadas": 162,
     "parciais": 17,
-    "nao_executadas": 29,
-    "sem_retorno": 22,
+    "nao_executadas": 51,
+    "sem_justificativa": 22,
     "aguardando": 32,
     "parciais_aderentes": 5,
-    "aderencia": 63.74045801526718,
+    "aderencia": 72.60869565217392,
     "cobertura": 91.6030534351145
    },
    "indicadores_anterior": {
-    "programadas": 0,
-    "executadas": 0,
-    "parciais": 0,
-    "nao_executadas": 0,
-    "sem_retorno": 0,
+    "programadas": 254,
+    "executadas": 181,
+    "parciais": 25,
+    "nao_executadas": 48,
+    "sem_justificativa": 6,
     "aguardando": 0,
-    "parciais_aderentes": 0,
-    "aderencia": null,
-    "cobertura": null
+    "parciais_aderentes": 19,
+    "aderencia": 78.74015748031496,
+    "cobertura": 97.63779527559055
    },
    "status_por_dia": {
     "2026-12-01": {
      "executada": 21,
      "parcial": 4,
-     "nao_executada": 5,
-     "sem_retorno": 2,
+     "nao_executada": 7,
      "aguardando": 0
     },
     "2026-12-02": {
      "executada": 20,
      "parcial": 1,
-     "nao_executada": 3,
-     "sem_retorno": 5,
+     "nao_executada": 8,
      "aguardando": 0
     },
     "2026-12-03": {
      "executada": 25,
      "parcial": 0,
-     "nao_executada": 4,
-     "sem_retorno": 2,
+     "nao_executada": 6,
      "aguardando": 0
     },
     "2026-12-04": {
      "executada": 18,
      "parcial": 4,
-     "nao_executada": 6,
-     "sem_retorno": 6,
+     "nao_executada": 12,
      "aguardando": 0
     },
     "2026-12-05": {
      "executada": 29,
      "parcial": 0,
-     "nao_executada": 4,
-     "sem_retorno": 5,
+     "nao_executada": 9,
      "aguardando": 0
     },
     "2026-12-06": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-07": {
      "executada": 21,
      "parcial": 4,
-     "nao_executada": 4,
-     "sem_retorno": 1,
+     "nao_executada": 5,
      "aguardando": 0
     },
     "2026-12-08": {
      "executada": 26,
      "parcial": 1,
-     "nao_executada": 2,
-     "sem_retorno": 1,
+     "nao_executada": 3,
      "aguardando": 0
     },
     "2026-12-09": {
      "executada": 2,
      "parcial": 3,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 32
     }
    },
    "motivos": [
     {
+     "motivo_id": "sj",
+     "qtd": 22,
+     "pct": 43.13725490196079
+    },
+    {
      "motivo_id": 1,
      "qtd": 10,
-     "pct": 34.48275862068966
+     "pct": 19.607843137254903
     },
     {
      "motivo_id": 2,
      "qtd": 7,
-     "pct": 24.137931034482758
+     "pct": 13.725490196078432
     },
     {
      "motivo_id": 5,
      "qtd": 5,
-     "pct": 17.24137931034483
+     "pct": 9.803921568627452
     },
     {
      "motivo_id": 8,
      "qtd": 2,
-     "pct": 6.896551724137931
+     "pct": 3.9215686274509802
     },
     {
      "motivo_id": 3,
      "qtd": 1,
-     "pct": 3.4482758620689653
+     "pct": 1.9607843137254901
     },
     {
      "motivo_id": 4,
      "qtd": 1,
-     "pct": 3.4482758620689653
+     "pct": 1.9607843137254901
     },
     {
      "motivo_id": 6,
      "qtd": 1,
-     "pct": 3.4482758620689653
+     "pct": 1.9607843137254901
     },
     {
      "motivo_id": 7,
      "qtd": 1,
-     "pct": 3.4482758620689653
+     "pct": 1.9607843137254901
     },
     {
      "motivo_id": 9,
      "qtd": 1,
-     "pct": 3.4482758620689653
+     "pct": 1.9607843137254901
     }
    ],
    "aderencia_fiscal": [
@@ -1694,37 +1682,37 @@
      "fiscal": "F5",
      "programadas": 32,
      "aderentes": 23,
-     "aderencia": 71.875
+     "aderencia": 82.14285714285714
     },
     {
      "fiscal": "F1",
      "programadas": 55,
      "aderentes": 38,
-     "aderencia": 69.0909090909091
+     "aderencia": 79.16666666666666
     },
     {
      "fiscal": "F3",
      "programadas": 52,
      "aderentes": 34,
-     "aderencia": 65.38461538461539
+     "aderencia": 72.3404255319149
     },
     {
      "fiscal": "F4",
      "programadas": 46,
      "aderentes": 28,
-     "aderencia": 60.86956521739131
+     "aderencia": 68.29268292682927
     },
     {
      "fiscal": "F2",
      "programadas": 66,
      "aderentes": 38,
-     "aderencia": 57.57575757575758
+     "aderencia": 66.66666666666666
     },
     {
      "fiscal": "sem",
      "programadas": 11,
      "aderentes": 6,
-     "aderencia": 54.54545454545454
+     "aderencia": 66.66666666666666
     }
    ],
    "equipes": [
@@ -1734,9 +1722,8 @@
      "programadas": 13,
      "executadas": 9,
      "parciais": 0,
-     "nao_executadas": 2,
-     "sem_retorno": 1,
-     "aderencia": 69.23076923076923
+     "nao_executadas": 3,
+     "aderencia": 75.0
     },
     {
      "equipe": "EQ 02",
@@ -1744,9 +1731,8 @@
      "programadas": 10,
      "executadas": 5,
      "parciais": 0,
-     "nao_executadas": 2,
-     "sem_retorno": 2,
-     "aderencia": 50.0
+     "nao_executadas": 4,
+     "aderencia": 55.55555555555556
     },
     {
      "equipe": "EQ 03",
@@ -1754,9 +1740,8 @@
      "programadas": 10,
      "executadas": 7,
      "parciais": 0,
-     "nao_executadas": 1,
-     "sem_retorno": 1,
-     "aderencia": 70.0
+     "nao_executadas": 2,
+     "aderencia": 77.77777777777779
     },
     {
      "equipe": "EQ 04",
@@ -1764,9 +1749,8 @@
      "programadas": 12,
      "executadas": 6,
      "parciais": 1,
-     "nao_executadas": 0,
-     "sem_retorno": 3,
-     "aderencia": 58.333333333333336
+     "nao_executadas": 3,
+     "aderencia": 70.0
     },
     {
      "equipe": "EQ 05",
@@ -1774,9 +1758,8 @@
      "programadas": 12,
      "executadas": 4,
      "parciais": 3,
-     "nao_executadas": 2,
-     "sem_retorno": 1,
-     "aderencia": 41.66666666666667
+     "nao_executadas": 3,
+     "aderencia": 50.0
     },
     {
      "equipe": "EQ 06",
@@ -1785,8 +1768,7 @@
      "executadas": 7,
      "parciais": 0,
      "nao_executadas": 2,
-     "sem_retorno": 0,
-     "aderencia": 63.63636363636363
+     "aderencia": 77.77777777777779
     },
     {
      "equipe": "EQ 07",
@@ -1794,9 +1776,8 @@
      "programadas": 12,
      "executadas": 6,
      "parciais": 3,
-     "nao_executadas": 1,
-     "sem_retorno": 1,
-     "aderencia": 58.333333333333336
+     "nao_executadas": 2,
+     "aderencia": 63.63636363636363
     },
     {
      "equipe": "EQ 08",
@@ -1804,8 +1785,7 @@
      "programadas": 10,
      "executadas": 7,
      "parciais": 1,
-     "nao_executadas": 1,
-     "sem_retorno": 1,
+     "nao_executadas": 2,
      "aderencia": 70.0
     },
     {
@@ -1814,8 +1794,7 @@
      "programadas": 10,
      "executadas": 6,
      "parciais": 2,
-     "nao_executadas": 0,
-     "sem_retorno": 2,
+     "nao_executadas": 2,
      "aderencia": 60.0
     },
     {
@@ -1825,8 +1804,7 @@
      "executadas": 8,
      "parciais": 1,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 81.81818181818183
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 11",
@@ -1835,8 +1813,7 @@
      "executadas": 8,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 80.0
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 12",
@@ -1844,9 +1821,8 @@
      "programadas": 11,
      "executadas": 7,
      "parciais": 0,
-     "nao_executadas": 2,
-     "sem_retorno": 1,
-     "aderencia": 63.63636363636363
+     "nao_executadas": 3,
+     "aderencia": 70.0
     },
     {
      "equipe": "EQ 13",
@@ -1854,9 +1830,8 @@
      "programadas": 13,
      "executadas": 7,
      "parciais": 0,
-     "nao_executadas": 2,
-     "sem_retorno": 2,
-     "aderencia": 53.84615384615385
+     "nao_executadas": 4,
+     "aderencia": 63.63636363636363
     },
     {
      "equipe": "EQ 14",
@@ -1864,9 +1839,8 @@
      "programadas": 12,
      "executadas": 8,
      "parciais": 1,
-     "nao_executadas": 0,
-     "sem_retorno": 1,
-     "aderencia": 66.66666666666666
+     "nao_executadas": 1,
+     "aderencia": 80.0
     },
     {
      "equipe": "EQ 15",
@@ -1874,9 +1848,8 @@
      "programadas": 12,
      "executadas": 7,
      "parciais": 2,
-     "nao_executadas": 1,
-     "sem_retorno": 1,
-     "aderencia": 58.333333333333336
+     "nao_executadas": 2,
+     "aderencia": 63.63636363636363
     },
     {
      "equipe": "EQ 16",
@@ -1884,9 +1857,8 @@
      "programadas": 12,
      "executadas": 8,
      "parciais": 1,
-     "nao_executadas": 1,
-     "sem_retorno": 1,
-     "aderencia": 66.66666666666666
+     "nao_executadas": 2,
+     "aderencia": 72.72727272727273
     },
     {
      "equipe": "EQ 17",
@@ -1895,8 +1867,7 @@
      "executadas": 6,
      "parciais": 0,
      "nao_executadas": 2,
-     "sem_retorno": 0,
-     "aderencia": 60.0
+     "aderencia": 75.0
     },
     {
      "equipe": "EQ 18",
@@ -1905,8 +1876,7 @@
      "executadas": 6,
      "parciais": 0,
      "nao_executadas": 2,
-     "sem_retorno": 0,
-     "aderencia": 66.66666666666666
+     "aderencia": 75.0
     },
     {
      "equipe": "EQ 19",
@@ -1914,9 +1884,8 @@
      "programadas": 12,
      "executadas": 7,
      "parciais": 1,
-     "nao_executadas": 1,
-     "sem_retorno": 2,
-     "aderencia": 58.333333333333336
+     "nao_executadas": 3,
+     "aderencia": 63.63636363636363
     },
     {
      "equipe": "EQ 20",
@@ -1925,8 +1894,7 @@
      "executadas": 7,
      "parciais": 0,
      "nao_executadas": 1,
-     "sem_retorno": 0,
-     "aderencia": 77.77777777777779
+     "aderencia": 87.5
     },
     {
      "equipe": "EQ 21",
@@ -1935,8 +1903,7 @@
      "executadas": 6,
      "parciais": 0,
      "nao_executadas": 2,
-     "sem_retorno": 0,
-     "aderencia": 66.66666666666666
+     "aderencia": 75.0
     },
     {
      "equipe": "EQ 22",
@@ -1944,9 +1911,8 @@
      "programadas": 11,
      "executadas": 8,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 1,
-     "aderencia": 72.72727272727273
+     "nao_executadas": 1,
+     "aderencia": 88.88888888888889
     },
     {
      "equipe": "EQ 23",
@@ -1955,8 +1921,7 @@
      "executadas": 7,
      "parciais": 0,
      "nao_executadas": 2,
-     "sem_retorno": 0,
-     "aderencia": 70.0
+     "aderencia": 77.77777777777779
     },
     {
      "equipe": "EQ 24",
@@ -1964,18 +1929,16 @@
      "programadas": 11,
      "executadas": 5,
      "parciais": 1,
-     "nao_executadas": 2,
-     "sem_retorno": 1,
-     "aderencia": 54.54545454545454
+     "nao_executadas": 3,
+     "aderencia": 66.66666666666666
     }
    ],
    "equipes_total": {
     "programadas": 262,
     "executadas": 162,
     "parciais": 17,
-    "nao_executadas": 29,
-    "sem_retorno": 22,
-    "aderencia": 63.74045801526718
+    "nao_executadas": 51,
+    "aderencia": 72.60869565217392
    },
    "pendentes": [
     "P0658",
@@ -4440,31 +4403,31 @@
      {
       "fiscal": "F5",
       "programadas": 32,
-      "aderencia": 71.875,
+      "aderencia": 82.14285714285714,
       "pos": 1
      },
      {
       "fiscal": "F1",
       "programadas": 55,
-      "aderencia": 69.0909090909091,
+      "aderencia": 79.16666666666666,
       "pos": 2
      },
      {
       "fiscal": "F3",
       "programadas": 52,
-      "aderencia": 65.38461538461539,
+      "aderencia": 72.3404255319149,
       "pos": 3
      },
      {
       "fiscal": "F4",
       "programadas": 46,
-      "aderencia": 60.86956521739131,
+      "aderencia": 68.29268292682927,
       "pos": 4
      },
      {
       "fiscal": "F2",
       "programadas": 66,
-      "aderencia": 57.57575757575758,
+      "aderencia": 66.66666666666666,
       "pos": 5
      }
     ],
@@ -4473,174 +4436,174 @@
       "equipe": "EQ 10",
       "fiscal": "F5",
       "programadas": 11,
-      "aderencia": 81.81818181818183,
+      "aderencia": 100.0,
       "pos": 1
      },
      {
       "equipe": "EQ 11",
       "fiscal": "F1",
       "programadas": 10,
-      "aderencia": 80.0,
-      "pos": 2
-     },
-     {
-      "equipe": "EQ 20",
-      "fiscal": "F5",
-      "programadas": 9,
-      "aderencia": 77.77777777777779,
-      "pos": 3
+      "aderencia": 100.0,
+      "pos": 1
      },
      {
       "equipe": "EQ 22",
       "fiscal": "F2",
       "programadas": 11,
-      "aderencia": 72.72727272727273,
+      "aderencia": 88.88888888888889,
+      "pos": 3
+     },
+     {
+      "equipe": "EQ 20",
+      "fiscal": "F5",
+      "programadas": 9,
+      "aderencia": 87.5,
       "pos": 4
-     },
-     {
-      "equipe": "EQ 03",
-      "fiscal": "F3",
-      "programadas": 10,
-      "aderencia": 70.0,
-      "pos": 5
-     },
-     {
-      "equipe": "EQ 08",
-      "fiscal": "F3",
-      "programadas": 10,
-      "aderencia": 70.0,
-      "pos": 5
-     },
-     {
-      "equipe": "EQ 23",
-      "fiscal": "F3",
-      "programadas": 10,
-      "aderencia": 70.0,
-      "pos": 5
-     },
-     {
-      "equipe": "EQ 01",
-      "fiscal": "F1",
-      "programadas": 13,
-      "aderencia": 69.23076923076923,
-      "pos": 8
      },
      {
       "equipe": "EQ 14",
       "fiscal": "F4",
       "programadas": 12,
-      "aderencia": 66.66666666666666,
+      "aderencia": 80.0,
+      "pos": 5
+     },
+     {
+      "equipe": "EQ 06",
+      "fiscal": "F1",
+      "programadas": 11,
+      "aderencia": 77.77777777777779,
+      "pos": 6
+     },
+     {
+      "equipe": "EQ 03",
+      "fiscal": "F3",
+      "programadas": 10,
+      "aderencia": 77.77777777777779,
+      "pos": 6
+     },
+     {
+      "equipe": "EQ 23",
+      "fiscal": "F3",
+      "programadas": 10,
+      "aderencia": 77.77777777777779,
+      "pos": 6
+     },
+     {
+      "equipe": "EQ 01",
+      "fiscal": "F1",
+      "programadas": 13,
+      "aderencia": 75.0,
       "pos": 9
      },
      {
-      "equipe": "EQ 16",
-      "fiscal": "F1",
-      "programadas": 12,
-      "aderencia": 66.66666666666666,
+      "equipe": "EQ 17",
+      "fiscal": "F2",
+      "programadas": 10,
+      "aderencia": 75.0,
       "pos": 9
      },
      {
       "equipe": "EQ 18",
       "fiscal": "F3",
       "programadas": 9,
-      "aderencia": 66.66666666666666,
+      "aderencia": 75.0,
       "pos": 9
      },
      {
       "equipe": "EQ 21",
       "fiscal": "F1",
       "programadas": 9,
-      "aderencia": 66.66666666666666,
+      "aderencia": 75.0,
       "pos": 9
      },
      {
-      "equipe": "EQ 06",
+      "equipe": "EQ 16",
       "fiscal": "F1",
-      "programadas": 11,
-      "aderencia": 63.63636363636363,
+      "programadas": 12,
+      "aderencia": 72.72727272727273,
       "pos": 13
+     },
+     {
+      "equipe": "EQ 04",
+      "fiscal": "F4",
+      "programadas": 12,
+      "aderencia": 70.0,
+      "pos": 14
      },
      {
       "equipe": "EQ 12",
       "fiscal": "F2",
       "programadas": 11,
+      "aderencia": 70.0,
+      "pos": 14
+     },
+     {
+      "equipe": "EQ 08",
+      "fiscal": "F3",
+      "programadas": 10,
+      "aderencia": 70.0,
+      "pos": 14
+     },
+     {
+      "equipe": "EQ 24",
+      "fiscal": "sem",
+      "programadas": 11,
+      "aderencia": 66.66666666666666,
+      "pos": 17
+     },
+     {
+      "equipe": "EQ 13",
+      "fiscal": "F3",
+      "programadas": 13,
       "aderencia": 63.63636363636363,
-      "pos": 13
+      "pos": 18
+     },
+     {
+      "equipe": "EQ 07",
+      "fiscal": "F2",
+      "programadas": 12,
+      "aderencia": 63.63636363636363,
+      "pos": 18
+     },
+     {
+      "equipe": "EQ 15",
+      "fiscal": "F5",
+      "programadas": 12,
+      "aderencia": 63.63636363636363,
+      "pos": 18
+     },
+     {
+      "equipe": "EQ 19",
+      "fiscal": "F4",
+      "programadas": 12,
+      "aderencia": 63.63636363636363,
+      "pos": 18
      },
      {
       "equipe": "EQ 09",
       "fiscal": "F4",
       "programadas": 10,
       "aderencia": 60.0,
-      "pos": 15
-     },
-     {
-      "equipe": "EQ 17",
-      "fiscal": "F2",
-      "programadas": 10,
-      "aderencia": 60.0,
-      "pos": 15
-     },
-     {
-      "equipe": "EQ 04",
-      "fiscal": "F4",
-      "programadas": 12,
-      "aderencia": 58.333333333333336,
-      "pos": 17
-     },
-     {
-      "equipe": "EQ 07",
-      "fiscal": "F2",
-      "programadas": 12,
-      "aderencia": 58.333333333333336,
-      "pos": 17
-     },
-     {
-      "equipe": "EQ 15",
-      "fiscal": "F5",
-      "programadas": 12,
-      "aderencia": 58.333333333333336,
-      "pos": 17
-     },
-     {
-      "equipe": "EQ 19",
-      "fiscal": "F4",
-      "programadas": 12,
-      "aderencia": 58.333333333333336,
-      "pos": 17
-     },
-     {
-      "equipe": "EQ 24",
-      "fiscal": "sem",
-      "programadas": 11,
-      "aderencia": 54.54545454545454,
-      "pos": 21
-     },
-     {
-      "equipe": "EQ 13",
-      "fiscal": "F3",
-      "programadas": 13,
-      "aderencia": 53.84615384615385,
       "pos": 22
      },
      {
       "equipe": "EQ 02",
       "fiscal": "F2",
       "programadas": 10,
-      "aderencia": 50.0,
+      "aderencia": 55.55555555555556,
       "pos": 23
      },
      {
       "equipe": "EQ 05",
       "fiscal": "F2",
       "programadas": 12,
-      "aderencia": 41.66666666666667,
+      "aderencia": 50.0,
       "pos": 24
      }
     ],
     "sem_fiscal": {
      "programadas": 11,
-     "aderencia": 54.54545454545454
+     "aderencia": 66.66666666666666
     }
    },
    "fora_programacao": [
@@ -4661,25 +4624,28 @@
    },
    "anterior": {
     "inicio": "2026-12-08",
-    "fim": "2026-12-08"
+    "fim": "2026-12-08",
+    "dias": [
+     "2026-12-08"
+    ]
    },
    "indicadores": {
     "programadas": 38,
     "executadas": 2,
     "parciais": 3,
     "nao_executadas": 1,
-    "sem_retorno": 0,
+    "sem_justificativa": 0,
     "aguardando": 32,
     "parciais_aderentes": 0,
-    "aderencia": 5.263157894736842,
+    "aderencia": 33.33333333333333,
     "cobertura": 100.0
    },
    "indicadores_anterior": {
     "programadas": 30,
     "executadas": 26,
     "parciais": 1,
-    "nao_executadas": 2,
-    "sem_retorno": 1,
+    "nao_executadas": 3,
+    "sem_justificativa": 1,
     "aguardando": 0,
     "parciais_aderentes": 0,
     "aderencia": 86.66666666666667,
@@ -4690,7 +4656,6 @@
      "executada": 2,
      "parcial": 3,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 32
     }
    },
@@ -4703,16 +4668,16 @@
    ],
    "aderencia_fiscal": [
     {
-     "fiscal": "F5",
-     "programadas": 5,
-     "aderentes": 1,
-     "aderencia": 20.0
-    },
-    {
      "fiscal": "F1",
      "programadas": 8,
      "aderentes": 1,
-     "aderencia": 12.5
+     "aderencia": 100.0
+    },
+    {
+     "fiscal": "F5",
+     "programadas": 5,
+     "aderentes": 1,
+     "aderencia": 100.0
     },
     {
      "fiscal": "F2",
@@ -4736,7 +4701,7 @@
      "fiscal": "sem",
      "programadas": 2,
      "aderentes": 0,
-     "aderencia": 0.0
+     "aderencia": null
     }
    ],
    "equipes": [
@@ -4747,8 +4712,7 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 50.0
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 02",
@@ -4757,8 +4721,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     },
     {
      "equipe": "EQ 03",
@@ -4767,8 +4730,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     },
     {
      "equipe": "EQ 04",
@@ -4777,8 +4739,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     },
     {
      "equipe": "EQ 05",
@@ -4787,8 +4748,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     },
     {
      "equipe": "EQ 06",
@@ -4797,8 +4757,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     },
     {
      "equipe": "EQ 07",
@@ -4807,7 +4766,6 @@
      "executadas": 0,
      "parciais": 1,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 0.0
     },
     {
@@ -4817,7 +4775,6 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 1,
-     "sem_retorno": 0,
      "aderencia": 0.0
     },
     {
@@ -4827,7 +4784,6 @@
      "executadas": 0,
      "parciais": 1,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 0.0
     },
     {
@@ -4837,8 +4793,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     },
     {
      "equipe": "EQ 11",
@@ -4847,8 +4802,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     },
     {
      "equipe": "EQ 12",
@@ -4857,8 +4811,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     },
     {
      "equipe": "EQ 13",
@@ -4867,8 +4820,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     },
     {
      "equipe": "EQ 14",
@@ -4877,8 +4829,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     },
     {
      "equipe": "EQ 15",
@@ -4887,8 +4838,7 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 50.0
+     "aderencia": 100.0
     },
     {
      "equipe": "EQ 16",
@@ -4897,8 +4847,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     },
     {
      "equipe": "EQ 17",
@@ -4907,8 +4856,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     },
     {
      "equipe": "EQ 18",
@@ -4917,8 +4865,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     },
     {
      "equipe": "EQ 19",
@@ -4927,7 +4874,6 @@
      "executadas": 0,
      "parciais": 1,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 0.0
     },
     {
@@ -4937,8 +4883,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     },
     {
      "equipe": "EQ 21",
@@ -4947,8 +4892,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     },
     {
      "equipe": "EQ 22",
@@ -4957,8 +4901,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     },
     {
      "equipe": "EQ 23",
@@ -4967,8 +4910,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     },
     {
      "equipe": "EQ 24",
@@ -4977,8 +4919,7 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
-     "aderencia": 0.0
+     "aderencia": null
     }
    ],
    "equipes_total": {
@@ -4986,8 +4927,7 @@
     "executadas": 2,
     "parciais": 3,
     "nao_executadas": 1,
-    "sem_retorno": 0,
-    "aderencia": 5.263157894736842
+    "aderencia": 33.33333333333333
    },
    "pendentes": [
     "P0658"
@@ -5377,16 +5317,16 @@
    "ranking": {
     "fiscais": [
      {
-      "fiscal": "F5",
-      "programadas": 5,
-      "aderencia": 20.0,
+      "fiscal": "F1",
+      "programadas": 8,
+      "aderencia": 100.0,
       "pos": 1
      },
      {
-      "fiscal": "F1",
-      "programadas": 8,
-      "aderencia": 12.5,
-      "pos": 2
+      "fiscal": "F5",
+      "programadas": 5,
+      "aderencia": 100.0,
+      "pos": 1
      },
      {
       "fiscal": "F2",
@@ -5412,36 +5352,15 @@
       "equipe": "EQ 01",
       "fiscal": "F1",
       "programadas": 2,
-      "aderencia": 50.0,
+      "aderencia": 100.0,
       "pos": 1
      },
      {
       "equipe": "EQ 15",
       "fiscal": "F5",
       "programadas": 2,
-      "aderencia": 50.0,
+      "aderencia": 100.0,
       "pos": 1
-     },
-     {
-      "equipe": "EQ 04",
-      "fiscal": "F4",
-      "programadas": 2,
-      "aderencia": 0.0,
-      "pos": 3
-     },
-     {
-      "equipe": "EQ 05",
-      "fiscal": "F2",
-      "programadas": 2,
-      "aderencia": 0.0,
-      "pos": 3
-     },
-     {
-      "equipe": "EQ 06",
-      "fiscal": "F1",
-      "programadas": 2,
-      "aderencia": 0.0,
-      "pos": 3
      },
      {
       "equipe": "EQ 07",
@@ -5451,72 +5370,9 @@
       "pos": 3
      },
      {
-      "equipe": "EQ 10",
-      "fiscal": "F5",
-      "programadas": 2,
-      "aderencia": 0.0,
-      "pos": 3
-     },
-     {
-      "equipe": "EQ 11",
-      "fiscal": "F1",
-      "programadas": 2,
-      "aderencia": 0.0,
-      "pos": 3
-     },
-     {
-      "equipe": "EQ 13",
-      "fiscal": "F3",
-      "programadas": 2,
-      "aderencia": 0.0,
-      "pos": 3
-     },
-     {
-      "equipe": "EQ 14",
-      "fiscal": "F4",
-      "programadas": 2,
-      "aderencia": 0.0,
-      "pos": 3
-     },
-     {
-      "equipe": "EQ 17",
-      "fiscal": "F2",
-      "programadas": 2,
-      "aderencia": 0.0,
-      "pos": 3
-     },
-     {
       "equipe": "EQ 19",
       "fiscal": "F4",
       "programadas": 2,
-      "aderencia": 0.0,
-      "pos": 3
-     },
-     {
-      "equipe": "EQ 22",
-      "fiscal": "F2",
-      "programadas": 2,
-      "aderencia": 0.0,
-      "pos": 3
-     },
-     {
-      "equipe": "EQ 24",
-      "fiscal": "sem",
-      "programadas": 2,
-      "aderencia": 0.0,
-      "pos": 3
-     },
-     {
-      "equipe": "EQ 02",
-      "fiscal": "F2",
-      "programadas": 1,
-      "aderencia": 0.0,
-      "pos": 3
-     },
-     {
-      "equipe": "EQ 03",
-      "fiscal": "F3",
-      "programadas": 1,
       "aderencia": 0.0,
       "pos": 3
      },
@@ -5535,51 +5391,135 @@
       "pos": 3
      },
      {
+      "equipe": "EQ 04",
+      "fiscal": "F4",
+      "programadas": 2,
+      "aderencia": null,
+      "pos": null
+     },
+     {
+      "equipe": "EQ 05",
+      "fiscal": "F2",
+      "programadas": 2,
+      "aderencia": null,
+      "pos": null
+     },
+     {
+      "equipe": "EQ 06",
+      "fiscal": "F1",
+      "programadas": 2,
+      "aderencia": null,
+      "pos": null
+     },
+     {
+      "equipe": "EQ 10",
+      "fiscal": "F5",
+      "programadas": 2,
+      "aderencia": null,
+      "pos": null
+     },
+     {
+      "equipe": "EQ 11",
+      "fiscal": "F1",
+      "programadas": 2,
+      "aderencia": null,
+      "pos": null
+     },
+     {
+      "equipe": "EQ 13",
+      "fiscal": "F3",
+      "programadas": 2,
+      "aderencia": null,
+      "pos": null
+     },
+     {
+      "equipe": "EQ 14",
+      "fiscal": "F4",
+      "programadas": 2,
+      "aderencia": null,
+      "pos": null
+     },
+     {
+      "equipe": "EQ 17",
+      "fiscal": "F2",
+      "programadas": 2,
+      "aderencia": null,
+      "pos": null
+     },
+     {
+      "equipe": "EQ 22",
+      "fiscal": "F2",
+      "programadas": 2,
+      "aderencia": null,
+      "pos": null
+     },
+     {
+      "equipe": "EQ 24",
+      "fiscal": "sem",
+      "programadas": 2,
+      "aderencia": null,
+      "pos": null
+     },
+     {
+      "equipe": "EQ 02",
+      "fiscal": "F2",
+      "programadas": 1,
+      "aderencia": null,
+      "pos": null
+     },
+     {
+      "equipe": "EQ 03",
+      "fiscal": "F3",
+      "programadas": 1,
+      "aderencia": null,
+      "pos": null
+     },
+     {
       "equipe": "EQ 12",
       "fiscal": "F2",
       "programadas": 1,
-      "aderencia": 0.0,
-      "pos": 3
+      "aderencia": null,
+      "pos": null
      },
      {
       "equipe": "EQ 16",
       "fiscal": "F1",
       "programadas": 1,
-      "aderencia": 0.0,
-      "pos": 3
+      "aderencia": null,
+      "pos": null
      },
      {
       "equipe": "EQ 18",
       "fiscal": "F3",
       "programadas": 1,
-      "aderencia": 0.0,
-      "pos": 3
+      "aderencia": null,
+      "pos": null
      },
      {
       "equipe": "EQ 20",
       "fiscal": "F5",
       "programadas": 1,
-      "aderencia": 0.0,
-      "pos": 3
+      "aderencia": null,
+      "pos": null
      },
      {
       "equipe": "EQ 21",
       "fiscal": "F1",
       "programadas": 1,
-      "aderencia": 0.0,
-      "pos": 3
+      "aderencia": null,
+      "pos": null
      },
      {
       "equipe": "EQ 23",
       "fiscal": "F3",
       "programadas": 1,
-      "aderencia": 0.0,
-      "pos": 3
+      "aderencia": null,
+      "pos": null
      }
     ],
     "sem_fiscal": {
      "programadas": 2,
-     "aderencia": 0.0
+     "aderencia": null
     }
    },
    "fora_programacao": []
@@ -5596,14 +5536,17 @@
    },
    "anterior": {
     "inicio": "2026-12-07",
-    "fim": "2026-12-07"
+    "fim": "2026-12-07",
+    "dias": [
+     "2026-12-07"
+    ]
    },
    "indicadores": {
     "programadas": 30,
     "executadas": 26,
     "parciais": 1,
-    "nao_executadas": 2,
-    "sem_retorno": 1,
+    "nao_executadas": 3,
+    "sem_justificativa": 1,
     "aguardando": 0,
     "parciais_aderentes": 0,
     "aderencia": 86.66666666666667,
@@ -5613,8 +5556,8 @@
     "programadas": 30,
     "executadas": 21,
     "parciais": 4,
-    "nao_executadas": 4,
-    "sem_retorno": 1,
+    "nao_executadas": 5,
+    "sem_justificativa": 1,
     "aguardando": 0,
     "parciais_aderentes": 0,
     "aderencia": 70.0,
@@ -5624,8 +5567,7 @@
     "2026-12-08": {
      "executada": 26,
      "parcial": 1,
-     "nao_executada": 2,
-     "sem_retorno": 1,
+     "nao_executada": 3,
      "aguardando": 0
     }
    },
@@ -5633,7 +5575,12 @@
     {
      "motivo_id": 1,
      "qtd": 2,
-     "pct": 100.0
+     "pct": 66.66666666666666
+    },
+    {
+     "motivo_id": "sj",
+     "qtd": 1,
+     "pct": 33.33333333333333
     }
    ],
    "aderencia_fiscal": [
@@ -5682,7 +5629,6 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 1,
-     "sem_retorno": 0,
      "aderencia": 50.0
     },
     {
@@ -5692,7 +5638,6 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5702,7 +5647,6 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5712,7 +5656,6 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5722,7 +5665,6 @@
      "executadas": 2,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5732,7 +5674,6 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5742,7 +5683,6 @@
      "executadas": 1,
      "parciais": 1,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 50.0
     },
     {
@@ -5752,7 +5692,6 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5762,7 +5701,6 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5772,7 +5710,6 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5782,7 +5719,6 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5791,8 +5727,7 @@
      "programadas": 1,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 1,
+     "nao_executadas": 1,
      "aderencia": 0.0
     },
     {
@@ -5802,7 +5737,6 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5812,7 +5746,6 @@
      "executadas": 2,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5822,7 +5755,6 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5832,7 +5764,6 @@
      "executadas": 2,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5842,7 +5773,6 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5852,7 +5782,6 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 1,
-     "sem_retorno": 0,
      "aderencia": 0.0
     },
     {
@@ -5862,7 +5791,6 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5872,7 +5800,6 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5882,7 +5809,6 @@
      "executadas": 2,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5892,7 +5818,6 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5902,7 +5827,6 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -5912,7 +5836,6 @@
      "executadas": 1,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     }
    ],
@@ -5920,8 +5843,7 @@
     "programadas": 30,
     "executadas": 26,
     "parciais": 1,
-    "nao_executadas": 2,
-    "sem_retorno": 1,
+    "nao_executadas": 3,
     "aderencia": 86.66666666666667
    },
    "pendentes": [
@@ -6456,18 +6378,19 @@
     "fim": "2026-12-09"
    },
    "anterior": {
-    "inicio": "2026-10-23",
-    "fim": "2026-11-15"
+    "inicio": null,
+    "fim": null,
+    "dias": []
    },
    "indicadores": {
     "programadas": 683,
     "executadas": 453,
     "parciais": 55,
-    "nao_executadas": 98,
-    "sem_retorno": 45,
+    "nao_executadas": 143,
+    "sem_justificativa": 45,
     "aguardando": 32,
     "parciais_aderentes": 31,
-    "aderencia": 70.86383601756955,
+    "aderencia": 74.34715821812597,
     "cobertura": 93.41142020497803
    },
    "indicadores_anterior": {
@@ -6475,7 +6398,7 @@
     "executadas": 0,
     "parciais": 0,
     "nao_executadas": 0,
-    "sem_retorno": 0,
+    "sem_justificativa": 0,
     "aguardando": 0,
     "parciais_aderentes": 0,
     "aderencia": null,
@@ -6485,222 +6408,203 @@
     "2026-11-16": {
      "executada": 22,
      "parcial": 6,
-     "nao_executada": 3,
-     "sem_retorno": 2,
+     "nao_executada": 5,
      "aguardando": 0
     },
     "2026-11-17": {
      "executada": 21,
      "parcial": 4,
-     "nao_executada": 6,
-     "sem_retorno": 1,
+     "nao_executada": 7,
      "aguardando": 0
     },
     "2026-11-18": {
      "executada": 23,
      "parcial": 2,
      "nao_executada": 5,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-19": {
      "executada": 28,
      "parcial": 3,
-     "nao_executada": 4,
-     "sem_retorno": 1,
+     "nao_executada": 5,
      "aguardando": 0
     },
     "2026-11-20": {
      "executada": 21,
      "parcial": 3,
      "nao_executada": 5,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-21": {
      "executada": 24,
      "parcial": 1,
-     "nao_executada": 4,
-     "sem_retorno": 1,
+     "nao_executada": 5,
      "aguardando": 0
     },
     "2026-11-22": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-23": {
      "executada": 19,
      "parcial": 2,
      "nao_executada": 8,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-24": {
      "executada": 23,
      "parcial": 4,
-     "nao_executada": 7,
-     "sem_retorno": 1,
+     "nao_executada": 8,
      "aguardando": 0
     },
     "2026-11-25": {
      "executada": 19,
      "parcial": 2,
-     "nao_executada": 8,
-     "sem_retorno": 2,
+     "nao_executada": 10,
      "aguardando": 0
     },
     "2026-11-26": {
      "executada": 23,
      "parcial": 1,
-     "nao_executada": 7,
-     "sem_retorno": 4,
+     "nao_executada": 11,
      "aguardando": 0
     },
     "2026-11-27": {
      "executada": 16,
      "parcial": 8,
-     "nao_executada": 5,
-     "sem_retorno": 5,
+     "nao_executada": 10,
      "aguardando": 0
     },
     "2026-11-28": {
      "executada": 27,
      "parcial": 1,
-     "nao_executada": 4,
-     "sem_retorno": 4,
+     "nao_executada": 8,
      "aguardando": 0
     },
     "2026-11-29": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-30": {
      "executada": 25,
      "parcial": 1,
-     "nao_executada": 3,
-     "sem_retorno": 2,
+     "nao_executada": 5,
      "aguardando": 0
     },
     "2026-12-01": {
      "executada": 21,
      "parcial": 4,
-     "nao_executada": 5,
-     "sem_retorno": 2,
+     "nao_executada": 7,
      "aguardando": 0
     },
     "2026-12-02": {
      "executada": 20,
      "parcial": 1,
-     "nao_executada": 3,
-     "sem_retorno": 5,
+     "nao_executada": 8,
      "aguardando": 0
     },
     "2026-12-03": {
      "executada": 25,
      "parcial": 0,
-     "nao_executada": 4,
-     "sem_retorno": 2,
+     "nao_executada": 6,
      "aguardando": 0
     },
     "2026-12-04": {
      "executada": 18,
      "parcial": 4,
-     "nao_executada": 6,
-     "sem_retorno": 6,
+     "nao_executada": 12,
      "aguardando": 0
     },
     "2026-12-05": {
      "executada": 29,
      "parcial": 0,
-     "nao_executada": 4,
-     "sem_retorno": 5,
+     "nao_executada": 9,
      "aguardando": 0
     },
     "2026-12-06": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-07": {
      "executada": 21,
      "parcial": 4,
-     "nao_executada": 4,
-     "sem_retorno": 1,
+     "nao_executada": 5,
      "aguardando": 0
     },
     "2026-12-08": {
      "executada": 26,
      "parcial": 1,
-     "nao_executada": 2,
-     "sem_retorno": 1,
+     "nao_executada": 3,
      "aguardando": 0
     },
     "2026-12-09": {
      "executada": 2,
      "parcial": 3,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 32
     }
    },
    "motivos": [
     {
+     "motivo_id": "sj",
+     "qtd": 45,
+     "pct": 31.46853146853147
+    },
+    {
      "motivo_id": 1,
      "qtd": 31,
-     "pct": 31.63265306122449
+     "pct": 21.678321678321677
     },
     {
      "motivo_id": 2,
      "qtd": 16,
-     "pct": 16.3265306122449
+     "pct": 11.188811188811188
     },
     {
      "motivo_id": 3,
      "qtd": 13,
-     "pct": 13.26530612244898
+     "pct": 9.090909090909092
     },
     {
      "motivo_id": 5,
      "qtd": 12,
-     "pct": 12.244897959183673
+     "pct": 8.391608391608392
     },
     {
      "motivo_id": 8,
      "qtd": 7,
-     "pct": 7.142857142857142
+     "pct": 4.895104895104895
     },
     {
      "motivo_id": 6,
      "qtd": 5,
-     "pct": 5.1020408163265305
+     "pct": 3.4965034965034967
     },
     {
      "motivo_id": 4,
      "qtd": 4,
-     "pct": 4.081632653061225
+     "pct": 2.797202797202797
     },
     {
      "motivo_id": 7,
      "qtd": 4,
-     "pct": 4.081632653061225
+     "pct": 2.797202797202797
     },
     {
      "motivo_id": 9,
      "qtd": 3,
-     "pct": 3.061224489795918
+     "pct": 2.097902097902098
     },
     {
      "motivo_id": 10,
      "qtd": 3,
-     "pct": 3.061224489795918
+     "pct": 2.097902097902098
     }
    ],
    "aderencia_fiscal": [
@@ -6708,37 +6612,37 @@
      "fiscal": "F2",
      "programadas": 152,
      "aderentes": 110,
-     "aderencia": 72.36842105263158
+     "aderencia": 76.92307692307693
     },
     {
      "fiscal": "F5",
      "programadas": 82,
      "aderentes": 59,
-     "aderencia": 71.95121951219512
+     "aderencia": 75.64102564102564
     },
     {
      "fiscal": "F4",
      "programadas": 121,
      "aderentes": 86,
-     "aderencia": 71.07438016528926
-    },
-    {
-     "fiscal": "F1",
-     "programadas": 161,
-     "aderentes": 113,
-     "aderencia": 70.1863354037267
-    },
-    {
-     "fiscal": "F3",
-     "programadas": 138,
-     "aderentes": 96,
-     "aderencia": 69.56521739130434
+     "aderencia": 74.13793103448276
     },
     {
      "fiscal": "sem",
      "programadas": 29,
      "aderentes": 20,
-     "aderencia": 68.96551724137932
+     "aderencia": 74.07407407407408
+    },
+    {
+     "fiscal": "F1",
+     "programadas": 161,
+     "aderentes": 113,
+     "aderencia": 73.37662337662337
+    },
+    {
+     "fiscal": "F3",
+     "programadas": 138,
+     "aderentes": 96,
+     "aderencia": 72.18045112781954
     }
    ],
    "equipes": [
@@ -6748,9 +6652,8 @@
      "programadas": 33,
      "executadas": 20,
      "parciais": 3,
-     "nao_executadas": 7,
-     "sem_retorno": 2,
-     "aderencia": 69.6969696969697
+     "nao_executadas": 9,
+     "aderencia": 71.875
     },
     {
      "equipe": "EQ 02",
@@ -6758,9 +6661,8 @@
      "programadas": 29,
      "executadas": 21,
      "parciais": 1,
-     "nao_executadas": 3,
-     "sem_retorno": 3,
-     "aderencia": 75.86206896551724
+     "nao_executadas": 6,
+     "aderencia": 78.57142857142857
     },
     {
      "equipe": "EQ 03",
@@ -6768,9 +6670,8 @@
      "programadas": 26,
      "executadas": 19,
      "parciais": 4,
-     "nao_executadas": 1,
-     "sem_retorno": 1,
-     "aderencia": 80.76923076923077
+     "nao_executadas": 2,
+     "aderencia": 84.0
     },
     {
      "equipe": "EQ 04",
@@ -6778,9 +6679,8 @@
      "programadas": 31,
      "executadas": 21,
      "parciais": 3,
-     "nao_executadas": 2,
-     "sem_retorno": 3,
-     "aderencia": 74.19354838709677
+     "nao_executadas": 5,
+     "aderencia": 79.3103448275862
     },
     {
      "equipe": "EQ 05",
@@ -6788,8 +6688,7 @@
      "programadas": 14,
      "executadas": 11,
      "parciais": 0,
-     "nao_executadas": 2,
-     "sem_retorno": 1,
+     "nao_executadas": 3,
      "aderencia": 78.57142857142857
     },
     {
@@ -6798,9 +6697,8 @@
      "programadas": 13,
      "executadas": 5,
      "parciais": 3,
-     "nao_executadas": 2,
-     "sem_retorno": 1,
-     "aderencia": 46.15384615384615
+     "nao_executadas": 3,
+     "aderencia": 54.54545454545454
     },
     {
      "equipe": "EQ 06",
@@ -6809,8 +6707,7 @@
      "executadas": 15,
      "parciais": 4,
      "nao_executadas": 6,
-     "sem_retorno": 0,
-     "aderencia": 59.25925925925925
+     "aderencia": 64.0
     },
     {
      "equipe": "EQ 07",
@@ -6818,9 +6715,8 @@
      "programadas": 27,
      "executadas": 17,
      "parciais": 4,
-     "nao_executadas": 3,
-     "sem_retorno": 2,
-     "aderencia": 70.37037037037037
+     "nao_executadas": 5,
+     "aderencia": 73.07692307692307
     },
     {
      "equipe": "EQ 08",
@@ -6828,8 +6724,7 @@
      "programadas": 26,
      "executadas": 16,
      "parciais": 3,
-     "nao_executadas": 3,
-     "sem_retorno": 4,
+     "nao_executadas": 7,
      "aderencia": 69.23076923076923
     },
     {
@@ -6838,8 +6733,7 @@
      "programadas": 28,
      "executadas": 19,
      "parciais": 4,
-     "nao_executadas": 2,
-     "sem_retorno": 3,
+     "nao_executadas": 5,
      "aderencia": 71.42857142857143
     },
     {
@@ -6849,8 +6743,7 @@
      "executadas": 22,
      "parciais": 1,
      "nao_executadas": 2,
-     "sem_retorno": 0,
-     "aderencia": 85.18518518518519
+     "aderencia": 92.0
     },
     {
      "equipe": "EQ 11",
@@ -6858,9 +6751,8 @@
      "programadas": 25,
      "executadas": 18,
      "parciais": 2,
-     "nao_executadas": 0,
-     "sem_retorno": 3,
-     "aderencia": 76.0
+     "nao_executadas": 3,
+     "aderencia": 82.6086956521739
     },
     {
      "equipe": "EQ 12",
@@ -6868,9 +6760,8 @@
      "programadas": 30,
      "executadas": 24,
      "parciais": 1,
-     "nao_executadas": 3,
-     "sem_retorno": 1,
-     "aderencia": 83.33333333333334
+     "nao_executadas": 4,
+     "aderencia": 86.20689655172413
     },
     {
      "equipe": "EQ 13",
@@ -6878,9 +6769,8 @@
      "programadas": 31,
      "executadas": 19,
      "parciais": 1,
-     "nao_executadas": 7,
-     "sem_retorno": 2,
-     "aderencia": 64.51612903225806
+     "nao_executadas": 9,
+     "aderencia": 68.96551724137932
     },
     {
      "equipe": "EQ 14",
@@ -6888,9 +6778,8 @@
      "programadas": 30,
      "executadas": 20,
      "parciais": 2,
-     "nao_executadas": 4,
-     "sem_retorno": 2,
-     "aderencia": 70.0
+     "nao_executadas": 6,
+     "aderencia": 75.0
     },
     {
      "equipe": "EQ 15",
@@ -6898,9 +6787,8 @@
      "programadas": 28,
      "executadas": 14,
      "parciais": 4,
-     "nao_executadas": 8,
-     "sem_retorno": 1,
-     "aderencia": 50.0
+     "nao_executadas": 9,
+     "aderencia": 51.85185185185185
     },
     {
      "equipe": "EQ 16",
@@ -6908,9 +6796,8 @@
      "programadas": 33,
      "executadas": 24,
      "parciais": 1,
-     "nao_executadas": 5,
-     "sem_retorno": 2,
-     "aderencia": 72.72727272727273
+     "nao_executadas": 7,
+     "aderencia": 75.0
     },
     {
      "equipe": "EQ 17",
@@ -6918,9 +6805,8 @@
      "programadas": 26,
      "executadas": 16,
      "parciais": 2,
-     "nao_executadas": 5,
-     "sem_retorno": 1,
-     "aderencia": 69.23076923076923
+     "nao_executadas": 6,
+     "aderencia": 75.0
     },
     {
      "equipe": "EQ 18",
@@ -6928,9 +6814,8 @@
      "programadas": 26,
      "executadas": 14,
      "parciais": 2,
-     "nao_executadas": 8,
-     "sem_retorno": 1,
-     "aderencia": 57.692307692307686
+     "nao_executadas": 9,
+     "aderencia": 60.0
     },
     {
      "equipe": "EQ 19",
@@ -6938,9 +6823,8 @@
      "programadas": 32,
      "executadas": 20,
      "parciais": 3,
-     "nao_executadas": 5,
-     "sem_retorno": 3,
-     "aderencia": 68.75
+     "nao_executadas": 8,
+     "aderencia": 70.96774193548387
     },
     {
      "equipe": "EQ 20",
@@ -6948,9 +6832,8 @@
      "programadas": 27,
      "executadas": 22,
      "parciais": 0,
-     "nao_executadas": 2,
-     "sem_retorno": 2,
-     "aderencia": 81.48148148148148
+     "nao_executadas": 4,
+     "aderencia": 84.61538461538461
     },
     {
      "equipe": "EQ 21",
@@ -6958,9 +6841,8 @@
      "programadas": 29,
      "executadas": 18,
      "parciais": 2,
-     "nao_executadas": 5,
-     "sem_retorno": 3,
-     "aderencia": 68.96551724137932
+     "nao_executadas": 8,
+     "aderencia": 71.42857142857143
     },
     {
      "equipe": "EQ 22",
@@ -6968,9 +6850,8 @@
      "programadas": 27,
      "executadas": 19,
      "parciais": 1,
-     "nao_executadas": 3,
-     "sem_retorno": 2,
-     "aderencia": 74.07407407407408
+     "nao_executadas": 5,
+     "aderencia": 80.0
     },
     {
      "equipe": "EQ 23",
@@ -6978,9 +6859,8 @@
      "programadas": 29,
      "executadas": 21,
      "parciais": 1,
-     "nao_executadas": 5,
-     "sem_retorno": 1,
-     "aderencia": 75.86206896551724
+     "nao_executadas": 6,
+     "aderencia": 78.57142857142857
     },
     {
      "equipe": "EQ 24",
@@ -6988,18 +6868,16 @@
      "programadas": 29,
      "executadas": 18,
      "parciais": 3,
-     "nao_executadas": 5,
-     "sem_retorno": 1,
-     "aderencia": 68.96551724137932
+     "nao_executadas": 6,
+     "aderencia": 74.07407407407408
     }
    ],
    "equipes_total": {
     "programadas": 683,
     "executadas": 453,
     "parciais": 55,
-    "nao_executadas": 98,
-    "sem_retorno": 45,
-    "aderencia": 70.86383601756955
+    "nao_executadas": 143,
+    "aderencia": 74.34715821812597
    },
    "pendentes": [
     "P0658",
@@ -12624,31 +12502,31 @@
      {
       "fiscal": "F2",
       "programadas": 152,
-      "aderencia": 72.36842105263158,
+      "aderencia": 76.92307692307693,
       "pos": 1
      },
      {
       "fiscal": "F5",
       "programadas": 82,
-      "aderencia": 71.95121951219512,
+      "aderencia": 75.64102564102564,
       "pos": 2
      },
      {
       "fiscal": "F4",
       "programadas": 121,
-      "aderencia": 71.07438016528926,
+      "aderencia": 74.13793103448276,
       "pos": 3
      },
      {
       "fiscal": "F1",
       "programadas": 161,
-      "aderencia": 70.1863354037267,
+      "aderencia": 73.37662337662337,
       "pos": 4
      },
      {
       "fiscal": "F3",
       "programadas": 138,
-      "aderencia": 69.56521739130434,
+      "aderencia": 72.18045112781954,
       "pos": 5
      }
     ],
@@ -12657,181 +12535,181 @@
       "equipe": "EQ 10",
       "fiscal": "F5",
       "programadas": 27,
-      "aderencia": 85.18518518518519,
+      "aderencia": 92.0,
       "pos": 1
      },
      {
       "equipe": "EQ 12",
       "fiscal": "F2",
       "programadas": 30,
-      "aderencia": 83.33333333333334,
+      "aderencia": 86.20689655172413,
       "pos": 2
      },
      {
       "equipe": "EQ 20",
       "fiscal": "F5",
       "programadas": 27,
-      "aderencia": 81.48148148148148,
+      "aderencia": 84.61538461538461,
       "pos": 3
      },
      {
       "equipe": "EQ 03",
       "fiscal": "F3",
       "programadas": 26,
-      "aderencia": 80.76923076923077,
+      "aderencia": 84.0,
       "pos": 4
+     },
+     {
+      "equipe": "EQ 11",
+      "fiscal": "F1",
+      "programadas": 25,
+      "aderencia": 82.6086956521739,
+      "pos": 5
+     },
+     {
+      "equipe": "EQ 22",
+      "fiscal": "F2",
+      "programadas": 27,
+      "aderencia": 80.0,
+      "pos": 6
+     },
+     {
+      "equipe": "EQ 04",
+      "fiscal": "F4",
+      "programadas": 31,
+      "aderencia": 79.3103448275862,
+      "pos": 7
+     },
+     {
+      "equipe": "EQ 02",
+      "fiscal": "F2",
+      "programadas": 29,
+      "aderencia": 78.57142857142857,
+      "pos": 8
+     },
+     {
+      "equipe": "EQ 23",
+      "fiscal": "F3",
+      "programadas": 29,
+      "aderencia": 78.57142857142857,
+      "pos": 8
      },
      {
       "equipe": "EQ 05",
       "fiscal": "F1",
       "programadas": 14,
       "aderencia": 78.57142857142857,
-      "pos": 5
-     },
-     {
-      "equipe": "EQ 11",
-      "fiscal": "F1",
-      "programadas": 25,
-      "aderencia": 76.0,
-      "pos": 6
-     },
-     {
-      "equipe": "EQ 02",
-      "fiscal": "F2",
-      "programadas": 29,
-      "aderencia": 75.86206896551724,
-      "pos": 7
-     },
-     {
-      "equipe": "EQ 23",
-      "fiscal": "F3",
-      "programadas": 29,
-      "aderencia": 75.86206896551724,
-      "pos": 7
-     },
-     {
-      "equipe": "EQ 04",
-      "fiscal": "F4",
-      "programadas": 31,
-      "aderencia": 74.19354838709677,
-      "pos": 9
-     },
-     {
-      "equipe": "EQ 22",
-      "fiscal": "F2",
-      "programadas": 27,
-      "aderencia": 74.07407407407408,
-      "pos": 10
+      "pos": 8
      },
      {
       "equipe": "EQ 16",
       "fiscal": "F1",
       "programadas": 33,
-      "aderencia": 72.72727272727273,
+      "aderencia": 75.0,
       "pos": 11
-     },
-     {
-      "equipe": "EQ 09",
-      "fiscal": "F4",
-      "programadas": 28,
-      "aderencia": 71.42857142857143,
-      "pos": 12
-     },
-     {
-      "equipe": "EQ 07",
-      "fiscal": "F2",
-      "programadas": 27,
-      "aderencia": 70.37037037037037,
-      "pos": 13
      },
      {
       "equipe": "EQ 14",
       "fiscal": "F4",
       "programadas": 30,
-      "aderencia": 70.0,
-      "pos": 14
-     },
-     {
-      "equipe": "EQ 01",
-      "fiscal": "F1",
-      "programadas": 33,
-      "aderencia": 69.6969696969697,
-      "pos": 15
-     },
-     {
-      "equipe": "EQ 08",
-      "fiscal": "F3",
-      "programadas": 26,
-      "aderencia": 69.23076923076923,
-      "pos": 16
+      "aderencia": 75.0,
+      "pos": 11
      },
      {
       "equipe": "EQ 17",
       "fiscal": "F2",
       "programadas": 26,
-      "aderencia": 69.23076923076923,
+      "aderencia": 75.0,
+      "pos": 11
+     },
+     {
+      "equipe": "EQ 24",
+      "fiscal": "sem",
+      "programadas": 29,
+      "aderencia": 74.07407407407408,
+      "pos": 14
+     },
+     {
+      "equipe": "EQ 07",
+      "fiscal": "F2",
+      "programadas": 27,
+      "aderencia": 73.07692307692307,
+      "pos": 15
+     },
+     {
+      "equipe": "EQ 01",
+      "fiscal": "F1",
+      "programadas": 33,
+      "aderencia": 71.875,
       "pos": 16
      },
      {
       "equipe": "EQ 21",
       "fiscal": "F1",
       "programadas": 29,
-      "aderencia": 68.96551724137932,
-      "pos": 18
+      "aderencia": 71.42857142857143,
+      "pos": 17
      },
      {
-      "equipe": "EQ 24",
-      "fiscal": "sem",
-      "programadas": 29,
-      "aderencia": 68.96551724137932,
-      "pos": 18
+      "equipe": "EQ 09",
+      "fiscal": "F4",
+      "programadas": 28,
+      "aderencia": 71.42857142857143,
+      "pos": 17
      },
      {
       "equipe": "EQ 19",
       "fiscal": "F4",
       "programadas": 32,
-      "aderencia": 68.75,
+      "aderencia": 70.96774193548387,
+      "pos": 19
+     },
+     {
+      "equipe": "EQ 08",
+      "fiscal": "F3",
+      "programadas": 26,
+      "aderencia": 69.23076923076923,
       "pos": 20
      },
      {
       "equipe": "EQ 13",
       "fiscal": "F3",
       "programadas": 31,
-      "aderencia": 64.51612903225806,
+      "aderencia": 68.96551724137932,
       "pos": 21
      },
      {
       "equipe": "EQ 06",
       "fiscal": "F1",
       "programadas": 27,
-      "aderencia": 59.25925925925925,
+      "aderencia": 64.0,
       "pos": 22
      },
      {
       "equipe": "EQ 18",
       "fiscal": "F3",
       "programadas": 26,
-      "aderencia": 57.692307692307686,
+      "aderencia": 60.0,
       "pos": 23
-     },
-     {
-      "equipe": "EQ 15",
-      "fiscal": "F5",
-      "programadas": 28,
-      "aderencia": 50.0,
-      "pos": 24
      },
      {
       "equipe": "EQ 05",
       "fiscal": "F2",
       "programadas": 13,
-      "aderencia": 46.15384615384615,
+      "aderencia": 54.54545454545454,
+      "pos": 24
+     },
+     {
+      "equipe": "EQ 15",
+      "fiscal": "F5",
+      "programadas": 28,
+      "aderencia": 51.85185185185185,
       "pos": 25
      }
     ],
     "sem_fiscal": {
      "programadas": 29,
-     "aderencia": 68.96551724137932
+     "aderencia": 74.07407407407408
     }
    },
    "fora_programacao": [
@@ -12853,15 +12731,16 @@
     "fim": "2026-11-22"
    },
    "anterior": {
-    "inicio": "2026-11-09",
-    "fim": "2026-11-15"
+    "inicio": null,
+    "fim": null,
+    "dias": []
    },
    "indicadores": {
     "programadas": 190,
     "executadas": 139,
     "parciais": 19,
-    "nao_executadas": 27,
-    "sem_retorno": 5,
+    "nao_executadas": 32,
+    "sem_justificativa": 5,
     "aguardando": 0,
     "parciais_aderentes": 14,
     "aderencia": 80.52631578947368,
@@ -12872,7 +12751,7 @@
     "executadas": 0,
     "parciais": 0,
     "nao_executadas": 0,
-    "sem_retorno": 0,
+    "sem_justificativa": 0,
     "aguardando": 0,
     "parciais_aderentes": 0,
     "aderencia": null,
@@ -12882,50 +12761,43 @@
     "2026-11-16": {
      "executada": 22,
      "parcial": 6,
-     "nao_executada": 3,
-     "sem_retorno": 2,
+     "nao_executada": 5,
      "aguardando": 0
     },
     "2026-11-17": {
      "executada": 21,
      "parcial": 4,
-     "nao_executada": 6,
-     "sem_retorno": 1,
+     "nao_executada": 7,
      "aguardando": 0
     },
     "2026-11-18": {
      "executada": 23,
      "parcial": 2,
      "nao_executada": 5,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-19": {
      "executada": 28,
      "parcial": 3,
-     "nao_executada": 4,
-     "sem_retorno": 1,
+     "nao_executada": 5,
      "aguardando": 0
     },
     "2026-11-20": {
      "executada": 21,
      "parcial": 3,
      "nao_executada": 5,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-21": {
      "executada": 24,
      "parcial": 1,
-     "nao_executada": 4,
-     "sem_retorno": 1,
+     "nao_executada": 5,
      "aguardando": 0
     },
     "2026-11-22": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     }
    },
@@ -12933,52 +12805,57 @@
     {
      "motivo_id": 1,
      "qtd": 9,
-     "pct": 33.33333333333333
+     "pct": 28.125
     },
     {
      "motivo_id": 3,
      "qtd": 5,
-     "pct": 18.51851851851852
+     "pct": 15.625
+    },
+    {
+     "motivo_id": "sj",
+     "qtd": 5,
+     "pct": 15.625
     },
     {
      "motivo_id": 2,
      "qtd": 3,
-     "pct": 11.11111111111111
+     "pct": 9.375
     },
     {
      "motivo_id": 5,
      "qtd": 3,
-     "pct": 11.11111111111111
+     "pct": 9.375
     },
     {
      "motivo_id": 7,
      "qtd": 2,
-     "pct": 7.4074074074074066
+     "pct": 6.25
     },
     {
      "motivo_id": 4,
      "qtd": 1,
-     "pct": 3.7037037037037033
+     "pct": 3.125
     },
     {
      "motivo_id": 6,
      "qtd": 1,
-     "pct": 3.7037037037037033
+     "pct": 3.125
     },
     {
      "motivo_id": 8,
      "qtd": 1,
-     "pct": 3.7037037037037033
+     "pct": 3.125
     },
     {
      "motivo_id": 9,
      "qtd": 1,
-     "pct": 3.7037037037037033
+     "pct": 3.125
     },
     {
      "motivo_id": 10,
      "qtd": 1,
-     "pct": 3.7037037037037033
+     "pct": 3.125
     }
    ],
    "aderencia_fiscal": [
@@ -13027,7 +12904,6 @@
      "executadas": 3,
      "parciais": 2,
      "nao_executadas": 4,
-     "sem_retorno": 0,
      "aderencia": 55.55555555555556
     },
     {
@@ -13037,7 +12913,6 @@
      "executadas": 7,
      "parciais": 1,
      "nao_executadas": 1,
-     "sem_retorno": 0,
      "aderencia": 88.88888888888889
     },
     {
@@ -13047,7 +12922,6 @@
      "executadas": 6,
      "parciais": 2,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 87.5
     },
     {
@@ -13057,7 +12931,6 @@
      "executadas": 5,
      "parciais": 1,
      "nao_executadas": 2,
-     "sem_retorno": 0,
      "aderencia": 62.5
     },
     {
@@ -13067,7 +12940,6 @@
      "executadas": 6,
      "parciais": 0,
      "nao_executadas": 1,
-     "sem_retorno": 0,
      "aderencia": 85.71428571428571
     },
     {
@@ -13077,7 +12949,6 @@
      "executadas": 5,
      "parciais": 1,
      "nao_executadas": 1,
-     "sem_retorno": 0,
      "aderencia": 85.71428571428571
     },
     {
@@ -13086,8 +12957,7 @@
      "programadas": 6,
      "executadas": 5,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 1,
+     "nao_executadas": 1,
      "aderencia": 83.33333333333334
     },
     {
@@ -13096,8 +12966,7 @@
      "programadas": 7,
      "executadas": 5,
      "parciais": 1,
-     "nao_executadas": 0,
-     "sem_retorno": 1,
+     "nao_executadas": 1,
      "aderencia": 85.71428571428571
     },
     {
@@ -13107,7 +12976,6 @@
      "executadas": 6,
      "parciais": 2,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 87.5
     },
     {
@@ -13117,7 +12985,6 @@
      "executadas": 7,
      "parciais": 0,
      "nao_executadas": 1,
-     "sem_retorno": 0,
      "aderencia": 87.5
     },
     {
@@ -13127,7 +12994,6 @@
      "executadas": 4,
      "parciais": 2,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 83.33333333333334
     },
     {
@@ -13137,7 +13003,6 @@
      "executadas": 10,
      "parciais": 0,
      "nao_executadas": 0,
-     "sem_retorno": 0,
      "aderencia": 100.0
     },
     {
@@ -13147,7 +13012,6 @@
      "executadas": 8,
      "parciais": 0,
      "nao_executadas": 1,
-     "sem_retorno": 0,
      "aderencia": 88.88888888888889
     },
     {
@@ -13156,8 +13020,7 @@
      "programadas": 7,
      "executadas": 3,
      "parciais": 1,
-     "nao_executadas": 2,
-     "sem_retorno": 1,
+     "nao_executadas": 3,
      "aderencia": 57.14285714285714
     },
     {
@@ -13167,7 +13030,6 @@
      "executadas": 3,
      "parciais": 1,
      "nao_executadas": 2,
-     "sem_retorno": 0,
      "aderencia": 50.0
     },
     {
@@ -13176,8 +13038,7 @@
      "programadas": 9,
      "executadas": 7,
      "parciais": 0,
-     "nao_executadas": 1,
-     "sem_retorno": 1,
+     "nao_executadas": 2,
      "aderencia": 77.77777777777779
     },
     {
@@ -13187,7 +13048,6 @@
      "executadas": 5,
      "parciais": 1,
      "nao_executadas": 1,
-     "sem_retorno": 0,
      "aderencia": 85.71428571428571
     },
     {
@@ -13197,7 +13057,6 @@
      "executadas": 5,
      "parciais": 0,
      "nao_executadas": 1,
-     "sem_retorno": 0,
      "aderencia": 83.33333333333334
     },
     {
@@ -13207,7 +13066,6 @@
      "executadas": 8,
      "parciais": 0,
      "nao_executadas": 2,
-     "sem_retorno": 0,
      "aderencia": 80.0
     },
     {
@@ -13217,7 +13075,6 @@
      "executadas": 8,
      "parciais": 0,
      "nao_executadas": 1,
-     "sem_retorno": 0,
      "aderencia": 88.88888888888889
     },
     {
@@ -13227,7 +13084,6 @@
      "executadas": 5,
      "parciais": 1,
      "nao_executadas": 2,
-     "sem_retorno": 0,
      "aderencia": 75.0
     },
     {
@@ -13237,7 +13093,6 @@
      "executadas": 5,
      "parciais": 1,
      "nao_executadas": 2,
-     "sem_retorno": 0,
      "aderencia": 75.0
     },
     {
@@ -13246,8 +13101,7 @@
      "programadas": 10,
      "executadas": 7,
      "parciais": 1,
-     "nao_executadas": 1,
-     "sem_retorno": 1,
+     "nao_executadas": 2,
      "aderencia": 80.0
     },
     {
@@ -13257,7 +13111,6 @@
      "executadas": 6,
      "parciais": 1,
      "nao_executadas": 1,
-     "sem_retorno": 0,
      "aderencia": 87.5
     }
    ],
@@ -13265,8 +13118,7 @@
     "programadas": 190,
     "executadas": 139,
     "parciais": 19,
-    "nao_executadas": 27,
-    "sem_retorno": 5,
+    "nao_executadas": 32,
     "aderencia": 80.52631578947368
    },
    "pendentes": [
@@ -15122,18 +14974,19 @@
     "fim": "2026-12-09"
    },
    "anterior": {
-    "inicio": "2026-10-23",
-    "fim": "2026-11-15"
+    "inicio": null,
+    "fim": null,
+    "dias": []
    },
    "indicadores": {
     "programadas": 152,
     "executadas": 102,
     "parciais": 12,
-    "nao_executadas": 19,
-    "sem_retorno": 10,
+    "nao_executadas": 29,
+    "sem_justificativa": 10,
     "aguardando": 9,
     "parciais_aderentes": 8,
-    "aderencia": 72.36842105263158,
+    "aderencia": 76.92307692307693,
     "cobertura": 93.42105263157895
    },
    "indicadores_anterior": {
@@ -15141,7 +14994,7 @@
     "executadas": 0,
     "parciais": 0,
     "nao_executadas": 0,
-    "sem_retorno": 0,
+    "sem_justificativa": 0,
     "aguardando": 0,
     "parciais_aderentes": 0,
     "aderencia": null,
@@ -15151,169 +15004,145 @@
     "2026-11-16": {
      "executada": 5,
      "parcial": 1,
-     "nao_executada": 0,
-     "sem_retorno": 1,
+     "nao_executada": 1,
      "aguardando": 0
     },
     "2026-11-17": {
      "executada": 5,
      "parcial": 1,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-18": {
      "executada": 6,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-19": {
      "executada": 7,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-20": {
      "executada": 5,
      "parcial": 1,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-21": {
      "executada": 4,
      "parcial": 0,
      "nao_executada": 2,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-22": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-23": {
      "executada": 5,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-24": {
      "executada": 5,
      "parcial": 1,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-25": {
      "executada": 3,
      "parcial": 0,
-     "nao_executada": 2,
-     "sem_retorno": 1,
+     "nao_executada": 3,
      "aguardando": 0
     },
     "2026-11-26": {
      "executada": 6,
      "parcial": 0,
-     "nao_executada": 1,
-     "sem_retorno": 1,
+     "nao_executada": 2,
      "aguardando": 0
     },
     "2026-11-27": {
      "executada": 3,
      "parcial": 1,
      "nao_executada": 2,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-28": {
      "executada": 5,
      "parcial": 1,
-     "nao_executada": 0,
-     "sem_retorno": 1,
+     "nao_executada": 1,
      "aguardando": 0
     },
     "2026-11-29": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-30": {
      "executada": 7,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-01": {
      "executada": 5,
      "parcial": 2,
-     "nao_executada": 2,
-     "sem_retorno": 1,
+     "nao_executada": 3,
      "aguardando": 0
     },
     "2026-12-02": {
      "executada": 5,
      "parcial": 0,
-     "nao_executada": 0,
-     "sem_retorno": 2,
+     "nao_executada": 2,
      "aguardando": 0
     },
     "2026-12-03": {
      "executada": 7,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-04": {
      "executada": 4,
      "parcial": 2,
-     "nao_executada": 1,
-     "sem_retorno": 1,
+     "nao_executada": 2,
      "aguardando": 0
     },
     "2026-12-05": {
      "executada": 6,
      "parcial": 0,
-     "nao_executada": 2,
-     "sem_retorno": 1,
+     "nao_executada": 3,
      "aguardando": 0
     },
     "2026-12-06": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-07": {
      "executada": 3,
      "parcial": 0,
      "nao_executada": 3,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-08": {
      "executada": 6,
      "parcial": 1,
-     "nao_executada": 0,
-     "sem_retorno": 1,
+     "nao_executada": 1,
      "aguardando": 0
     },
     "2026-12-09": {
      "executada": 0,
      "parcial": 1,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 9
     }
    },
@@ -15321,27 +15150,32 @@
     {
      "motivo_id": 1,
      "qtd": 10,
-     "pct": 52.63157894736842
+     "pct": 34.48275862068966
+    },
+    {
+     "motivo_id": "sj",
+     "qtd": 10,
+     "pct": 34.48275862068966
     },
     {
      "motivo_id": 2,
      "qtd": 5,
-     "pct": 26.31578947368421
+     "pct": 17.24137931034483
     },
     {
      "motivo_id": 8,
      "qtd": 2,
-     "pct": 10.526315789473683
+     "pct": 6.896551724137931
     },
     {
      "motivo_id": 3,
      "qtd": 1,
-     "pct": 5.263157894736842
+     "pct": 3.4482758620689653
     },
     {
      "motivo_id": 5,
      "qtd": 1,
-     "pct": 5.263157894736842
+     "pct": 3.4482758620689653
     }
    ],
    "aderencia_fiscal": [
@@ -15349,7 +15183,7 @@
      "fiscal": "F2",
      "programadas": 152,
      "aderentes": 110,
-     "aderencia": 72.36842105263158
+     "aderencia": 76.92307692307693
     }
    ],
    "equipes": [
@@ -15359,9 +15193,8 @@
      "programadas": 29,
      "executadas": 21,
      "parciais": 1,
-     "nao_executadas": 3,
-     "sem_retorno": 3,
-     "aderencia": 75.86206896551724
+     "nao_executadas": 6,
+     "aderencia": 78.57142857142857
     },
     {
      "equipe": "EQ 05",
@@ -15369,9 +15202,8 @@
      "programadas": 13,
      "executadas": 5,
      "parciais": 3,
-     "nao_executadas": 2,
-     "sem_retorno": 1,
-     "aderencia": 46.15384615384615
+     "nao_executadas": 3,
+     "aderencia": 54.54545454545454
     },
     {
      "equipe": "EQ 07",
@@ -15379,9 +15211,8 @@
      "programadas": 27,
      "executadas": 17,
      "parciais": 4,
-     "nao_executadas": 3,
-     "sem_retorno": 2,
-     "aderencia": 70.37037037037037
+     "nao_executadas": 5,
+     "aderencia": 73.07692307692307
     },
     {
      "equipe": "EQ 12",
@@ -15389,9 +15220,8 @@
      "programadas": 30,
      "executadas": 24,
      "parciais": 1,
-     "nao_executadas": 3,
-     "sem_retorno": 1,
-     "aderencia": 83.33333333333334
+     "nao_executadas": 4,
+     "aderencia": 86.20689655172413
     },
     {
      "equipe": "EQ 17",
@@ -15399,9 +15229,8 @@
      "programadas": 26,
      "executadas": 16,
      "parciais": 2,
-     "nao_executadas": 5,
-     "sem_retorno": 1,
-     "aderencia": 69.23076923076923
+     "nao_executadas": 6,
+     "aderencia": 75.0
     },
     {
      "equipe": "EQ 22",
@@ -15409,18 +15238,16 @@
      "programadas": 27,
      "executadas": 19,
      "parciais": 1,
-     "nao_executadas": 3,
-     "sem_retorno": 2,
-     "aderencia": 74.07407407407408
+     "nao_executadas": 5,
+     "aderencia": 80.0
     }
    ],
    "equipes_total": {
     "programadas": 152,
     "executadas": 102,
     "parciais": 12,
-    "nao_executadas": 19,
-    "sem_retorno": 10,
-    "aderencia": 72.36842105263158
+    "nao_executadas": 29,
+    "aderencia": 76.92307692307693
    },
    "pendentes": [
     "P0630",
@@ -16915,7 +16742,7 @@
      {
       "fiscal": "F2",
       "programadas": 152,
-      "aderencia": 72.36842105263158,
+      "aderencia": 76.92307692307693,
       "pos": 1
      }
     ],
@@ -16924,42 +16751,42 @@
       "equipe": "EQ 12",
       "fiscal": "F2",
       "programadas": 30,
-      "aderencia": 83.33333333333334,
+      "aderencia": 86.20689655172413,
       "pos": 1
-     },
-     {
-      "equipe": "EQ 02",
-      "fiscal": "F2",
-      "programadas": 29,
-      "aderencia": 75.86206896551724,
-      "pos": 2
      },
      {
       "equipe": "EQ 22",
       "fiscal": "F2",
       "programadas": 27,
-      "aderencia": 74.07407407407408,
-      "pos": 3
+      "aderencia": 80.0,
+      "pos": 2
      },
      {
-      "equipe": "EQ 07",
+      "equipe": "EQ 02",
       "fiscal": "F2",
-      "programadas": 27,
-      "aderencia": 70.37037037037037,
-      "pos": 4
+      "programadas": 29,
+      "aderencia": 78.57142857142857,
+      "pos": 3
      },
      {
       "equipe": "EQ 17",
       "fiscal": "F2",
       "programadas": 26,
-      "aderencia": 69.23076923076923,
+      "aderencia": 75.0,
+      "pos": 4
+     },
+     {
+      "equipe": "EQ 07",
+      "fiscal": "F2",
+      "programadas": 27,
+      "aderencia": 73.07692307692307,
       "pos": 5
      },
      {
       "equipe": "EQ 05",
       "fiscal": "F2",
       "programadas": 13,
-      "aderencia": 46.15384615384615,
+      "aderencia": 54.54545454545454,
       "pos": 6
      }
     ],
@@ -16984,15 +16811,16 @@
     "fim": "2026-12-09"
    },
    "anterior": {
-    "inicio": "2026-10-23",
-    "fim": "2026-11-15"
+    "inicio": null,
+    "fim": null,
+    "dias": []
    },
    "indicadores": {
     "programadas": 10,
     "executadas": 0,
     "parciais": 0,
     "nao_executadas": 10,
-    "sem_retorno": 0,
+    "sem_justificativa": 0,
     "aguardando": 0,
     "parciais_aderentes": 0,
     "aderencia": 0.0,
@@ -17003,7 +16831,7 @@
     "executadas": 0,
     "parciais": 0,
     "nao_executadas": 0,
-    "sem_retorno": 0,
+    "sem_justificativa": 0,
     "aguardando": 0,
     "parciais_aderentes": 0,
     "aderencia": null,
@@ -17014,168 +16842,144 @@
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-17": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-18": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-19": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-20": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-21": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 2,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-22": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-23": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-24": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-25": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-26": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-27": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-28": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-29": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-30": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-01": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 2,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-02": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-03": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-04": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-05": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-06": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-07": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-08": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-09": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     }
    },
@@ -17202,7 +17006,6 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 3,
-     "sem_retorno": 0,
      "aderencia": 0.0
     },
     {
@@ -17212,7 +17015,6 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 3,
-     "sem_retorno": 0,
      "aderencia": 0.0
     },
     {
@@ -17222,7 +17024,6 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 2,
-     "sem_retorno": 0,
      "aderencia": 0.0
     },
     {
@@ -17232,7 +17033,6 @@
      "executadas": 0,
      "parciais": 0,
      "nao_executadas": 2,
-     "sem_retorno": 0,
      "aderencia": 0.0
     }
    ],
@@ -17241,7 +17041,6 @@
     "executadas": 0,
     "parciais": 0,
     "nao_executadas": 10,
-    "sem_retorno": 0,
     "aderencia": 0.0
    },
    "pendentes": [
@@ -17415,18 +17214,19 @@
     "fim": "2026-12-09"
    },
    "anterior": {
-    "inicio": "2026-10-23",
-    "fim": "2026-11-15"
+    "inicio": null,
+    "fim": null,
+    "dias": []
    },
    "indicadores": {
     "programadas": 29,
     "executadas": 18,
     "parciais": 3,
-    "nao_executadas": 5,
-    "sem_retorno": 1,
+    "nao_executadas": 6,
+    "sem_justificativa": 1,
     "aguardando": 2,
     "parciais_aderentes": 2,
-    "aderencia": 68.96551724137932,
+    "aderencia": 74.07407407407408,
     "cobertura": 96.55172413793103
    },
    "indicadores_anterior": {
@@ -17434,7 +17234,7 @@
     "executadas": 0,
     "parciais": 0,
     "nao_executadas": 0,
-    "sem_retorno": 0,
+    "sem_justificativa": 0,
     "aguardando": 0,
     "parciais_aderentes": 0,
     "aderencia": null,
@@ -17445,168 +17245,144 @@
      "executada": 0,
      "parcial": 1,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-17": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-18": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-19": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-20": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-21": {
      "executada": 2,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-22": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-23": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-24": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-25": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-26": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-27": {
      "executada": 1,
      "parcial": 1,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-28": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-29": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-30": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-01": {
      "executada": 1,
      "parcial": 1,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-02": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-03": {
      "executada": 2,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-04": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-05": {
      "executada": 0,
      "parcial": 0,
-     "nao_executada": 0,
-     "sem_retorno": 1,
+     "nao_executada": 1,
      "aguardando": 0
     },
     "2026-12-06": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-07": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-08": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-09": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 2
     }
    },
@@ -17614,22 +17390,27 @@
     {
      "motivo_id": 2,
      "qtd": 2,
-     "pct": 40.0
+     "pct": 33.33333333333333
     },
     {
      "motivo_id": 3,
      "qtd": 1,
-     "pct": 20.0
+     "pct": 16.666666666666664
     },
     {
      "motivo_id": 6,
      "qtd": 1,
-     "pct": 20.0
+     "pct": 16.666666666666664
     },
     {
      "motivo_id": 9,
      "qtd": 1,
-     "pct": 20.0
+     "pct": 16.666666666666664
+    },
+    {
+     "motivo_id": "sj",
+     "qtd": 1,
+     "pct": 16.666666666666664
     }
    ],
    "aderencia_fiscal": [
@@ -17637,7 +17418,7 @@
      "fiscal": "sem",
      "programadas": 29,
      "aderentes": 20,
-     "aderencia": 68.96551724137932
+     "aderencia": 74.07407407407408
     }
    ],
    "equipes": [
@@ -17647,18 +17428,16 @@
      "programadas": 29,
      "executadas": 18,
      "parciais": 3,
-     "nao_executadas": 5,
-     "sem_retorno": 1,
-     "aderencia": 68.96551724137932
+     "nao_executadas": 6,
+     "aderencia": 74.07407407407408
     }
    ],
    "equipes_total": {
     "programadas": 29,
     "executadas": 18,
     "parciais": 3,
-    "nao_executadas": 5,
-    "sem_retorno": 1,
-    "aderencia": 68.96551724137932
+    "nao_executadas": 6,
+    "aderencia": 74.07407407407408
    },
    "pendentes": [
     "P0615",
@@ -17967,13 +17746,13 @@
       "equipe": "EQ 24",
       "fiscal": "sem",
       "programadas": 29,
-      "aderencia": 68.96551724137932,
+      "aderencia": 74.07407407407408,
       "pos": 1
      }
     ],
     "sem_fiscal": {
      "programadas": 29,
-     "aderencia": 68.96551724137932
+     "aderencia": 74.07407407407408
     }
    },
    "fora_programacao": [
@@ -17994,18 +17773,19 @@
     "fim": "2026-12-09"
    },
    "anterior": {
-    "inicio": "2026-10-23",
-    "fim": "2026-11-15"
+    "inicio": null,
+    "fim": null,
+    "dias": []
    },
    "indicadores": {
     "programadas": 27,
     "executadas": 16,
     "parciais": 3,
-    "nao_executadas": 4,
-    "sem_retorno": 2,
+    "nao_executadas": 6,
+    "sem_justificativa": 2,
     "aguardando": 2,
     "parciais_aderentes": 1,
-    "aderencia": 62.96296296296296,
+    "aderencia": 68.0,
     "cobertura": 92.5925925925926
    },
    "indicadores_anterior": {
@@ -18013,7 +17793,7 @@
     "executadas": 0,
     "parciais": 0,
     "nao_executadas": 0,
-    "sem_retorno": 0,
+    "sem_justificativa": 0,
     "aguardando": 0,
     "parciais_aderentes": 0,
     "aderencia": null,
@@ -18024,168 +17804,144 @@
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-17": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-18": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-19": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-20": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-21": {
      "executada": 2,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-22": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-23": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-24": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-25": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-26": {
      "executada": 0,
      "parcial": 0,
-     "nao_executada": 0,
-     "sem_retorno": 1,
+     "nao_executada": 1,
      "aguardando": 0
     },
     "2026-11-27": {
      "executada": 2,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-28": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-29": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-11-30": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-01": {
      "executada": 0,
      "parcial": 2,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-02": {
      "executada": 0,
      "parcial": 0,
-     "nao_executada": 0,
-     "sem_retorno": 1,
+     "nao_executada": 1,
      "aguardando": 0
     },
     "2026-12-03": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-04": {
      "executada": 0,
      "parcial": 1,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-05": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 1,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-06": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-07": {
      "executada": 1,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-08": {
      "executada": 2,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-09": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 2
     }
    },
@@ -18193,17 +17949,22 @@
     {
      "motivo_id": 5,
      "qtd": 2,
-     "pct": 50.0
+     "pct": 33.33333333333333
+    },
+    {
+     "motivo_id": "sj",
+     "qtd": 2,
+     "pct": 33.33333333333333
     },
     {
      "motivo_id": 1,
      "qtd": 1,
-     "pct": 25.0
+     "pct": 16.666666666666664
     },
     {
      "motivo_id": 2,
      "qtd": 1,
-     "pct": 25.0
+     "pct": 16.666666666666664
     }
    ],
    "aderencia_fiscal": [
@@ -18217,7 +17978,7 @@
      "fiscal": "F2",
      "programadas": 13,
      "aderentes": 6,
-     "aderencia": 46.15384615384615
+     "aderencia": 54.54545454545454
     }
    ],
    "equipes": [
@@ -18227,8 +17988,7 @@
      "programadas": 14,
      "executadas": 11,
      "parciais": 0,
-     "nao_executadas": 2,
-     "sem_retorno": 1,
+     "nao_executadas": 3,
      "aderencia": 78.57142857142857
     },
     {
@@ -18237,18 +17997,16 @@
      "programadas": 13,
      "executadas": 5,
      "parciais": 3,
-     "nao_executadas": 2,
-     "sem_retorno": 1,
-     "aderencia": 46.15384615384615
+     "nao_executadas": 3,
+     "aderencia": 54.54545454545454
     }
    ],
    "equipes_total": {
     "programadas": 27,
     "executadas": 16,
     "parciais": 3,
-    "nao_executadas": 4,
-    "sem_retorno": 2,
-    "aderencia": 62.96296296296296
+    "nao_executadas": 6,
+    "aderencia": 68.0
    },
    "pendentes": [
     "P0556",
@@ -18531,7 +18289,7 @@
      {
       "fiscal": "F2",
       "programadas": 13,
-      "aderencia": 46.15384615384615,
+      "aderencia": 54.54545454545454,
       "pos": 2
      }
     ],
@@ -18547,7 +18305,7 @@
       "equipe": "EQ 05",
       "fiscal": "F2",
       "programadas": 13,
-      "aderencia": 46.15384615384615,
+      "aderencia": 54.54545454545454,
       "pos": 2
      }
     ],
@@ -18558,108 +18316,115 @@
    ]
   },
   {
-   "nome": "sem-retorno",
+   "nome": "sem-justificativa",
    "filtros": {
     "p": "mes",
-    "st": "sem_retorno"
+    "mot": "sj"
    },
-   "hash": "#p=mes&st=sem_retorno",
+   "hash": "#p=mes&mot=sj",
    "periodo": {
     "inicio": "2026-12-01",
     "fim": "2026-12-09"
    },
    "anterior": {
-    "inicio": "2026-11-01",
-    "fim": "2026-11-09"
+    "inicio": "2026-11-16",
+    "fim": "2026-11-24",
+    "dias": [
+     "2026-11-16",
+     "2026-11-17",
+     "2026-11-18",
+     "2026-11-19",
+     "2026-11-20",
+     "2026-11-21",
+     "2026-11-23",
+     "2026-11-24"
+    ]
    },
    "indicadores": {
     "programadas": 22,
     "executadas": 0,
     "parciais": 0,
-    "nao_executadas": 0,
-    "sem_retorno": 22,
+    "nao_executadas": 22,
+    "sem_justificativa": 22,
     "aguardando": 0,
     "parciais_aderentes": 0,
     "aderencia": 0.0,
     "cobertura": 0.0
    },
    "indicadores_anterior": {
-    "programadas": 0,
+    "programadas": 6,
     "executadas": 0,
     "parciais": 0,
-    "nao_executadas": 0,
-    "sem_retorno": 0,
+    "nao_executadas": 6,
+    "sem_justificativa": 6,
     "aguardando": 0,
     "parciais_aderentes": 0,
-    "aderencia": null,
-    "cobertura": null
+    "aderencia": 0.0,
+    "cobertura": 0.0
    },
    "status_por_dia": {
     "2026-12-01": {
      "executada": 0,
      "parcial": 0,
-     "nao_executada": 0,
-     "sem_retorno": 2,
+     "nao_executada": 2,
      "aguardando": 0
     },
     "2026-12-02": {
      "executada": 0,
      "parcial": 0,
-     "nao_executada": 0,
-     "sem_retorno": 5,
+     "nao_executada": 5,
      "aguardando": 0
     },
     "2026-12-03": {
      "executada": 0,
      "parcial": 0,
-     "nao_executada": 0,
-     "sem_retorno": 2,
+     "nao_executada": 2,
      "aguardando": 0
     },
     "2026-12-04": {
      "executada": 0,
      "parcial": 0,
-     "nao_executada": 0,
-     "sem_retorno": 6,
+     "nao_executada": 6,
      "aguardando": 0
     },
     "2026-12-05": {
      "executada": 0,
      "parcial": 0,
-     "nao_executada": 0,
-     "sem_retorno": 5,
+     "nao_executada": 5,
      "aguardando": 0
     },
     "2026-12-06": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-07": {
      "executada": 0,
      "parcial": 0,
-     "nao_executada": 0,
-     "sem_retorno": 1,
+     "nao_executada": 1,
      "aguardando": 0
     },
     "2026-12-08": {
      "executada": 0,
      "parcial": 0,
-     "nao_executada": 0,
-     "sem_retorno": 1,
+     "nao_executada": 1,
      "aguardando": 0
     },
     "2026-12-09": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     }
    },
-   "motivos": [],
+   "motivos": [
+    {
+     "motivo_id": "sj",
+     "qtd": 22,
+     "pct": 100.0
+    }
+   ],
    "aderencia_fiscal": [
     {
      "fiscal": "F4",
@@ -18705,8 +18470,7 @@
      "programadas": 1,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 1,
+     "nao_executadas": 1,
      "aderencia": 0.0
     },
     {
@@ -18715,8 +18479,7 @@
      "programadas": 2,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 2,
+     "nao_executadas": 2,
      "aderencia": 0.0
     },
     {
@@ -18725,8 +18488,7 @@
      "programadas": 1,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 1,
+     "nao_executadas": 1,
      "aderencia": 0.0
     },
     {
@@ -18735,8 +18497,7 @@
      "programadas": 3,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 3,
+     "nao_executadas": 3,
      "aderencia": 0.0
     },
     {
@@ -18745,8 +18506,7 @@
      "programadas": 1,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 1,
+     "nao_executadas": 1,
      "aderencia": 0.0
     },
     {
@@ -18755,8 +18515,7 @@
      "programadas": 1,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 1,
+     "nao_executadas": 1,
      "aderencia": 0.0
     },
     {
@@ -18765,8 +18524,7 @@
      "programadas": 1,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 1,
+     "nao_executadas": 1,
      "aderencia": 0.0
     },
     {
@@ -18775,8 +18533,7 @@
      "programadas": 2,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 2,
+     "nao_executadas": 2,
      "aderencia": 0.0
     },
     {
@@ -18785,8 +18542,7 @@
      "programadas": 1,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 1,
+     "nao_executadas": 1,
      "aderencia": 0.0
     },
     {
@@ -18795,8 +18551,7 @@
      "programadas": 2,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 2,
+     "nao_executadas": 2,
      "aderencia": 0.0
     },
     {
@@ -18805,8 +18560,7 @@
      "programadas": 1,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 1,
+     "nao_executadas": 1,
      "aderencia": 0.0
     },
     {
@@ -18815,8 +18569,7 @@
      "programadas": 1,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 1,
+     "nao_executadas": 1,
      "aderencia": 0.0
     },
     {
@@ -18825,8 +18578,7 @@
      "programadas": 1,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 1,
+     "nao_executadas": 1,
      "aderencia": 0.0
     },
     {
@@ -18835,8 +18587,7 @@
      "programadas": 2,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 2,
+     "nao_executadas": 2,
      "aderencia": 0.0
     },
     {
@@ -18845,8 +18596,7 @@
      "programadas": 1,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 1,
+     "nao_executadas": 1,
      "aderencia": 0.0
     },
     {
@@ -18855,8 +18605,7 @@
      "programadas": 1,
      "executadas": 0,
      "parciais": 0,
-     "nao_executadas": 0,
-     "sem_retorno": 1,
+     "nao_executadas": 1,
      "aderencia": 0.0
     }
    ],
@@ -18864,8 +18613,7 @@
     "programadas": 22,
     "executadas": 0,
     "parciais": 0,
-    "nao_executadas": 0,
-    "sem_retorno": 22,
+    "nao_executadas": 22,
     "aderencia": 0.0
    },
    "pendentes": [
@@ -19273,14 +19021,19 @@
    },
    "anterior": {
     "inicio": "2026-11-30",
-    "fim": "2026-12-02"
+    "fim": "2026-12-02",
+    "dias": [
+     "2026-11-30",
+     "2026-12-01",
+     "2026-12-02"
+    ]
    },
    "indicadores": {
     "programadas": 0,
     "executadas": 0,
     "parciais": 0,
     "nao_executadas": 0,
-    "sem_retorno": 0,
+    "sem_justificativa": 0,
     "aguardando": 0,
     "parciais_aderentes": 0,
     "aderencia": null,
@@ -19291,7 +19044,7 @@
     "executadas": 0,
     "parciais": 0,
     "nao_executadas": 0,
-    "sem_retorno": 0,
+    "sem_justificativa": 0,
     "aguardando": 0,
     "parciais_aderentes": 0,
     "aderencia": null,
@@ -19302,21 +19055,18 @@
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-08": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     },
     "2026-12-09": {
      "executada": 0,
      "parcial": 0,
      "nao_executada": 0,
-     "sem_retorno": 0,
      "aguardando": 0
     }
    },
@@ -19328,7 +19078,6 @@
     "executadas": 0,
     "parciais": 0,
     "nao_executadas": 0,
-    "sem_retorno": 0,
     "aderencia": null
    },
    "pendentes": [],

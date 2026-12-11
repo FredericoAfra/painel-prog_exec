@@ -25,8 +25,11 @@ INICIO = date(2026, 11, 16)
 FIM = date(2026, 12, 12)
 TZ = "-03:00"
 
-ST_EXE, ST_PAR, ST_NEX, ST_SEM, ST_AGU = "Executada", "Parcial", "Não executada", "Sem retorno", "Aguardando"
-STATUS = [ST_EXE, ST_PAR, ST_NEX, ST_SEM, ST_AGU]
+ST_EXE, ST_PAR, ST_NEX, ST_AGU = "Executada", "Parcial", "Não executada", "Aguardando"
+# D20: não existe mais o status "Sem retorno". ST_SEM é só um marcador interno do gerador: a linha que passou do corte
+# sem report sai como Não executada, sem motivo (= "Sem justificativa"), origem "automático".
+ST_SEM = "(sem justificativa)"
+STATUS = [ST_EXE, ST_PAR, ST_NEX, ST_AGU]
 
 MOTIVOS = [
     "Chuva ou condição climática",
@@ -275,7 +278,7 @@ def gerar():
             r["observacao"] = ult["observacao"]
         else:
             r["origem"] = "automático"
-            r["status"] = ST_SEM
+            r["status"] = ST_NEX  # D20: sem report após o corte = Não executada sem justificativa
             r["motivo_id"] = None
             r["observacao"] = ""
 
@@ -410,7 +413,7 @@ def verificar():
             u = max(r["reports"], key=lambda x: x["em"])
             st, mo, org = u["status"], u["motivo_id"], "report"
         else:
-            st = ST_SEM if ref >= corte(r["data"]) else ST_AGU
+            st = ST_NEX if ref >= corte(r["data"]) else ST_AGU
             mo, org = None, "automático"
         if (r["status"], r["motivo_id"], r["origem"]) != (st, mo, org):
             erros += 1
@@ -426,15 +429,18 @@ def verificar():
     passado = [r for r in P if r["data"] <= ULTIMO_PASSADO]
     c = Counter(r["status"] for r in passado)
     n = len(passado)
-    alvo = {ST_EXE: 70, ST_PAR: 8, ST_NEX: 15, ST_SEM: 7}
+    c_sj = sum(1 for r in passado if r["status"] == ST_NEX and r["motivo_id"] is None)
+    c = Counter({ST_EXE: c[ST_EXE], ST_PAR: c[ST_PAR], ST_NEX: c[ST_NEX] - c_sj, ST_SEM: c_sj, ST_AGU: c[ST_AGU]})
+    alvo = {ST_EXE: 70, ST_PAR: 8, ST_NEX: 15, ST_SEM: 7}  # ST_SEM = Não executadas sem justificativa
     dist = {k: 100 * c[k] / n for k in alvo}
     chk("distribuição (data <= 08/12) dentro de 3 p.p. do alvo",
         all(abs(dist[k] - alvo[k]) <= 3 for k in alvo) and c[ST_AGU] == 0,
         ", ".join(f"{k} {dist[k]:.1f}%" for k in alvo) + f"; n={n}")
 
     fut = [r for r in P if r["data"] >= HOJE]
-    chk("linhas >= 09/12 sem report = Aguardando; sem Sem retorno",
-        all(r["status"] == ST_AGU for r in fut if not r["reports"]) and not any(r["status"] == ST_SEM for r in fut))
+    chk("linhas >= 09/12 sem report = Aguardando; nenhuma Não executada sem justificativa",
+        all(r["status"] == ST_AGU for r in fut if not r["reports"])
+        and not any(r["status"] == ST_NEX and r["motivo_id"] is None for r in fut))
     hj = [r for r in P if r["data"] == HOJE]
     com_rep = [r for r in hj if r["reports"]]
     pct = 100 * len(com_rep) / len(hj)
@@ -468,9 +474,10 @@ def verificar():
         all(set(r["correcao"]) == {"status", "motivo_id", "observacao", "por", "em", "justificativa"}
             for r in P if r["correcao"]))
     ne = [r for r in P if r["status"] == ST_NEX]
-    chk("toda Não executada tem motivo; só elas têm motivo",
-        all(r["motivo_id"] in nomes_mot for r in ne) and all(r["motivo_id"] is None for r in P if r["status"] != ST_NEX))
-    usados = {r["motivo_id"] for r in ne}
+    chk("toda Não executada tem motivo, exceto a automática (sem justificativa, D20); só elas têm motivo",
+        all(r["motivo_id"] in nomes_mot or (r["motivo_id"] is None and r["origem"] == "automático") for r in ne)
+        and all(r["motivo_id"] is None for r in P if r["status"] != ST_NEX))
+    usados = {r["motivo_id"] for r in ne if r["motivo_id"] is not None}
     chk("todos os 10 motivos usados", usados == set(range(1, 11)), f"{len(usados)}")
     chk("todo motivo 10 com observação", all(r["observacao"] for r in ne if r["motivo_id"] == 10))
     f2c = [r for r in P if r["fiscal"] == "F2" and r["status"] == ST_NEX and r["motivo_id"] == 1
@@ -504,7 +511,7 @@ def verificar():
 
     print("\nDistribuição (todas as linhas):", dict(Counter(r["status"] for r in P)))
     print("Distribuição (data <= 08/12):", {k: f"{c[k]} ({100 * c[k] / n:.1f}%)" for k in STATUS if c[k]})
-    print("Motivos nas Não executadas:", dict(sorted(Counter(r["motivo_id"] for r in ne).items())))
+    print("Motivos nas Não executadas:", dict(sorted(Counter(r["motivo_id"] for r in ne).items(), key=lambda x: (x[0] is None, x[0] or 0))))
     print("Origem:", dict(Counter(r["origem"] for r in P)))
     print(f"Linhas: {len(P)} (passado {n}, 09/12 {len(hj)}, futuro {len(fut) - len(hj)})")
     if falhas:

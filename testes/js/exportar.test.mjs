@@ -35,13 +35,13 @@ test('CSV: BOM, separador, CRLF e total do gabarito', () => {
   const s = P.exportar.csv(tab);
   assert.equal(s.charCodeAt(0), 0xFEFF);
   const linhas = s.slice(1).split('\r\n');
-  assert.equal(linhas[0], 'Equipe;Fiscal;Programadas;Executadas;Parciais;Não executadas;Sem retorno;Aderência (%)');
+  assert.equal(linhas[0], 'Equipe;Fiscal;Programadas;Executadas;Parciais;Não executadas;Aderência (%)');
   assert.equal(linhas.length, def.linhas.length + 3); // cabeçalho + linhas + total + vazio final
   const total = linhas[linhas.length - 2].split(';');
   assert.equal(total[0], 'Total');
   assert.equal(Number(total[5]), cen.equipes_total.nao_executadas);
   assert.equal(Number(total[2]), cen.equipes_total.programadas);
-  assert.equal(total[7], cen.equipes_total.aderencia.toFixed(1).replace('.', ','));
+  assert.equal(total[6], cen.equipes_total.aderencia.toFixed(1).replace('.', ','));
 });
 
 test('CSV: escape, vírgula decimal, inteiros sem milhar e neutralização de fórmula', () => {
@@ -59,7 +59,7 @@ test('dados: datas dd/mm/aaaa, pct arredondado, nulos vazios', () => {
 });
 
 test('XLSX: ida e volta com SheetJS, números como números, aba Filtros e texto não vira fórmula', () => {
-  const t = Object.assign({}, tab, { linhas: tab.linhas.concat([['=1+1', '=HYPERLINK("x")', 5, 1, 2, 3, 4, 12.5]]) });
+  const t = Object.assign({}, tab, { linhas: tab.linhas.concat([['=1+1', '=HYPERLINK("x")', 5, 1, 2, 3, 12.5]]) });
   const buf = X.write(P.exportar.xlsx(t, P.exportar.filtrosTexto({ estado, dados: ctx.DADOS_FICTICIOS })), { bookType: 'xlsx', type: 'array' });
   const wb = X.read(buf, { type: 'array' });
   assert.deepEqual([...wb.SheetNames], ['Equipes', 'Filtros']);
@@ -74,7 +74,7 @@ test('XLSX: ida e volta com SheetJS, números como números, aba Filtros e texto
   assert.equal(ci.v, '=1+1');
   assert.equal(ci.f, undefined);
   assert.equal(ws['B' + (n + 3)].f, undefined);
-  assert.equal(ws['H' + (n + 2)].v, cen.equipes_total.aderencia);
+  assert.equal(ws['G' + (n + 2)].v, cen.equipes_total.aderencia);
   const f = X.utils.sheet_to_json(wb.Sheets.Filtros, { header: 1 });
   const m = Object.fromEntries(f);
   assert.equal(m['Período'], '16/11/2026 a 09/12/2026');

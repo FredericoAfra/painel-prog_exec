@@ -15,6 +15,14 @@
 ```
 
 ## Pedidos
+### PA-004 — Regras de cálculo definidas no aceite da F1 (D20)
+- Data: 11/12/2026
+- Fase/tela: F1, indicadores, motivos, filtros
+- O que mudar: (1) Aguardando sai do denominador da Aderência; (2) período anterior só com dias com atividade (programação ou apontamento); (3) extinguir "Sem retorno": vira Não executada com motivo "Sem justificativa" (nova categoria no gráfico de motivos); Cobertura de report passa a usar as sem justificativa; (4) com um fiscal escolhido, o filtro de equipe lista só as equipes dele.
+- Por quê: respostas do responsável à revisão do aceite (T22).
+- Prioridade: alta
+- Situação: feito (PRD D20; código, dados fictícios, gabarito e testes atualizados). Interpretação nossa a confirmar: período personalizado compara com os N dias com atividade imediatamente antes do início.
+
 ### PA-003 — Tela Obras: campos que dependem da importação (F2)
 - Data: 11/12/2026
 - Fase/tela: F1 (experimento visual) → F2 (importação e tratamento), tela Obras

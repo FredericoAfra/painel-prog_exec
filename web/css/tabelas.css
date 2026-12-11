@@ -34,7 +34,6 @@
 #sec-pendentes td.st-executada .tabela-pre,#sec-fora td.st-executada .tabela-pre{ color:var(--st-executada); }
 #sec-pendentes td.st-parcial .tabela-pre,#sec-fora td.st-parcial .tabela-pre{ color:var(--st-parcial); }
 #sec-pendentes td.st-nao-executada .tabela-pre,#sec-fora td.st-nao-executada .tabela-pre{ color:var(--st-nao-executada); }
-#sec-pendentes td.st-sem-retorno .tabela-pre,#sec-fora td.st-sem-retorno .tabela-pre{ color:var(--st-sem-retorno); }
 #sec-pendentes td.trecho,#sec-fora td.trecho{ white-space:normal; min-width:220px; max-width:360px; color:var(--ink-mid); }
 #sec-fora > summary{ cursor:pointer; font-weight:600; font-size:var(--tx-lg, 1.1rem); }
 #sec-fora > summary:focus-visible{ outline:2px solid var(--foco); outline-offset:2px; }

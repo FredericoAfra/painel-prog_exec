@@ -10,7 +10,6 @@
     { chave: 'executadas', rotulo: 'Executadas', tipo: 'inteiro' },
     { chave: 'parciais', rotulo: 'Parciais', tipo: 'inteiro' },
     { chave: 'nao_executadas', rotulo: 'Não executadas', tipo: 'inteiro' },
-    { chave: 'sem_retorno', rotulo: 'Sem retorno', tipo: 'inteiro' },
     { chave: 'aderencia', rotulo: 'Aderência %', tipo: 'pct' }
   ];
 

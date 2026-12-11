@@ -4,7 +4,7 @@
   P.secoes = P.secoes || {};
 
   var COLUNAS = ['DATA', 'SEMANA', 'NOTA', 'STATUS', 'POSTE', 'INTERVENÇAO', 'PEP', 'DESCRIÇÃO', 'LOCALIDADE', 'EQUIPE', 'CLIENTES ATENDIDOS', 'OBSERVAÇÃO'];
-  var CODIGOS = { 'Executada': 'executada', 'Parcial': 'parcial', 'Não executada': 'nao-executada', 'Sem retorno': 'sem-retorno', 'Aguardando': 'aguardando' };
+  var CODIGOS = { 'Executada': 'executada', 'Parcial': 'parcial', 'Não executada': 'nao-executada', 'Aguardando': 'aguardando' };
 
   var ctxAtual = null;
   var idAberto = null;
@@ -53,7 +53,7 @@
     var it = achado.item;
     var h = '';
     var fisc = fiscalNome(dados, it.fiscal);
-    var mot = motivoNome(dados, it.motivo_id);
+    var mot = motivoNome(dados, it.motivo_id) || (it.status === 'Não executada' ? 'Sem justificativa' : null);
     var origem = achado.fora ? 'report' : it.origem;
 
     h += '<h2 id="det-titulo">Obra ' + esc(it.obra) + ' — ' + esc(it.equipe) + ' — ' + esc(P.formato.data(it.data)) + '</h2>';

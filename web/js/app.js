@@ -55,10 +55,17 @@
     location.hash = h;
   }
 
+  // D20: com um fiscal escolhido, a lista de equipes é só a dele; trocar o fiscal tira a equipe que não for dele.
+  function ajustarEquipe(novo, parcial) {
+    if (!('fis' in parcial) || !dados || novo.fis === null || novo.fis === undefined || !novo.eq) return;
+    if (P.metricas.equipesDoFiscal(dados, String(novo.fis)).indexOf(novo.eq) < 0) novo.eq = null;
+  }
+
   var acoes = {
-    alternarFiltro: function (chave, valor) { mudarHash(P.estado.alternar(estadoAtual, chave, valor)); },
+    alternarFiltro: function (chave, valor) { var novo = P.estado.alternar(estadoAtual, chave, valor); ajustarEquipe(novo, chave === 'fis' ? { fis: 1 } : {}); mudarHash(novo); },
     definirFiltros: function (parcial) {
       var novo = Object.assign({}, estadoAtual, parcial);
+      ajustarEquipe(novo, parcial);
       if (!('det' in parcial)) novo.det = null;
       mudarHash(novo);
     },

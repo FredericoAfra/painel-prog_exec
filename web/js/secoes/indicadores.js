@@ -1,4 +1,4 @@
-// Seção Indicadores: 7 cartões com valor e variação contra o período anterior (R11 provisória).
+// Seção Indicadores: 6 cartões com valor e variação contra o período anterior (R11 provisória).
 (function () {
   var P = (window.PAINEL = window.PAINEL || {});
   P.secoes = P.secoes || {};
@@ -10,7 +10,6 @@
     { chave: 'executadas', rotulo: 'Executadas', tipo: 'int', sobe: 'ok', st: 'executada' },
     { chave: 'parciais', rotulo: 'Parciais', tipo: 'int', sobe: null, st: 'parcial' },
     { chave: 'nao_executadas', rotulo: 'Não executadas', tipo: 'int', sobe: 'bad', st: 'nao-executada' },
-    { chave: 'sem_retorno', rotulo: 'Sem retorno', tipo: 'int', sobe: 'bad', st: 'sem-retorno' },
     { chave: 'aderencia', rotulo: 'Aderência', tipo: 'pct', sobe: 'ok' },
     { chave: 'cobertura', rotulo: 'Cobertura de report', tipo: 'pct', sobe: 'ok' }
   ];
@@ -40,7 +39,9 @@
     var atual = ind[card.chave];
     var ant = anterior[card.chave];
     var v = variacao(card, atual, ant, anterior);
-    var titulo = 'vs ' + F.data(periodoAnt.inicio) + ' a ' + F.data(periodoAnt.fim) + ': ' + valor(card.tipo, ant);
+    var titulo = periodoAnt.dias && periodoAnt.dias.length
+      ? 'vs ' + (periodoAnt.dias.length === 1 ? F.data(periodoAnt.inicio) : F.data(periodoAnt.inicio) + ' a ' + F.data(periodoAnt.fim)) + ' (' + periodoAnt.dias.length + ' dia(s) com atividade): ' + valor(card.tipo, ant)
+      : 'sem período anterior com atividade';
     var classes = 'ind-cartao' + (card.st ? ' ind-cartao--' + card.st : '');
     var html = '<article class="' + classes + '">' +
       '<h3 class="ind-rotulo">' + F.esc(card.rotulo) + '</h3>' +
@@ -53,7 +54,7 @@
         '<span hidden data-ref="ind.aguardando.ant" data-valor="' + raw(anterior.aguardando) + '"></span>';
     }
     if (card.chave === 'aderencia') {
-      html += '<p class="ind-nota">regra provisória (D9)</p>';
+      html += '<p class="ind-nota">sem aguardando · regra D9</p>';
     }
 
     html += '<p class="ind-var">' +

@@ -72,7 +72,7 @@
       var k = Math.max(0.3, 1 - Math.max(0, maxTxt * CHAR - 30) / (W - rotW - 56));
       var algumaQuebra = false;
       var itens = lista.map(function (m) {
-        var nome = nomes[m.motivo_id] || ('Motivo ' + m.motivo_id);
+        var nome = m.motivo_id === 'sj' ? 'Sem justificativa' : (nomes[m.motivo_id] || ('Motivo ' + m.motivo_id));
         var texto = f.int(m.qtd) + ' (' + f.pct(m.pct) + ')';
         var ls = quebrar(nome, maxRot, 2);
         if (ls.length > 1) algumaQuebra = true;

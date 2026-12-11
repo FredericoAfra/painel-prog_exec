@@ -5,8 +5,8 @@
   var P = (window.PAINEL = window.PAINEL || {});
   P.secoes = P.secoes || {};
 
-  var ABAS = { equipes: 'Equipes', pendentes: 'Não executadas e sem retorno', fora_programacao: 'Fora da programação' };
-  var STATUS_ROTULOS = { executada: 'Executada', parcial: 'Parcial', nao_executada: 'Não executada', sem_retorno: 'Sem retorno', aguardando: 'Aguardando' };
+  var ABAS = { equipes: 'Equipes', pendentes: 'Não executadas', fora_programacao: 'Fora da programação' };
+  var STATUS_ROTULOS = { executada: 'Executada', parcial: 'Parcial', nao_executada: 'Não executada', aguardando: 'Aguardando' };
 
   function ehNum(v) { return typeof v === 'number' && isFinite(v); }
   function vazio(v) { return v === null || v === undefined || v === ''; }
@@ -137,7 +137,7 @@
     linhas.push(['Fiscal', e.fis ? (e.fis === 'sem' ? 'Sem fiscal' : nomeDe(d.fiscais, e.fis)) : 'Todos']);
     linhas.push(['Equipe', e.eq || 'Todas']);
     linhas.push(['Status', e.st ? (st[e.st] || e.st) : 'Todos']);
-    linhas.push(['Motivo', e.mot ? nomeDe(d.motivos, e.mot) : 'Todos']);
+    linhas.push(['Motivo', e.mot ? (String(e.mot) === 'sj' ? 'Sem justificativa' : nomeDe(d.motivos, e.mot)) : 'Todos']);
     linhas.push(['Busca', busca === null || busca === undefined ? '' : String(busca)]);
     linhas.push(['Data de referência', ref ? dataBr(ref) : '']);
     if (d.meta && d.meta.fonte === 'ficticio') linhas.push(['Dados fictícios', 'Sim']);

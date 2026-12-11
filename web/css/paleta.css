@@ -35,7 +35,6 @@
   --p-executada:#418A17;
   --p-parcial:#F2DD1D;          /* hachurado */
   --p-nao-executada:#D8391A;
-  --p-sem-retorno:#8C8A78;
   --p-aguardando:#AAA898;       /* hachurado */
 
   /* Gráficos */
@@ -64,7 +63,7 @@
     --p-texto:#ECEBE6; --p-texto-2:#B5B4AD; --p-texto-3:#8A8983;
     --p-acao:#ECEBE6; --p-acao-texto:#121211; --p-foco:#ECEBE6;
     --p-melhora:#5FAE2E; --p-alerta:#FF6A45; --p-alerta-fundo:#3A1A12;
-    --p-executada:#5FAE2E; --p-parcial:#F2DD1D; --p-nao-executada:#FF6A45; --p-sem-retorno:#8A8983; --p-aguardando:#5E5E58;
+    --p-executada:#5FAE2E; --p-parcial:#F2DD1D; --p-nao-executada:#FF6A45; --p-aguardando:#5E5E58;
     --p-barra:#ECEBE6; --p-barra-trilha:#232321; --p-marca-hoje:#1B1B19;
     --p-menu-fundo:#F3F2EC; --p-menu-texto:#241F01; --p-menu-texto-2:#6B6850; --p-menu-hover:#E7E5D6; --p-menu-linha:#CFCDB8; --p-menu-destaque:#F3F2EC;
     --p-veu:rgba(0,0,0,.65); --p-sombra:rgba(0,0,0,.45);
@@ -78,7 +77,7 @@
   --p-texto:#ECEBE6; --p-texto-2:#B5B4AD; --p-texto-3:#8A8983;
   --p-acao:#ECEBE6; --p-acao-texto:#121211; --p-foco:#ECEBE6;
   --p-melhora:#5FAE2E; --p-alerta:#FF6A45; --p-alerta-fundo:#3A1A12;
-  --p-executada:#5FAE2E; --p-parcial:#F2DD1D; --p-nao-executada:#FF6A45; --p-sem-retorno:#8A8983; --p-aguardando:#5E5E58;
+  --p-executada:#5FAE2E; --p-parcial:#F2DD1D; --p-nao-executada:#FF6A45; --p-aguardando:#5E5E58;
   --p-barra:#ECEBE6; --p-barra-trilha:#232321; --p-marca-hoje:#1B1B19;
   --p-menu-fundo:#F3F2EC; --p-menu-texto:#241F01; --p-menu-texto-2:#6B6850; --p-menu-hover:#E7E5D6; --p-menu-linha:#CFCDB8; --p-menu-destaque:#F3F2EC;
   --p-veu:rgba(0,0,0,.65); --p-sombra:rgba(0,0,0,.45);
@@ -96,7 +95,7 @@
   --ok:var(--p-melhora); --ok-bg:transparent; --bad:var(--p-alerta); --bad-bg:var(--p-alerta-fundo);
   --warn:var(--p-alerta); --warn-bg:var(--p-alerta-fundo);
   --st-executada:var(--p-executada); --st-parcial:var(--p-parcial); --st-nao-executada:var(--p-nao-executada);
-  --st-sem-retorno:var(--p-sem-retorno); --st-aguardando:var(--p-aguardando);
+  --st-aguardando:var(--p-aguardando);
   --navy:var(--p-fundo); --navy-ink:var(--p-texto); --navy-weak:var(--p-texto-3);
   --shadow:none;
 }

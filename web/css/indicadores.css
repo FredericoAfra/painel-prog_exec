@@ -4,7 +4,6 @@
 .ind-cartao--executada{ border-left-color:var(--st-executada); }
 .ind-cartao--parcial{ border-left-color:var(--st-parcial); }
 .ind-cartao--nao-executada{ border-left-color:var(--st-nao-executada); }
-.ind-cartao--sem-retorno{ border-left-color:var(--st-sem-retorno); }
 .ind-rotulo{ margin:0; font-size:var(--tx-sm); font-weight:600; color:var(--ink-mid); }
 .ind-valor{ margin:var(--esp-1) 0 0; font-size:var(--tx-xl); font-weight:700; color:var(--ink); line-height:1.1; font-variant-numeric:tabular-nums; }
 .ind-ag{ margin:var(--esp-1) 0 0; font-size:var(--tx-sm); color:var(--ink-mid); }

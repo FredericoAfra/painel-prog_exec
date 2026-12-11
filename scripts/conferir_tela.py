@@ -34,10 +34,10 @@ CONTAINER = {"indicadores": "sec-indicadores", "dias": "sec-status-dia", "motivo
              "fiscais": "sec-aderencia-fiscal", "linhas": "sec-serie", "pendentes": "sec-pendentes",
              "fora": "sec-fora", "obras": "sec-obras", "ranking": "sec-ranking"}
 PREFIXO = {"indicadores": "ind.", "dias": "dia.", "motivos": "mot.", "fiscais": "fis.", "linhas": "lin.", "obras": "ob.", "ranking": "rk."}
-CHAVES_IND = ["programadas", "executadas", "parciais", "nao_executadas", "sem_retorno", "aguardando",
+CHAVES_IND = ["programadas", "executadas", "parciais", "nao_executadas", "aguardando",
               "aderencia", "cobertura"]
-COD_STATUS = ["executada", "parcial", "nao_executada", "sem_retorno", "aguardando"]
-COLS_EQ = ["programadas", "executadas", "parciais", "nao_executadas", "sem_retorno", "aderencia"]
+COD_STATUS = ["executada", "parcial", "nao_executada", "aguardando"]
+COLS_EQ = ["programadas", "executadas", "parciais", "nao_executadas", "aderencia"]
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 

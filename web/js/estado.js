@@ -4,7 +4,7 @@
   var CHAVES = ['p', 'ini', 'fim', 'fis', 'eq', 'st', 'mot', 'det', 'v'];
   var VISTAS = ['obras', 'ranking']; // sem 'v' = tela principal (Execução)
   var PERIODOS = ['hoje', 'ontem', 'semana', 'mes', 'pers'];
-  var STATUS = ['executada', 'parcial', 'nao_executada', 'sem_retorno', 'aguardando'];
+  var STATUS = ['executada', 'parcial', 'nao_executada', 'aguardando'];
 
   function vazio() {
     var e = { p: 'semana' };
@@ -38,7 +38,7 @@
     if (VISTAS.indexOf(e.v) < 0) e.v = null;
     if (e.mot !== null) {
       var n = Number(e.mot);
-      e.mot = e.mot.trim() !== '' && isFinite(n) ? n : null;
+      e.mot = e.mot.trim() === 'sj' ? 'sj' : (e.mot.trim() !== '' && isFinite(n) ? n : null); // 'sj' = Sem justificativa (D20)
     }
     return e;
   }
@@ -101,7 +101,7 @@
     if (limpo.st !== null && STATUS.indexOf(limpo.st) < 0) {
       descarta('st', 'status inexistente');
     }
-    if (limpo.mot !== null && !motivos.some(function (m) { return Number(m.id) === Number(limpo.mot); })) {
+    if (limpo.mot !== null && limpo.mot !== 'sj' && !motivos.some(function (m) { return Number(m.id) === Number(limpo.mot); })) {
       descarta('mot', 'motivo inexistente');
     }
     ['ini', 'fim'].forEach(function (k) {

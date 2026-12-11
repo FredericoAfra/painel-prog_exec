@@ -50,7 +50,9 @@ for (const g of gab.cenarios) {
     const r = JSON.parse(JSON.stringify(M.calcular(dados, g.filtros))); // sai do realm do vm
     const n = g.nome;
     compObj(n, 'periodo', r.periodo, g.periodo);
-    compObj(n, 'anterior', r.anterior, g.anterior);
+    igual(n, 'anterior.inicio', r.anterior.inicio, g.anterior.inicio);
+    igual(n, 'anterior.fim', r.anterior.fim, g.anterior.fim);
+    assert.deepEqual(Array.from(r.anterior.dias), g.anterior.dias, `cenário '${n}', chave 'anterior.dias'`);
     compObj(n, 'indicadores', r.indicadores, g.indicadores);
     compObj(n, 'indicadores_anterior', r.indicadores_anterior, g.indicadores_anterior);
     assert.deepEqual(Object.keys(r.status_por_dia), Object.keys(g.status_por_dia), `cenário '${n}', chave 'status_por_dia': dias`);
@@ -77,7 +79,24 @@ test('ROTULOS e opcoes', () => {
   assert.equal(M.ROTULOS.nao_executada, 'Não executada');
   const o = M.opcoes(dados);
   assert.equal(o.fiscais[o.fiscais.length - 1].nome, 'Sem fiscal');
-  assert.equal(o.status.length, 5);
-  assert.equal(o.motivos.length, 10);
+  assert.equal(o.status.length, 4); // D20: sem 'Sem retorno'
+  assert.equal(o.motivos.length, 11); // 10 motivos + 'Sem justificativa'
+  assert.deepEqual({ ...o.motivos[10] }, { id: 'sj', nome: 'Sem justificativa' });
   assert.deepEqual(o.equipes, o.equipes.slice().sort());
+});
+
+test('D20: equipes do fiscal (EQ 05 aparece nos dois por causa da troca; Sem fiscal só EQ 24)', () => {
+  const f1 = M.equipesDoFiscal(dados, 'F1'), f2 = M.equipesDoFiscal(dados, 'F2');
+  assert.ok(f1.includes('EQ 01') && !f1.includes('EQ 24'));
+  assert.ok(f1.includes('EQ 05') && f2.includes('EQ 05'));
+  assert.deepEqual(Array.from(M.equipesDoFiscal(dados, 'sem')), ['EQ 24']);
+  assert.deepEqual(Array.from(M.opcoes(dados, 'F1').equipes), Array.from(f1));
+  assert.equal(M.opcoes(dados).equipes.length, 24);
+});
+
+test('D20: Aguardando fora do denominador da Aderência (semana 07–09/12: 49 executadas ÷ 66 = 74,2%)', () => {
+  const r = M.calcular(dados, { p: 'semana' });
+  assert.equal(r.indicadores.programadas, 98);
+  assert.equal(r.indicadores.aguardando, 32);
+  assert.ok(Math.abs(r.indicadores.aderencia - (49 / 66) * 100) < 1e-9);
 });

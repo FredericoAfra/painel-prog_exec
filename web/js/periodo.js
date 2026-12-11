@@ -1,4 +1,4 @@
-// Períodos e período anterior (R11 provisória). Só strings 'AAAA-MM-DD'; aritmética em UTC.
+// Períodos e período anterior (R11, D20). Só strings 'AAAA-MM-DD'; aritmética em UTC.
 (function () {
   var PAINEL = (window.PAINEL = window.PAINEL || {});
   var DIA = 86400000;
@@ -63,24 +63,30 @@
     return { p: p, inicio: inicio, fim: fim, rotulo: rotulo };
   }
 
-  function anterior(periodo) {
+  // R11 (D20): o período anterior só tem dias com atividade (programação ou apontamento), nunca dias vazios.
+  // 'ativos' = datas ISO ordenadas com atividade, até a data de referência (ver PAINEL.metricas.diasAtivos).
+  //  hoje/ontem: o último dia com atividade antes do dia.
+  //  semana (seg–dom) / mês: os primeiros N dias com atividade da semana / do mês anterior, N = dias com atividade
+  //    do período atual. personalizado: os N dias com atividade imediatamente antes do início.
+  // Devolve { inicio, fim, dias } (inicio/fim null se não houver dias).
+  function anterior(periodo, ativos) {
     var p = periodo.p, ini = periodo.inicio, fim = periodo.fim;
+    ativos = ativos || [];
+    var n = ativos.filter(function (a) { return a >= ini && a <= fim; }).length;
+    var antes = ativos.filter(function (a) { return a < ini; });
+    var lista;
     if (p === 'hoje' || p === 'ontem') {
-      var d = soma(ini, -1);
-      return { inicio: d, fim: d };
+      lista = antes.slice(-1);
+    } else if (p === 'semana') {
+      var ini7 = soma(ini, -7);
+      lista = antes.filter(function (a) { return a >= ini7; }).slice(0, n);
+    } else if (p === 'mes') {
+      var ultimo = soma(ini, -1), primeiro = ultimo.slice(0, 8) + '01';
+      lista = antes.filter(function (a) { return a >= primeiro; }).slice(0, n);
+    } else {
+      lista = n ? antes.slice(Math.max(antes.length - n, 0)) : [];
     }
-    if (p === 'semana') {
-      return { inicio: soma(ini, -7), fim: soma(fim, -7) };
-    }
-    if (p === 'mes') {
-      var ano = +ini.slice(0, 4), mes = +ini.slice(5, 7);
-      var pa = mes === 1 ? ano - 1 : ano, pm = mes === 1 ? 12 : mes - 1;
-      var dFim = Math.min(+fim.slice(8, 10), ultimoDiaMes(pa, pm));
-      var pref = pa + '-' + dd(pm) + '-';
-      return { inicio: pref + '01', fim: pref + dd(dFim) };
-    }
-    var n = diasEntre(ini, fim) + 1;
-    return { inicio: soma(ini, -n), fim: soma(ini, -1) };
+    return { inicio: lista.length ? lista[0] : null, fim: lista.length ? lista[lista.length - 1] : null, dias: lista };
   }
 
   function dias(inicio, fim) {

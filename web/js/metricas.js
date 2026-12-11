@@ -1,4 +1,4 @@
-// Métricas do painel (R1–R9, R11, D9, D17). Função pura: recebe os dados por parâmetro, sem DOM.
+// Métricas do painel (R1–R9, R11, D9, D17, D20). Função pura: recebe os dados por parâmetro, sem DOM.
 (function () {
   var P = (window.PAINEL = window.PAINEL || {});
   P.secoes = P.secoes || {};
@@ -7,32 +7,29 @@
     executada: 'Executada',
     parcial: 'Parcial',
     nao_executada: 'Não executada',
-    sem_retorno: 'Sem retorno',
     aguardando: 'Aguardando'
   };
   var CODIGOS = {};
   Object.keys(ROTULOS).forEach(function (c) { CODIGOS[ROTULOS[c]] = c; });
-  var COD_LISTA = ['executada', 'parcial', 'nao_executada', 'sem_retorno', 'aguardando'];
+  var COD_LISTA = ['executada', 'parcial', 'nao_executada', 'aguardando'];
+  var SEM_JUSTIFICATIVA = 'sj'; // D20: id da categoria "Sem justificativa" (Não executada sem motivo) e valor do filtro de motivo
 
   // ---- Regras provisórias isoladas (fáceis de mudar) ----
   // R5/D9: Parcial é aderente só se a obra tem programação posterior.
   function parcialAderente(linha) {
     return linha.status === ROTULOS.parcial && !!linha.tem_programacao_posterior;
   }
-  // Decisão pendente do responsável: Aguardando no denominador da Aderência.
-  // true  = Aguardando conta em Programadas e no denominador (gabarito atual).
-  // false = Aguardando sai do denominador da Aderência.
-  var AGUARDANDO_NO_DENOMINADOR_ADERENCIA = true;
+  // D20: Aguardando sai do denominador da Aderência (programadas que ainda não venceram o corte).
   function denominadorAderencia(c) {
-    return c.programadas - (AGUARDANDO_NO_DENOMINADOR_ADERENCIA ? 0 : c.aguardando);
+    return c.programadas - c.aguardando;
   }
-  // R5: (Executadas + Parciais aderentes) / denominador * 100; null se denominador = 0.
+  // R5 + D20: (Executadas + Parciais aderentes) / (Programadas - Aguardando) * 100; null se denominador = 0.
   function calcAderencia(executadas, parciaisAderentes, den) {
     return den > 0 ? ((executadas + parciaisAderentes) / den) * 100 : null;
   }
-  // R6/D17: (Programadas - Sem retorno) / Programadas * 100; Aguardando conta como coberto.
-  function calcCobertura(programadas, semRetorno) {
-    return programadas > 0 ? ((programadas - semRetorno) / programadas) * 100 : null;
+  // R6/D17/D20: (Programadas - Não executadas sem justificativa) / Programadas * 100; Aguardando conta como coberto.
+  function calcCobertura(programadas, semJustificativa) {
+    return programadas > 0 ? ((programadas - semJustificativa) / programadas) * 100 : null;
   }
 
   function fiscalChave(f) { return f == null ? 'sem' : f; }
@@ -41,38 +38,52 @@
     if (f.fis && fiscalChave(l.fiscal) !== f.fis) return false;
     if (f.eq && l.equipe !== f.eq) return false;
     if (f.st && l.status !== ROTULOS[f.st]) return false;
-    if (f.mot && String(l.motivo_id) !== String(f.mot)) return false;
+    if (f.mot) {
+      if (String(f.mot) === SEM_JUSTIFICATIVA) { if (!(l.status === ROTULOS.nao_executada && l.motivo_id == null)) return false; }
+      else if (String(l.motivo_id) !== String(f.mot)) return false;
+    }
     return true;
   }
 
   function contagem(linhas) {
-    var c = { programadas: linhas.length, executadas: 0, parciais: 0, nao_executadas: 0, sem_retorno: 0, aguardando: 0, parciais_aderentes: 0 };
+    var c = { programadas: linhas.length, executadas: 0, parciais: 0, nao_executadas: 0, sem_justificativa: 0, aguardando: 0, parciais_aderentes: 0 };
     linhas.forEach(function (l) {
       var k = CODIGOS[l.status];
       if (k === 'executada') c.executadas++;
       else if (k === 'parcial') { c.parciais++; if (parcialAderente(l)) c.parciais_aderentes++; }
-      else if (k === 'nao_executada') c.nao_executadas++;
-      else if (k === 'sem_retorno') c.sem_retorno++;
+      else if (k === 'nao_executada') { c.nao_executadas++; if (l.motivo_id == null) c.sem_justificativa++; }
       else if (k === 'aguardando') c.aguardando++;
     });
     c.aderencia = calcAderencia(c.executadas, c.parciais_aderentes, denominadorAderencia(c));
-    c.cobertura = calcCobertura(c.programadas, c.sem_retorno);
+    c.cobertura = calcCobertura(c.programadas, c.sem_justificativa);
     return c;
   }
 
   function cmpTxt(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
 
+  // per.dias (lista de datas) define o período anterior; sem ela vale o intervalo inicio..fim.
   function selecionar(dados, per, filtros) {
+    var set = null;
+    if (per.dias) { set = {}; per.dias.forEach(function (d) { set[d] = 1; }); }
     return dados.programacao.filter(function (l) {
-      return l.data >= per.inicio && l.data <= per.fim && passaFiltros(l, filtros);
+      var dentro = set ? !!set[l.data] : (l.data >= per.inicio && l.data <= per.fim);
+      return dentro && passaFiltros(l, filtros);
     });
+  }
+
+  // D20: dias com programação OU apontamento (report), na base inteira (sem filtros), até a data de referência.
+  function diasAtivos(dados, ref) {
+    var hoje = P.periodo.hojeDe(ref), set = {};
+    dados.programacao.forEach(function (l) { if (l.data <= hoje) set[l.data] = 1; });
+    (dados.fora_programacao || []).forEach(function (l) { if (l.data <= hoje) set[l.data] = 1; });
+    return Object.keys(set).sort();
   }
 
   function calcular(dados, filtros) {
     filtros = filtros || {};
     var ref = dados.meta.referencia;
     var periodo = P.periodo.resolver(filtros, ref);
-    var ant = P.periodo.anterior(periodo);
+    var ant = P.periodo.anterior(periodo, diasAtivos(dados, ref));
     var linhas = selecionar(dados, periodo, filtros);
     var linhasAnt = selecionar(dados, ant, filtros);
     var ind = contagem(linhas);
@@ -84,14 +95,19 @@
     });
     linhas.forEach(function (l) { porDia[l.data][CODIGOS[l.status]]++; });
 
-    // Motivos (R7): sobre as Não executadas
+    // Motivos (R7 + D20): sobre as Não executadas; sem motivo = "Sem justificativa" (id 'sj'), sempre depois dos numéricos no empate
     var contMot = {};
     linhas.forEach(function (l) {
-      if (l.status === ROTULOS.nao_executada && l.motivo_id != null) contMot[l.motivo_id] = (contMot[l.motivo_id] || 0) + 1;
+      if (l.status !== ROTULOS.nao_executada) return;
+      var k = l.motivo_id == null ? SEM_JUSTIFICATIVA : l.motivo_id;
+      contMot[k] = (contMot[k] || 0) + 1;
     });
     var motivos = Object.keys(contMot).map(function (id) {
-      return { motivo_id: +id, qtd: contMot[id], pct: ind.nao_executadas > 0 ? (contMot[id] / ind.nao_executadas) * 100 : null };
-    }).sort(function (a, b) { return b.qtd - a.qtd || a.motivo_id - b.motivo_id; });
+      return { motivo_id: id === SEM_JUSTIFICATIVA ? id : +id, qtd: contMot[id], pct: ind.nao_executadas > 0 ? (contMot[id] / ind.nao_executadas) * 100 : null };
+    }).sort(function (a, b) {
+      var as = a.motivo_id === SEM_JUSTIFICATIVA, bs = b.motivo_id === SEM_JUSTIFICATIVA;
+      return b.qtd - a.qtd || (as - bs) || (as ? 0 : a.motivo_id - b.motivo_id);
+    });
 
     // Aderência por fiscal
     var gf = {};
@@ -113,7 +129,7 @@
       (ge[k] = ge[k] || { equipe: l.equipe, fiscal: fiscalChave(l.fiscal), linhas: [] }).linhas.push(l);
     });
     function colunas(c) {
-      return { programadas: c.programadas, executadas: c.executadas, parciais: c.parciais, nao_executadas: c.nao_executadas, sem_retorno: c.sem_retorno, aderencia: c.aderencia };
+      return { programadas: c.programadas, executadas: c.executadas, parciais: c.parciais, nao_executadas: c.nao_executadas, aderencia: c.aderencia };
     }
     var equipes = Object.keys(ge).map(function (k) {
       var g = ge[k], o = { equipe: g.equipe, fiscal: g.fiscal };
@@ -158,9 +174,9 @@
     }).sort(porAderencia));
     var semFiscal = aderFiscal.filter(function (f) { return f.fiscal === 'sem'; })[0] || null;
 
-    // Pendentes (Não executada e Sem retorno)
+    // Pendentes (Não executadas, inclusive as sem justificativa)
     var pendentes = linhas.filter(function (l) {
-      return l.status === ROTULOS.nao_executada || l.status === ROTULOS.sem_retorno;
+      return l.status === ROTULOS.nao_executada;
     }).sort(function (a, b) {
       return cmpTxt(b.data, a.data) || cmpTxt(a.equipe, b.equipe) || cmpTxt(a.obra, b.obra) || cmpTxt(a.id, b.id);
     });
@@ -190,14 +206,24 @@
     };
   }
 
-  function opcoes(dados) {
+  // Equipes que tiveram programação sob o fiscal (R8: pela vigência na data da obra; 'sem' = sem fiscal vigente).
+  // Base inteira, não só o período: a lista do filtro não muda quando se troca o período.
+  function equipesDoFiscal(dados, fis) {
+    var set = {};
+    dados.programacao.forEach(function (l) { if (fiscalChave(l.fiscal) === fis) set[l.equipe] = 1; });
+    return Object.keys(set).sort(cmpTxt);
+  }
+
+  // fis (opcional): restringe a lista de equipes às do fiscal escolhido.
+  function opcoes(dados, fis) {
     var fiscais = dados.fiscais.map(function (f) { return { id: f.id, nome: f.nome }; });
     fiscais.push({ id: 'sem', nome: 'Sem fiscal' });
-    var equipes = dados.equipes.map(function (e) { return e.prefixo; }).sort(cmpTxt);
+    var equipes = fis ? equipesDoFiscal(dados, fis) : dados.equipes.map(function (e) { return e.prefixo; }).sort(cmpTxt);
     var status = COD_LISTA.map(function (c) { return { codigo: c, rotulo: ROTULOS[c] }; });
     var motivos = dados.motivos.map(function (m) { return { id: m.id, nome: m.nome }; });
+    motivos.push({ id: SEM_JUSTIFICATIVA, nome: 'Sem justificativa' });
     return { fiscais: fiscais, equipes: equipes, status: status, motivos: motivos };
   }
 
-  P.metricas = { calcular: calcular, opcoes: opcoes, ROTULOS: ROTULOS };
+  P.metricas = { calcular: calcular, opcoes: opcoes, equipesDoFiscal: equipesDoFiscal, diasAtivos: diasAtivos, ROTULOS: ROTULOS, SEM_JUSTIFICATIVA: SEM_JUSTIFICATIVA };
 })();

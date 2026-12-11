@@ -1,8 +1,8 @@
 // Status por dia: barras empilhadas com os 5 status nas cores fixas (R3).
 (function () {
   var P = (window.PAINEL = window.PAINEL || {}); P.secoes = P.secoes || {};
-  var COR = { executada: 'var(--st-executada)', parcial: 'var(--st-parcial)', nao_executada: 'var(--st-nao-executada)', sem_retorno: 'var(--st-sem-retorno)', aguardando: 'var(--st-aguardando)' };
-  var ORDEM = ['executada', 'parcial', 'nao_executada', 'sem_retorno', 'aguardando'];
+  var COR = { executada: 'var(--st-executada)', parcial: 'var(--st-parcial)', nao_executada: 'var(--st-nao-executada)', aguardando: 'var(--st-aguardando)' };
+  var ORDEM = ['executada', 'parcial', 'nao_executada', 'aguardando'];
 
   var mq = window.matchMedia ? window.matchMedia('(min-width:1024px)') : null, ultimo = null;
   if (mq && mq.addEventListener) mq.addEventListener('change', function () {

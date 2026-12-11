@@ -24,7 +24,8 @@
   P.secoes.filtros = {
     render: function (el, resultado, ctx) {
       var f = ctx.formato, e = ctx.estado, a = ctx.acoes;
-      var op = P.metricas.opcoes(ctx.dados);
+      var op = P.metricas.opcoes(ctx.dados, e.fis || null);
+      var opTodas = P.metricas.opcoes(ctx.dados);
       var hoje = P.periodo.hojeDe(ctx.dados.meta.referencia);
       var per = resultado.periodo;
       var h = '<div class="filtros-periodo" role="group" aria-label="Período">' +
@@ -37,14 +38,14 @@
       }
       h += '<div class="filtros-selects">' +
         select('fis', 'Fiscal', 'Todos', op.fiscais.map(function (x) { return [x.id, x.nome]; }), e.fis) +
-        select('eq', 'Equipe', 'Todas', op.equipes.map(function (x) { return [x, x]; }), e.eq) +
+        select('eq', 'Equipe', 'Todas', (e.eq && op.equipes.indexOf(e.eq) < 0 ? op.equipes.concat([e.eq]) : op.equipes).map(function (x) { return [x, x]; }), e.eq) +
         select('st', 'Status', 'Todos', op.status.map(function (x) { return [x.codigo, x.rotulo]; }), e.st) +
         select('mot', 'Motivo', 'Todos', op.motivos.map(function (x) { return [x.id, x.nome]; }), e.mot) +
         '</div>';
       var chips = ['fis', 'eq', 'st', 'mot'].filter(function (k) { return e[k] !== null && e[k] !== undefined; });
       if (chips.length) {
         h += '<div class="filtros-chips">' + chips.map(function (k) {
-          return '<span class="chip">' + ROTULO_CHAVE[k] + ': ' + f.esc(rotuloDe(k, e[k], op)) +
+          return '<span class="chip">' + ROTULO_CHAVE[k] + ': ' + f.esc(rotuloDe(k, e[k], opTodas)) +
             ' <button type="button" class="chip-x" data-remover="' + k + '" aria-label="Remover filtro ' + ROTULO_CHAVE[k] + '">×</button></span>';
         }).join('') + '<button type="button" class="btn-filtro" data-limpar="1">Limpar filtros</button></div>';
       }
