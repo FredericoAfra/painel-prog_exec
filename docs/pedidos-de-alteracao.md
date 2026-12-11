@@ -33,7 +33,7 @@
 ### PA-001 — Visual inspirado no painel Gauge (experimento)
 - Data: 11/12/2026
 - Fase/tela: F1, todas as telas (branch `feat/f1-experimento-visual-gauge`)
-- O que mudar: sem cartões, papel + tinta, cor só onde há problema (vermelho), Executada e melhorias em verde, Parcial hachurado em amarelo, filtros compactos, mini-barras na Aderência, marcação "HOJE", menu lateral (Execução | Obras | Ranking). Muda a identidade herdada do painel de metas (AGENTS.md › Regras): precisa de decisão do responsável antes de ir para a `main`.
+- O que mudar: sem cartões, papel + tinta, cor só onde há problema (vermelho), Executada e melhorias em verde, Parcial hachurado em amarelo, filtros compactos, mini-barras na Aderência, marcação "HOJE", menu lateral (Execução | Obras | Ranking). Muda a identidade herdada do painel de metas.
 - Prioridade: alta
-- Situação: aberto (aguardando avaliação dos superiores)
+- Situação: feito (decidido pelo responsável em 11/12/2026: PRD D19; regra "mesmo visual do painel de metas" removida e visual antigo descartado)
 

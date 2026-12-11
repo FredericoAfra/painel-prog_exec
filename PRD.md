@@ -65,7 +65,7 @@ View `v_execucao_programacao`: uma linha por obra programada (sem removidas), co
 <!-- Status: planejada | em andamento | entregue. Ordem obrigatória: uma por vez, só avança com o aceite da anterior pelo responsável (D2). -->
 
 ### F1 — Protótipo visual do Painel de Execução (planejada) — prioridade da gestão
-- **O quê:** página navegável `execucao.html`, com dados fictícios num arquivo local e **sem banco**, para os superiores validarem layout e indicadores antes de qualquer integração. Mesmo visual do painel de metas (cores, fontes, claro e escuro). Seções e interações em *Telas e seções*.
+- **O quê:** página navegável `execucao.html`, com dados fictícios num arquivo local e **sem banco**, para os superiores validarem layout e indicadores antes de qualquer integração. Visual próprio (D19): sem cartões, paleta única editável, claro e escuro, menu lateral retrátil com as telas Execução, Obras e Ranking. Seções e interações em *Telas e seções*.
 - **Dados fictícios:** 4 semanas, 20 a 30 equipes, 5 fiscais, os 10 motivos. Distribuição aproximada: 70% Executadas, 8% Parciais, 15% Não executadas, 7% Sem retorno. Incluir 1 equipe sem fiscal e 3 obras fora da programação, obras programadas em vários dias e para mais de uma equipe, e Parciais dos dois tipos (com e sem programação posterior, D9). Cada linha programada traz as colunas reais da programação (D15) com valores inventados. Gerados por script versionado com semente fixa (os dados fictícios podem ir ao git); toda equipe é considerada disponível em todos os dias (P15).
 - **Premissas da F1 (provisórias; ajustáveis no aceite por `docs/pedidos-de-alteracao.md`):**
   - Data de referência (o "agora" do painel) fixa nos dados fictícios: 09/12/2026 10:00 (America/Belem). Os dados vão de 16/11/2026 a 12/12/2026 (seg–sáb); as linhas depois da data de referência existem só para a regra D9 e nenhum período passa da data de referência (na F1 elas ficam Aguardando).
@@ -223,7 +223,7 @@ Painéis futuros, com os mesmos filtros: Tempos de Turno (F4), Produção e Rank
 - **Segurança:** RLS em todas as tabelas; fiscal só edita as próprias equipes; segredos só em variáveis de ambiente.
 - **Auditoria:** toda correção guarda usuário, data, hora e justificativa; mensagem bruta do Telegram sempre guardada.
 - **Desempenho:** um mês filtrado carrega em até 3 s (meta).
-- **Interface:** responsiva, temas claro e escuro, visual do painel de metas.
+- **Interface:** responsiva, temas claro e escuro, visual próprio (D19).
 - **Backup:** exportação periódica das tabelas, no mesmo processo do painel de metas.
 - **Robustez da sincronização:** valida o cabeçalho a cada leitura e para antes de gravar dados errados; alerta de equipe desconhecida; alerta se um dia passar sem mensagens do Telegram.
 - **Custo:** plano gratuito do Supabase; volume previsto baixo; acompanhar o uso.
@@ -249,6 +249,7 @@ Painéis futuros, com os mesmos filtros: Tempos de Turno (F4), Produção e Rank
 | D16 | 09/12/2026 | Exportação XLSX com a SheetJS Community Edition **0.20.3** (licença Apache-2.0), copiada para `web/vendor/sheetjs/` com a licença e o SHA-256 registrados; nada de CDN em tempo de execução. Versão e licença conferidas em `cdn.sheetjs.com/xlsx-latest/package/package.json` em 09/12/2026 (o pacote `xlsx` do npm está desatualizado) | Fecha P7: o painel de metas não tem biblioteca XLSX; arquivo local funciona sem rede |
 | D17 | 09/12/2026 | Aguardando conta como coberto na Cobertura de report; a fórmula da R6 não muda | Resposta do responsável; fecha a primeira parte de P4 |
 | D18 | 09/12/2026 | Uma branch por fase, criada da `main` atualizada, com nome `feat/f<N>-<assunto-kebab>` (F1: `feat/f1-prototipo-execucao`); nada de commit direto na `main`; a fase só entra na `main` após o aceite, por merge feito pelo responsável | Regra do responsável (também no `AGENTS.md`) |
+| D19 | 11/12/2026 | O visual do painel de metas deixa de ser exigido e o visual antigo foi descartado. Vale o visual próprio do experimento (papel e tinta: sem cartões, cor só onde há problema; Executada e melhorias em verde, Parcial hachurado em amarelo; mini-barras na Aderência; marca HOJE; menu lateral retrátil com ilha animada; gráfico de linhas Programadas × Executadas por dia, com Executadas = Executada + Parcial). Toda cor fica em `web/css/paleta.css`. Telas novas **Obras** e **Ranking** (ordenado pela Aderência de fiscais e equipes) entram na F1; os campos município, dias restantes e % de conclusão da tela Obras dependem da importação da F2 (PA-003); regras do ranking em PA-002 | Decisão do responsável, a partir do experimento `feat/f1-experimento-visual-gauge` (PA-001) |
 
 ## Glossário
 - **Programação** — planilha com o que cada equipe deve executar em cada dia.

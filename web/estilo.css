@@ -1,63 +1,11 @@
-/* Tokens copiados de painel-indicadores/web/estilo.css em 2026-12-09; copiar, não importar (AGENTS.md) */
+/* Base do painel: fontes, espaçamentos, raios e regras gerais. NENHUMA cor aqui:
+   todas as cores vêm de css/paleta.css (carregado depois). O visual do painel de metas foi descartado (D19). */
 :root{
-  --marca:#3D7324; --marca-lima:#A2DC2B; --marca-lima2:#B1E14D; --marca-verde:#8CDF67; --marca-claro:#E7EFD7;
-  --marca-ink:#FFFFFF; --foco:#3D7324;
   --fonte:"Segoe UI","Selawik",Calibri,system-ui,-apple-system,Arial,sans-serif;
   --fonte-mono:Consolas,"Cascadia Mono",ui-monospace,"Courier New",monospace;
   --tx-xs:11px; --tx-sm:12.5px; --tx-md:14px; --tx-lg:15px; --tx-xl:27px;
   --esp-1:4px; --esp-2:8px; --esp-3:12px; --esp-4:16px; --esp-5:24px; --esp-6:40px;
   --raio-1:5px; --raio-2:8px; --raio-3:10px;
-  --ground:#E8EDF2; --surface:#FFFFFF; --surface2:#F4F7FA; --surface3:#ECF1F6;
-  --border:#DCE4EC; --border-strong:#C3D0DC;
-  --ink:#1F2D3D; --ink-mid:#4A5C70; --ink-weak:#6B7C8F;
-  --navy:#0E2A47; --navy-ink:#FFFFFF; --navy-weak:#A9C2D6;
-  --accent:#156C82;
-  --ok:#06806B; --ok-bg:#E7F4ED;
-  --warn:#D98C0F; --warn-bg:#FBF1DF;
-  --bad:#C0392B; --bad-bg:#FBEAE7;
-  --q1:#06806B; --q2:#D98C0F; --q3:#C0392B; --q4:#2E6F9E;
-  --quad1:#06806B; --quad2:#D98C0F; --quad3:#7C2019; --quad4:#D9705F;
-  --grid:#DCE4EC;
-  --shadow:0 1px 2px rgba(14,42,71,.06), 0 4px 16px rgba(14,42,71,.07);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --ground:#0A1621; --surface:#132433; --surface2:#182E40; --surface3:#1D3648;
-    --border:#23394D; --border-strong:#32506B;
-    --ink:#E4EDF4; --ink-mid:#B4C6D5; --ink-weak:#8DA3B6;
-    --navy:#081522; --navy-ink:#EAF2F8; --navy-weak:#7FA0BC;
-    --accent:#3FA8C4; --foco:#A2DC2B;
-    --ok:#35B27A; --ok-bg:#11301F;
-    --warn:#E3A62A; --warn-bg:#332508;
-    --bad:#E86A57; --bad-bg:#361410;
-    --q1:#35B27A; --q2:#E3A62A; --q3:#E86A57; --q4:#4A90C9;
-    --quad1:#35B27A; --quad2:#E3A62A; --quad3:#B8402F; --quad4:#E8917F;
-    --grid:#23394D;
-    --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.35);
-  }
-}
-:root[data-theme="dark"]{
-  --foco:#A2DC2B;
-  --ground:#0A1621; --surface:#132433; --surface2:#182E40; --surface3:#1D3648;
-  --border:#23394D; --border-strong:#32506B;
-  --ink:#E4EDF4; --ink-mid:#B4C6D5; --ink-weak:#8DA3B6;
-  --navy:#081522; --navy-ink:#EAF2F8; --navy-weak:#7FA0BC;
-  --accent:#3FA8C4;
-  --ok:#35B27A; --ok-bg:#11301F;
-  --warn:#E3A62A; --warn-bg:#332508;
-  --bad:#E86A57; --bad-bg:#361410;
-  --q1:#35B27A; --q2:#E3A62A; --q3:#E86A57; --q4:#4A90C9;
-  --grid:#23394D;
-  --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.35);
-}
-
-/* Tokens de status (R3) */
-:root{
-  --st-executada: var(--ok);
-  --st-parcial: var(--warn);
-  --st-nao-executada: var(--bad);
-  --st-sem-retorno: var(--ink-weak);
-  --st-aguardando: var(--border-strong);
 }
 
 /* Base */
@@ -68,9 +16,5 @@ html{ color-scheme: light dark; }
 :root[data-theme="dark"]{ color-scheme: dark; }
 body{ margin:0; background:var(--ground); color:var(--ink); font-family:var(--fonte); font-size:var(--tx-md); line-height:1.4; }
 
-/* T20: Aguardando legível nos dois temas (contraste gráfico >= 3:1 contra o cartão) */
-:root{ --st-aguardando:#8FA5BA; }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --st-aguardando:#5F82A6; } }
-:root[data-theme="dark"]{ --st-aguardando:#5F82A6; }
-/* T20: foco visível em qualquer controle */
+/* Foco visível em qualquer controle */
 button:focus-visible,summary:focus-visible,a:focus-visible,[tabindex]:focus-visible{ outline:2px solid var(--foco); outline-offset:2px; }
