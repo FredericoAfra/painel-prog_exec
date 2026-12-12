@@ -1,6 +1,6 @@
 {
   "projeto": "painel-prog_exec",
-  "objetivo": "F1 do PRD: web/execucao.html navegável com dados fictícios (sem Supabase), visual do painel de metas, todas as seções, filtros e interações de 'Telas e seções'; todo número da tela confere com o gabarito do cálculo de referência em Python (scripts/conferir_tela.py sai com código 0); capturas sem overflow em celular e desktop, claro e escuro; exportação CSV e XLSX; aceite do responsável.",
+  "objetivo": "F1 do PRD: web/execucao.html navegável com dados fictícios (sem Supabase), visual próprio (PRD D19), todas as seções, filtros e interações de 'Telas e seções'; todo número da tela confere com o gabarito do cálculo de referência em Python (scripts/conferir_tela.py sai com código 0); capturas sem overflow em celular e desktop, claro e escuro; exportação CSV e XLSX; aceite do responsável.",
   "branch": "feat/f1-prototipo-execucao",
   "verificacaoGeral": [
     "python scripts/verificar_f1.py"
@@ -899,9 +899,9 @@
         "13. Responda: aprova? Quais premissas provisórias trocar? Pedidos em docs/pedidos-de-alteracao.md."
       ],
       "comUsuario": true,
-      "status": "aguardando-usuario",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": "comUsuario: o orquestrador não delega; pede ao usuário e marca aguardando-usuario. | 10/12/2026: F1 pronta para aceite. Checklist no progresso.md (revisão final). Decidir também P4 (Aguardando no denominador da Aderência) e R11 (comparação com a semana anterior completa)."
+      "notas": "comUsuario: o orquestrador não delega; pede ao usuário e marca aguardando-usuario. | 10/12/2026: F1 pronta para aceite. Checklist no progresso.md (revisão final). Decidir também P4 (Aguardando no denominador da Aderência) e R11 (comparação com a semana anterior completa). | 11/12/2026: ACEITE DA F1 dado pelo responsável. Decisões do aceite no PRD D19 (visual próprio, menu, telas Obras e Ranking, gráfico de linhas) e D20 (Aguardando fora do denominador da Aderência; período anterior só com dias com atividade, personalizado = N dias com atividade antes do início; fim do Sem retorno → Não executada sem justificativa; filtro de equipe por fiscal); formato do CSV e N aguardando confirmados; tabela por equipe retirada da tela. Pedidos PA-001 e PA-004 feitos; PA-002 e PA-003 seguem abertos (regras do ranking; campos da tela Obras na F2). Merge da branch na main fica a cargo do responsável (D18)."
     }
   ]
 }

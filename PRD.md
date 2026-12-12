@@ -64,7 +64,7 @@ View `v_execucao_programacao`: uma linha por obra programada (sem removidas), co
 ## Funcionalidades
 <!-- Status: planejada | em andamento | entregue. Ordem obrigatória: uma por vez, só avança com o aceite da anterior pelo responsável (D2). -->
 
-### F1 — Protótipo visual do Painel de Execução (planejada) — prioridade da gestão
+### F1 — Protótipo visual do Painel de Execução (entregue; aceite do responsável em 11/12/2026) — prioridade da gestão
 - **O quê:** página navegável `execucao.html`, com dados fictícios num arquivo local e **sem banco**, para os superiores validarem layout e indicadores antes de qualquer integração. Visual próprio (D19): sem cartões, paleta única editável, claro e escuro, menu lateral retrátil com as telas Execução, Obras e Ranking. Seções e interações em *Telas e seções*.
 - **Dados fictícios:** 4 semanas, 20 a 30 equipes, 5 fiscais, os 10 motivos. Distribuição aproximada: 70% Executadas, 8% Parciais, 22% Não executadas, sendo 7% do total sem justificativa (D20). Incluir 1 equipe sem fiscal e 3 obras fora da programação, obras programadas em vários dias e para mais de uma equipe, e Parciais dos dois tipos (com e sem programação posterior, D9). Cada linha programada traz as colunas reais da programação (D15) com valores inventados. Gerados por script versionado com semente fixa (os dados fictícios podem ir ao git); toda equipe é considerada disponível em todos os dias (P15).
 - **Premissas da F1 (provisórias; ajustáveis no aceite por `docs/pedidos-de-alteracao.md`):**
