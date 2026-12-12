@@ -1,0 +1,907 @@
+{
+  "projeto": "painel-prog_exec",
+  "objetivo": "F1 do PRD: web/execucao.html navegável com dados fictícios (sem Supabase), visual próprio (PRD D19), todas as seções, filtros e interações de 'Telas e seções'; todo número da tela confere com o gabarito do cálculo de referência em Python (scripts/conferir_tela.py sai com código 0); capturas sem overflow em celular e desktop, claro e escuro; exportação CSV e XLSX; aceite do responsável.",
+  "branch": "feat/f1-prototipo-execucao",
+  "verificacaoGeral": [
+    "python scripts/verificar_f1.py"
+  ],
+  "tarefas": [
+    {
+      "id": "T01",
+      "titulo": "Criar a branch da F1 a partir da main",
+      "descricao": "Regra de branch por fase (AGENTS.md › Regras deste projeto; PRD D18). Na raiz do projeto: (1) git switch main; (2) git pull --ff-only origin main (se falhar por rede/SSH, NÃO force: registre em notas e siga com a main local, que estava limpa em 09/12/2026); (3) git switch -c feat/f1-prototipo-execucao. As alterações ainda não commitadas em PRD.md, AGENTS.md e plano/ vão junto para a branch (git switch -c preserva a árvore de trabalho). Não faça commit na main. Não faça push. Commit só se o usuário pedir.",
+      "dependeDe": [],
+      "arquivos": [],
+      "pontos": 0,
+      "tamanho": "P",
+      "agente": "executor-leve",
+      "modelo": "haiku",
+      "esforco": "low",
+      "motivoEsforco": "comandos git padronizados, reversíveis",
+      "criterios": [
+        "git branch --show-current imprime feat/f1-prototipo-execucao",
+        "Nenhum commit novo na main (git log main -1 continua 46f03c6 ou o que veio do pull)",
+        "PRD.md, AGENTS.md e plano/ continuam com as alterações na árvore de trabalho"
+      ],
+      "verificacao": [
+        "git branch --show-current",
+        "git status --short"
+      ],
+      "prd": [
+        "D18"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Branch criada por executor-leve; conferido pelo orquestrador via git branch --show-current e git status."
+    },
+    {
+      "id": "T02",
+      "titulo": "Estrutura da página: HTML, tokens CSS copiados, tema e stubs de todos os scripts",
+      "descricao": "Criar o esqueleto completo para que as tarefas seguintes só editem seus próprios arquivos (ver PLANO.md › 'Arquivos e ordem de carga' e 'Convenções da página'). (1) web/estilo.css: copiar LITERALMENTE os tokens das linhas 5–55 de ../painel-indicadores/web/estilo.css (blocos :root, @media prefers-color-scheme dark com :root:not([data-theme=light]) e :root[data-theme=dark]); NÃO ler nem copiar a linha 66 desse arquivo (imagem base64 de 108 KB). Comentário no topo: 'Tokens copiados de painel-indicadores/web/estilo.css em <data>; copiar, não importar (AGENTS.md)'. Acrescentar os tokens de status: --st-executada: var(--ok); --st-parcial: var(--warn); --st-nao-executada: var(--bad); --st-sem-retorno: var(--ink-weak); --st-aguardando: var(--border-strong). Base: box-sizing, [hidden], body com var(--ground)/var(--ink)/var(--fonte). (2) web/css/layout.css: .wrap max-width 1440px; faixa .prototipo ('Protótipo — dados fictícios'); grade de indicadores (#sec-indicadores) com repeat(auto-fit,minmax(150px,1fr)) e, em max-width:600px, exatamente 2 colunas; grade de gráficos (status por dia ocupa a largura toda; motivos e aderência por fiscal lado a lado em >= 1024px, empilhados abaixo); cartões .cartao com var(--surface), var(--border), var(--raio-3), var(--shadow); estados .estado-carregando/.estado-erro/.estado-vazio. Criar vazios (só comentário de cabeçalho) web/css/indicadores.css, graficos.css, tabelas.css, detalhe.css. (3) web/execucao.html (lang=pt-BR, meta viewport, title 'Execução da Programação'): faixa de protótipo, header com logo e botão de tema, <main id=conteudo data-estado=carregando> com as seções na ordem do PRD (Telas e seções 1–9) usando os ids: sec-cabecalho, sec-filtros, sec-indicadores, sec-status-dia, sec-motivos, sec-aderencia-fiscal, sec-equipes, sec-pendentes, sec-fora (este como <details> fechado), e um contêiner #detalhe para o painel de detalhe. Os <link> e <script> exatamente na ordem do PLANO.md, todos scripts clássicos (sem type=module, para funcionar em file://). (4) Criar cada arquivo JS da lista do PLANO.md que ainda não existir como stub: '(function(){ var P = (window.PAINEL = window.PAINEL || {}); P.secoes = P.secoes || {}; /* <nome>: implementado em Txx */ })();' — sem lógica. NÃO criar web/ficticio/dados_ficticios.js nem web/vendor/ (são de T04 e T03). (5) web/js/tema.js: alterna data-theme=light|dark em <html>; preferência em localStorage chave 'execucao.tema'; o parâmetro de URL ?tema=claro|escuro tem prioridade (usado pelas capturas); sem preferência segue prefers-color-scheme. Procure como o painel de metas faz (grep 'data-theme' e 'theme' em ../painel-indicadores/web) e mantenha o mesmo comportamento. (6) Copiar ../painel-indicadores/web/assets/logo-amper-elinsa.png para web/assets/. Não criar config.js nem configuração de deploy.",
+      "dependeDe": [
+        "T01"
+      ],
+      "arquivos": [
+        "web/execucao.html",
+        "web/estilo.css",
+        "web/css/layout.css",
+        "web/css/indicadores.css",
+        "web/css/graficos.css",
+        "web/css/tabelas.css",
+        "web/css/detalhe.css",
+        "web/js/tema.js",
+        "web/assets/logo-amper-elinsa.png",
+        "web/js/*.js (stubs)",
+        "web/js/secoes/*.js (stubs)"
+      ],
+      "pontos": 3,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "vários arquivos, mas quase todos stubs; decisão de layout responsivo",
+      "criterios": [
+        "web/estilo.css contém os mesmos valores de --ok, --warn, --bad, --surface e --ground do painel de metas (claro e escuro) e os 5 tokens --st-*",
+        "web/execucao.html abre sem erro de JavaScript no console (com os stubs) e tem as 9 seções nos ids listados, na ordem do PRD",
+        "Todos os <script> da ordem do PLANO.md existem em disco (exceto dados_ficticios.js e vendor, que são de T03/T04)",
+        "?tema=escuro e ?tema=claro mudam data-theme em <html>; o botão alterna e persiste",
+        "Nenhuma ocorrência de 'supabase' (sem distinção de maiúsculas) em web/"
+      ],
+      "verificacao": [
+        "python -c \"import re,pathlib;h=pathlib.Path('web/execucao.html').read_text(encoding='utf-8');s=re.findall(r'<script src=\\\"([^\\\"]+)\\\"',h);f=[x for x in s if not pathlib.Path('web',x).exists() and 'ficticio' not in x and 'vendor' not in x];print(len(s),'scripts; faltando:',f);raise SystemExit(1 if f else 0)\"",
+        "grep -ril supabase web/ ; test $? -eq 1"
+      ],
+      "prd": [
+        "F1",
+        "R3"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador: tokens CSS idênticos (diff), 9 seções/ids e 22 scripts OK, sem supabase. NÃO verificado: console sem erro em navegador (adiado para T11, que cria o headless) e paridade do tema com o painel de metas."
+    },
+    {
+      "id": "T03",
+      "titulo": "SheetJS Community Edition 0.20.3 local em web/vendor/sheetjs",
+      "descricao": "D16. Baixar da fonte oficial, com a versão fixa (não use 'xlsx-latest' nem o npm): https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js e https://cdn.sheetjs.com/xlsx-0.20.3/package/LICENSE para web/vendor/sheetjs/. Conferir em https://cdn.sheetjs.com/xlsx-0.20.3/package/package.json que version=0.20.3 e license=Apache-2.0 (conferido pelo arquiteto em 09/12/2026; se divergir, pare e registre em notas). Criar web/vendor/sheetjs/VERSAO.md com: nome, versão, licença, URLs de origem, data do download e SHA-256 do xlsx.full.min.js (calcule com python hashlib ou certutil). Não editar o arquivo baixado.",
+      "dependeDe": [
+        "T01"
+      ],
+      "arquivos": [
+        "web/vendor/sheetjs/xlsx.full.min.js",
+        "web/vendor/sheetjs/LICENSE",
+        "web/vendor/sheetjs/VERSAO.md"
+      ],
+      "pontos": 1,
+      "tamanho": "P",
+      "agente": "executor-leve",
+      "modelo": "haiku",
+      "esforco": "low",
+      "motivoEsforco": "download e registro; URLs dadas",
+      "criterios": [
+        "node carrega o arquivo e XLSX.version === '0.20.3'",
+        "VERSAO.md tem SHA-256 igual ao calculado agora",
+        "LICENSE é o texto Apache-2.0"
+      ],
+      "verificacao": [
+        "node -e \"console.log(require('./web/vendor/sheetjs/xlsx.full.min.js').version)\"",
+        "python -c \"import hashlib;print(hashlib.sha256(open('web/vendor/sheetjs/xlsx.full.min.js','rb').read()).hexdigest())\"",
+        "grep -c 'Apache License' web/vendor/sheetjs/LICENSE"
+      ],
+      "prd": [
+        "F1",
+        "D16"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador (haiku) APROVADO: versão 0.20.3, SHA-256 confere, Apache-2.0. Não verificado: igualdade byte a byte com a fonte."
+    },
+    {
+      "id": "T04",
+      "titulo": "Gerador de dados fictícios (semente fixa) no formato do contrato",
+      "descricao": "Criar scripts/gerar_ficticios.py (só biblioteca padrão do Python) que grava web/ficticio/dados_ficticios.js com o conteúdo exato 'window.DADOS_FICTICIOS = <json>;\\n' (json.dumps com ensure_ascii=False, indent=1, chaves na ordem do contrato). O formato é o 'Contrato de dados F1' do PLANO.md — siga-o campo a campo (nomes, tipos, rótulos de status exatos). Regras: random.Random(20261209); referência 2026-12-09T10:00:00-03:00; programação de seg a sáb de 16/11/2026 a 12/12/2026; 24 equipes 'EQ 01'..'EQ 24'; fiscais F1..F5 ('Fiscal 1'..'Fiscal 5'); 10 motivos com os nomes exatos da lista do PRD (id 10 'Outros (observação obrigatória)' com exige_observacao=true); vigências: EQ 05 com F1 até 2026-11-29 e F2 a partir de 2026-11-30; EQ 24 sem vigência (fiscal null); as demais distribuídas entre F1..F5. 1 ou 2 obras por equipe por dia. O status final segue R2/R3/R4 a partir de 'reports' e 'correcao' (ver contrato), com corte às 08:00 do dia seguinte: linhas até 08/12 sem report nem correção = 'Sem retorno'; linhas de 09/12 em diante sem report = 'Aguardando'; uma parte (10% a 20%) das linhas de 09/12 tem report antes das 10:00. Distribuição nas linhas com data <= 2026-12-08: Executada 70%, Parcial 8%, Não executada 15%, Sem retorno 7% (cada uma a no máximo 3 p.p.). Casos obrigatórios (todos conferidos por --verificar): >= 10 obras programadas em 2+ dias; >= 5 obras programadas para 2+ equipes; >= 5 Parciais com programação posterior e >= 5 sem (tem_programacao_posterior calculado: existe outra linha da mesma obra com data maior, qualquer equipe); >= 3 linhas com 2 reports no dia (o mais recente vale, R4); >= 3 linhas com correção cujo status difere do último report (origem 'correção', R2); toda Não executada com motivo; todos os 10 motivos usados; fiscal F2 com pelo menos 2 Não executadas pelo motivo 1 (Chuva) entre 16/11 e 08/12 (cenário 'f2-chuva'); EQ 05 com linhas antes e depois de 30/11 (troca de fiscal, R8); todo motivo 10 com observação; 3 itens em fora_programacao (status Executada, obra que não está programada para aquela equipe naquela data, datas <= 08/12, pelo menos 1 entre 07/12 e 08/12), um deles da EQ 24; ids únicos; (data, equipe, obra) único. Valores das colunas da programação (D15) inventados e genéricos (ver contrato); textos dos reports começam com '[FICTÍCIO]'. Modo 'python scripts/gerar_ficticios.py --verificar' relê o arquivo gravado, imprime cada checagem com OK/FALHOU e a distribuição, e sai com código 1 se algo falhar. Rodar duas vezes gera arquivo idêntico. NÃO leia template-prog.xlsx nem qualquer dado real (as colunas já estão no PRD D15). Só esta tarefa e o orquestrador rodam o gerador (AGENTS.md: agentes em paralelo não regravam dados).",
+      "dependeDe": [
+        "T01"
+      ],
+      "arquivos": [
+        "scripts/gerar_ficticios.py",
+        "web/ficticio/dados_ficticios.js"
+      ],
+      "pontos": 3,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "desenho da distribuição com casos obrigatórios; define o contrato que a F2 precisa reproduzir",
+      "criterios": [
+        "python scripts/gerar_ficticios.py --verificar sai com 0 e mostra todas as checagens OK",
+        "Duas execuções seguidas produzem o mesmo SHA-256 de web/ficticio/dados_ficticios.js",
+        "Status usam exatamente: Executada, Parcial, Não executada, Sem retorno, Aguardando",
+        "Nenhum dado real (nomes, notas, PEPs reais) no arquivo"
+      ],
+      "verificacao": [
+        "python scripts/gerar_ficticios.py && python scripts/gerar_ficticios.py --verificar",
+        "python -c \"import hashlib;print(hashlib.sha256(open('web/ficticio/dados_ficticios.js','rb').read()).hexdigest())\" && python scripts/gerar_ficticios.py && python -c \"import hashlib;print(hashlib.sha256(open('web/ficticio/dados_ficticios.js','rb').read()).hexdigest())\""
+      ],
+      "prd": [
+        "F1",
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R8",
+        "R9",
+        "D8",
+        "D9",
+        "D15",
+        "P15"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO: --verificar ok, SHA-256 60d122d6... reproduzido em cópia no scratchpad, distribuição 69,9/8,1/15,0/7,0. Não conferido contra R1–R9 do PRD (isso é papel da T05)."
+    },
+    {
+      "id": "T05",
+      "titulo": "Cálculo de referência independente em Python, cenários e gabarito",
+      "descricao": "Implementar a partir do PRD (R1–R11, D9, D17 e definições provisórias da R11), SEM olhar web/js/ (independência exigida pelo AGENTS.md). (1) testes/cenarios.json: a lista de cenários do PLANO.md › 'Cenários' (nome + filtros no formato de hash do PLANO.md). (2) scripts/referencia.py (biblioteca padrão): lê web/ficticio/dados_ficticios.js (remove o prefixo 'window.DADOS_FICTICIOS = ' e o ';' final), resolve período e período anterior (R11 provisória, datas civis 'AAAA-MM-DD', referência = meta.referencia[:10]), aplica os filtros em E (período, fis — 'sem' = fiscal null —, eq, st, mot) e calcula para o período e para o anterior tudo do 'Formato do gabarito' do PLANO.md: indicadores (R5 com Parcial aderente = Parcial com tem_programacao_posterior; R6 com Aguardando coberto, D17; null quando Programadas = 0), status_por_dia (todos os dias do período, inclusive domingos com zero), motivos (R7, só qtd > 0, ordem qtd desc e id asc), aderencia_fiscal, equipes (uma linha por equipe × fiscal) e equipes_total, pendentes (ids de Não executada e Sem retorno, ordem data desc, equipe asc, obra asc) e fora_programacao (itens de fora_programacao que passam nos mesmos filtros, com status do próprio item e motivo null). Grava testes/gabarito.json. (3) 'python scripts/referencia.py --validar' confere a coerência dos dados fictícios de forma independente do gerador: status final x reports x correção (R2, R4), Sem retorno/Aguardando pelo corte 08:00 do dia seguinte (R3), fiscal x vigências (R8), tem_programacao_posterior recalculado (D9), motivo obrigatório e observação no motivo 10, unicidade (data, equipe, obra); e a coerência interna de cada cenário (soma de status_por_dia = programadas; equipes_total = indicadores; soma dos motivos = nao_executadas). Sai com 1 se algo falhar. (4) 'python scripts/referencia.py --checar' recalcula e compara com testes/gabarito.json gravado (sai 1 se diferir). (5) 'python scripts/referencia.py --resumo <cenario>' imprime em português, com números formatados (70,0%), os indicadores do cenário — é o que o usuário usa no aceite. Conferir à mão (em notas, com os números) um cenário pequeno: 'ontem' contando as linhas de 08/12 direto do arquivo.",
+      "dependeDe": [
+        "T04"
+      ],
+      "arquivos": [
+        "scripts/referencia.py",
+        "testes/cenarios.json",
+        "testes/gabarito.json"
+      ],
+      "pontos": 4,
+      "tamanho": "G",
+      "agente": "executor",
+      "modelo": "opus",
+      "esforco": "high",
+      "motivoEsforco": "é a fonte da verdade de todos os números; interpretação de regras (R5, R11 provisória, R8) e conferência manual",
+      "criterios": [
+        "python scripts/referencia.py --validar sai 0",
+        "python scripts/referencia.py --checar sai 0 depois de gravar",
+        "testes/gabarito.json tem todos os cenários do PLANO.md, com indicadores e indicadores_anterior",
+        "Cenário 'vazio' tem programadas 0 e aderencia/cobertura null; cenário 'pers-inicio' tem indicadores_anterior.programadas 0",
+        "Cenário 'f2-chuva': soma de equipes_total.nao_executadas = indicadores.nao_executadas e motivos com um único item de pct 100",
+        "Notas trazem a contagem manual do cenário 'ontem' batendo com o gabarito"
+      ],
+      "verificacao": [
+        "python scripts/referencia.py --validar",
+        "python scripts/referencia.py && python scripts/referencia.py --checar",
+        "python scripts/referencia.py --resumo padrao"
+      ],
+      "prd": [
+        "F1",
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R8",
+        "R9",
+        "R11",
+        "D9",
+        "D17"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Contagem manual do cenário 'ontem' (08/12), feita pelo executor com grep e refeita de forma independente pelo verificador em Python: 30 programadas (31 linhas menos 1 fora da programação), 26 Executadas, 1 Parcial (sem programação posterior, não aderente), 2 Não executadas (motivo 1), 1 Sem retorno, 0 Aguardando; Aderência 26/30 = 86,7%, Cobertura 29/30 = 96,7%; anterior 07/12: 21/4/4/1, aderência 70,0%. Bate com o gabarito. --validar e --checar saem 0. Não verificado de forma independente: os outros 11 cenários (serão cruzados com o JS na T08) e aderencia_fiscal/equipes/pendentes. DECISÃO PENDENTE com o responsável: Aguardando no denominador da Aderência (hoje=5,3%; padrao=50,0%) — recomendada exclusão; mudança exige alterar R5, referencia.py e JS juntos."
+    },
+    {
+      "id": "T06",
+      "titulo": "Camada de dados única (web/js/dados.js)",
+      "descricao": "Única peça que sabe de onde vêm os dados (AGENTS.md; F1 critério 'camada de dados única'). Implementar PAINEL.dados.carregar(opcoes) → Promise<dados no formato do contrato>. F1: lê window.DADOS_FICTICIOS (carregado por web/ficticio/dados_ficticios.js); se ausente → rejeita com Error('Dados não encontrados'). Valida o mínimo do contrato (versao === 1; meta.referencia; arrays fiscais, equipes, vigencias, motivos, programacao, fora_programacao) e rejeita com mensagem clara se faltar. Simulação de estados pela URL (lida aqui, não em outro arquivo): ?simular=carregando → Promise que nunca resolve; ?simular=erro → rejeita com Error('Falha simulada ao carregar os dados'); ?simular=vazio → devolve cópia com programacao e fora_programacao vazias. opcoes.simular, se passado, tem prioridade sobre a URL (para testes em Node). Também expõe PAINEL.dados.fonte = 'ficticio'. Comentário no topo: 'F2: trocar só este arquivo pela leitura de v_execucao_programacao no Supabase'. Nenhum fetch, nenhuma URL externa. Teste em Node: testes/js/dados.test.mjs (usa o carregador de testes/js/carregar.mjs criado em T07; se T07 ainda não existir, crie o carregador conforme descrito no PLANO.md › 'Testes JS em Node').",
+      "dependeDe": [
+        "T04"
+      ],
+      "arquivos": [
+        "web/js/dados.js",
+        "testes/js/dados.test.mjs"
+      ],
+      "pontos": 1,
+      "tamanho": "P",
+      "agente": "executor-leve",
+      "modelo": "haiku",
+      "esforco": "low",
+      "motivoEsforco": "um arquivo, interface definida no plano",
+      "criterios": [
+        "carregar() resolve com programacao.length igual ao do arquivo fictício",
+        "simular 'erro' rejeita; 'vazio' resolve com listas vazias; 'carregando' não resolve em 200 ms",
+        "Nenhuma ocorrência de fetch, XMLHttpRequest ou http em web/js/dados.js"
+      ],
+      "verificacao": [
+        "node --test testes/js/dados.test.mjs",
+        "grep -nE 'fetch|XMLHttpRequest|https?:' web/js/dados.js ; test $? -eq 1"
+      ],
+      "prd": [
+        "F1"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO (6/6). Não verificado: ?simular= via URL no navegador (cobrir na T11) e uso real por app.js (T10)."
+    },
+    {
+      "id": "T07",
+      "titulo": "Formatação pt-BR, períodos (R11 provisória) e carregador de testes em Node",
+      "descricao": "(1) testes/js/carregar.mjs: export function carregar(arquivos) que cria um contexto vm com window = o próprio contexto, roda cada script clássico (caminhos relativos à raiz) e devolve o contexto (ver PLANO.md › 'Testes JS em Node'). (2) web/js/formato.js → PAINEL.formato, sem Intl (determinístico): int(n) '1.234'; pct(v) '70,0%' com 1 casa (Math.round(v*10)/10) e '—' para null/NaN/Infinity; num1(v) '70,0'; data(iso 'AAAA-MM-DD') '09/12/2026'; dataHora(iso com offset) '09/12/2026 10:00' (usa a hora escrita no texto, que já está em -03:00); diaMes(iso) '09/12'; dif(n) '+5' / '−5' (sinal de menos U+2212) / '0'; pp(v) '+2,3 p.p.' / '−0,4 p.p.' / '0,0 p.p.'; esc(texto) escapa HTML. (3) web/js/periodo.js → PAINEL.periodo, só com strings 'AAAA-MM-DD' e aritmética em UTC (Date.UTC), nunca new Date('AAAA-MM-DD') local: hojeDe(referenciaISO) = referenciaISO.slice(0,10); resolver(filtros, referenciaISO) → {p, inicio, fim, rotulo} para p = hoje | ontem | semana | mes | pers (pers usa ini/fim; fim > referência é cortado na referência; ini > fim troca); anterior(periodo) → {inicio, fim} conforme R11 provisória; dias(inicio, fim) → lista de datas; rotulo em pt-BR ('Semana 07/12/2026 a 09/12/2026', 'Hoje 09/12/2026'). Exemplos obrigatórios nos testes: semana com referência 2026-12-09 → 2026-12-07..2026-12-09, anterior 2026-11-30..2026-12-02; mes → 2026-12-01..2026-12-09, anterior 2026-11-01..2026-11-09; mes com referência 2026-03-31 → anterior 2026-02-01..2026-02-28; pers 2026-11-16..2026-11-22 → anterior 2026-11-09..2026-11-15; hoje → anterior = ontem; ontem 2026-12-08 → anterior 2026-12-07; semana com referência num domingo (2026-12-13) → 2026-12-07..2026-12-13. Testes: testes/js/formato.test.mjs e testes/js/periodo.test.mjs (node --test).",
+      "dependeDe": [
+        "T01"
+      ],
+      "arquivos": [
+        "testes/js/carregar.mjs",
+        "web/js/formato.js",
+        "web/js/periodo.js",
+        "testes/js/formato.test.mjs",
+        "testes/js/periodo.test.mjs"
+      ],
+      "pontos": 2,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "armadilhas de fuso e datas; regra provisória R11",
+      "criterios": [
+        "Todos os exemplos da descrição passam em node --test",
+        "pct(null) e pct(NaN) devolvem '—'",
+        "Nenhum new Date('AAAA-MM-DD') sem UTC em periodo.js"
+      ],
+      "verificacao": [
+        "node --test testes/js/formato.test.mjs testes/js/periodo.test.mjs"
+      ],
+      "prd": [
+        "F1",
+        "R11"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO (17/17 testes). Pendências BAIXAS: dif(-0.4) devolve \"−0\"; pers totalmente futuro colapsa em 1 dia; PRD R11 traz exemplo \"semana 08–14/12 contra 01–07/12\" que contradiz a regra provisória segunda–domingo (08/12/2026 é terça) — perguntar ao responsável."
+    },
+    {
+      "id": "T08",
+      "titulo": "Métricas no JS (web/js/metricas.js) conferidas contra o gabarito",
+      "descricao": "Implementar a partir do PRD (R1–R11, D9, D17), SEM ler scripts/referencia.py (a independência é o que dá valor à conferência; use só testes/gabarito.json para comparar). PAINEL.metricas.calcular(dados, filtros) → resultado com as MESMAS chaves e ordenações do 'Formato do gabarito' do PLANO.md, exceto que pendentes e fora_programacao trazem os objetos das linhas (não só ids), mais periodo, anterior e filtros. Usa PAINEL.periodo para o período e o anterior; filtros em E; fiscal 'sem' = fiscal null; Aderência e Cobertura = null quando programadas = 0 (nunca NaN). Também PAINEL.metricas.ROTULOS (código → rótulo de status: executada→'Executada', parcial→'Parcial', nao_executada→'Não executada', sem_retorno→'Sem retorno', aguardando→'Aguardando') e PAINEL.metricas.opcoes(dados) → listas para os filtros (fiscais + 'Sem fiscal', equipes ordenadas, status, motivos). Função pura: sem DOM. Teste testes/js/metricas.test.mjs: para cada cenário de testes/gabarito.json, carrega formato.js, periodo.js, dados_ficticios.js e metricas.js, roda calcular e compara chave a chave com o gabarito (inteiros iguais; percentuais com tolerância 1e-9; listas na mesma ordem; pendentes e fora_programacao comparados pelos ids). Mensagem de falha deve dizer cenário e chave.",
+      "dependeDe": [
+        "T05",
+        "T07"
+      ],
+      "arquivos": [
+        "web/js/metricas.js",
+        "testes/js/metricas.test.mjs"
+      ],
+      "pontos": 3,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "cálculo de regra de negócio, mas com gabarito automático",
+      "criterios": [
+        "node --test testes/js/metricas.test.mjs passa em todos os cenários do gabarito",
+        "Cenário 'vazio' devolve aderencia e cobertura null",
+        "metricas.js não acessa document nem window.DADOS_FICTICIOS (recebe dados por parâmetro)"
+      ],
+      "verificacao": [
+        "node --test testes/js/metricas.test.mjs",
+        "grep -nE 'document|DADOS_FICTICIOS' web/js/metricas.js ; test $? -eq 1"
+      ],
+      "prd": [
+        "F1",
+        "R1",
+        "R3",
+        "R5",
+        "R6",
+        "R7",
+        "R8",
+        "R9",
+        "R11",
+        "D9",
+        "D17"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO: 47/47 testes, 12 cenários = gabarito. BAIXAS: filtro fis/eq com !== estrito (tipos), status desconhecido gera NaN em status_por_dia. Regra Aguardando isolada em AGUARDANDO_NO_DENOMINADOR_ADERENCIA."
+    },
+    {
+      "id": "T09",
+      "titulo": "Estado dos filtros na URL (web/js/estado.js)",
+      "descricao": "PAINEL.estado conforme PLANO.md › 'Formato do hash': ler(hash) → {p, ini, fim, fis, eq, st, mot, det} com padrão p='semana' e chaves ausentes = null (mot vira número); escrever(estado) → '#p=...' só com chaves não nulas, na ordem p, ini, fim, fis, eq, st, mot, det, valores com encodeURIComponent; alternar(estado, chave, valor) → novo estado (mesmo valor → null; outro → valor; limpa det); limpar(estado) → {p: estado.p, ini, fim} (mantém período); valido(estado, dados) descarta valores desconhecidos (fiscal, equipe, status ou motivo inexistente) devolvendo também a lista do que foi descartado. Puro, sem DOM (app.js liga ao location.hash). Testes testes/js/estado.test.mjs com: '' → p semana; '#p=pers&ini=2026-11-16&fim=2026-11-22' ida e volta; '#fis=sem&eq=EQ%2005' → fis 'sem', eq 'EQ 05'; alternar mot 1 duas vezes volta a null; status inválido 'xyz' descartado.",
+      "dependeDe": [
+        "T07"
+      ],
+      "arquivos": [
+        "web/js/estado.js",
+        "testes/js/estado.test.mjs"
+      ],
+      "pontos": 1,
+      "tamanho": "P",
+      "agente": "executor-leve",
+      "modelo": "haiku",
+      "esforco": "low",
+      "motivoEsforco": "funções puras com formato definido",
+      "criterios": [
+        "node --test testes/js/estado.test.mjs passa com os 5 casos da descrição"
+      ],
+      "verificacao": [
+        "node --test testes/js/estado.test.mjs"
+      ],
+      "prd": [
+        "F1"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 1,
+      "notas": "1ª conferência: APROVADO com 1 MÉDIA (ini/fim fora de pers); corrigido e testes 9/9 reconferidos pelo orquestrador (node --test)."
+    },
+    {
+      "id": "T10",
+      "titulo": "App: filtros, cabeçalho, estados (carregando, sem dados, erro) e orquestração",
+      "descricao": "(1) web/js/app.js: na carga, marca main#conteudo data-estado='carregando' e mostra 'Carregando dados…'; chama PAINEL.dados.carregar(); erro → data-estado='erro' com a mensagem e botão 'Tentar de novo'; sucesso → lê o hash (PAINEL.estado), valida, calcula (PAINEL.metricas.calcular) e chama render(el, resultado, ctx) de cada seção em PAINEL.secoes na ordem cabecalho, filtros, indicadores, status_dia, motivos, aderencia_fiscal, tabela_equipes, pendentes, fora_programacao (seção ausente ou sem render é ignorada sem erro); se det estiver no hash, chama PAINEL.secoes.detalhe.abrir(id, ctx). Escuta hashchange e recalcula tudo. ctx = {dados, estado, resultado, formato: PAINEL.formato, acoes: {alternarFiltro(chave, valor), definirFiltros(parcial), limpar(), abrirDetalhe(id), fecharDetalhe()}} — as ações só mudam location.hash. Sem obras no filtro → data-estado='vazio' e aviso 'Sem dados no filtro' com botão 'Limpar filtros' no topo; as seções continuam chamadas (cada uma mostra seu vazio). Ao terminar cada render: document.body.dataset.pronto = '1' (as capturas e a conferência esperam por isso). (2) web/js/secoes/cabecalho.js: título 'Execução da Programação', período ativo (rotulo do período), 'Última atualização: dd/mm/aaaa hh:mm' de meta.ultima_atualizacao, e o selo 'Dados fictícios'. (3) web/js/secoes/filtros.js: botões de período Hoje, Ontem, Semana, Mês, Personalizado (este mostra 2 campos date com max = data de referência); selects Fiscal (Todos, Fiscal 1..5, Sem fiscal), Equipe (Todas + equipes), Status (Todos + 5 rótulos exatos), Motivo (Todos + 10 motivos); chips dos filtros ativos com 'x' e 'Limpar filtros'. Listas não se restringem umas às outras (premissa F1). Filtro descartado por valor inválido aparece como aviso discreto. (4) Estilos em web/css/layout.css. Rótulos e status exatamente como no PRD.",
+      "dependeDe": [
+        "T02",
+        "T06",
+        "T08",
+        "T09"
+      ],
+      "arquivos": [
+        "web/js/app.js",
+        "web/js/secoes/cabecalho.js",
+        "web/js/secoes/filtros.js",
+        "web/css/layout.css"
+      ],
+      "pontos": 3,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "orquestração e estados; verificação com navegador",
+      "criterios": [
+        "Abrindo web/execucao.html: cabeçalho com o período 'Semana 07/12/2026 a 09/12/2026' e última atualização",
+        "Trocar qualquer filtro muda location.hash e recalcula; voltar no navegador restaura",
+        "?simular=carregando, ?simular=erro e #eq=EQ%2024&fis=F1 (vazio) mostram os três estados",
+        "Nenhum erro no console com as seções ainda em stub"
+      ],
+      "verificacao": [
+        "Verificação no navegador headless fica automatizada em T11 (scripts/conferir_tela.py --secoes estado); até lá, abrir no Chrome/Edge e conferir os critérios"
+      ],
+      "prd": [
+        "F1",
+        "R3",
+        "R8"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 1,
+      "notas": "Verificador: INCOMPLETO (cliques/Voltar para T11) + 1 MÉDIA (primeiro render sem catch) corrigida e conferida pelo orquestrador (grep + node --test 47/47; executor provou erro forçado em Chrome headless). Não verificado em navegador: cliques nos filtros, chips, Voltar (T11); foco do teclado se perde ao redesenhar (T20)."
+    },
+    {
+      "id": "T11",
+      "titulo": "Navegador headless e conferência da tela contra o gabarito (scripts/conferir_tela.py)",
+      "descricao": "(1) scripts/navegador.py: adaptar (copiar, não importar) de ../painel-indicadores/scripts/rodar_js.py a localização do Chrome/Edge e a execução headless; função dump_dom(url, largura=1440, altura=900, espera_ms=5000) → HTML final (--headless=new --dump-dom --virtual-time-budget, --allow-file-access-from-files, perfil temporário). (2) scripts/conferir_tela.py: para cada cenário de testes/gabarito.json, abre file:///…/web/execucao.html + hash do cenário, exige body data-pronto='1', lê todos os elementos com data-ref/data-valor (html.parser) e compara com o gabarito pelo 'Catálogo de data-ref' do PLANO.md (inteiros iguais; percentuais tolerância 1e-6; segmento de status por dia ausente = 0; listas pend/fora comparadas por ids e ordem). Opção --secoes estado,indicadores,dias,motivos,fiscais,equipes,pendentes,fora (padrão: todas); '--secoes estado' confere só data-estado: 'ok' nos cenários com obras, 'vazio' no cenário vazio, e 'erro' com ?simular=erro e 'carregando' com ?simular=carregando. Saída: uma linha por cenário × seção com OK/FALHOU e as 5 primeiras diferenças; código 1 se algo falhar. Opção --cenario <nome>.",
+      "dependeDe": [
+        "T05",
+        "T10"
+      ],
+      "arquivos": [
+        "scripts/navegador.py",
+        "scripts/conferir_tela.py"
+      ],
+      "pontos": 2,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "adaptar padrão existente do painel de metas",
+      "criterios": [
+        "python scripts/conferir_tela.py --secoes estado sai 0",
+        "Com uma seção ainda em stub, '--secoes indicadores' falha apontando as refs ausentes (falha esperada até T12)"
+      ],
+      "verificacao": [
+        "python scripts/conferir_tela.py --secoes estado"
+      ],
+      "prd": [
+        "F1"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO: conferir_tela --secoes estado 15 OK; conferir_interacao 30 OK; seções sem dados = NAO IMPLEMENTADO (nunca OK). BAIXAS: data-ref duplicado só confere o primeiro; sem teste de mutação. Achado T10 p/ T20: intervalo de datas invertido troca em silêncio (hash e campos inconsistentes)."
+    },
+    {
+      "id": "T12",
+      "titulo": "Seção Indicadores (7 cartões com variação R11)",
+      "descricao": "web/js/secoes/indicadores.js (render) e web/css/indicadores.css. Sete cartões, nesta ordem e com estes rótulos: Programadas, Executadas, Parciais, Não executadas, Sem retorno, Aderência, Cobertura de report. Valor: contagens com formato.int; Aderência e Cobertura com formato.pct ('—' quando null). Variação contra o anterior (R11 provisória): contagens com formato.dif; percentuais com formato.pp; '—' quando indicadores_anterior.programadas = 0. Cor da variação: Executadas, Aderência, Cobertura subir = var(--ok), cair = var(--bad); Não executadas e Sem retorno ao contrário; Programadas e Parciais neutras (var(--ink-mid)). Sempre há texto além da cor (sinal +/−). title do chip: 'vs dd/mm/aaaa a dd/mm/aaaa: <valor anterior>'. Cartão Programadas: linha 'N aguardando' quando aguardando > 0. Cartão Aderência: nota pequena 'regra provisória (D9)'. Barra lateral colorida dos cartões de status usa os tokens --st-*. data-ref conforme o Catálogo do PLANO.md (ind.<chave> e ind.<chave>.ant em todos os 8 valores: programadas, executadas, parciais, nao_executadas, sem_retorno, aguardando, aderencia, cobertura; data-valor = número cru, '' para null). Celular: a grade de 2 colunas vem do layout.css (T02); o texto não pode estourar o cartão em 390 px.",
+      "dependeDe": [
+        "T11"
+      ],
+      "arquivos": [
+        "web/js/secoes/indicadores.js",
+        "web/css/indicadores.css"
+      ],
+      "pontos": 1,
+      "tamanho": "P",
+      "agente": "executor-leve",
+      "modelo": "haiku",
+      "esforco": "low",
+      "motivoEsforco": "renderização com regras explícitas e conferência automática",
+      "criterios": [
+        "python scripts/conferir_tela.py --secoes indicadores sai 0 em todos os cenários",
+        "Cenário vazio mostra '—' em Aderência e Cobertura, sem 'NaN' na página"
+      ],
+      "verificacao": [
+        "python scripts/conferir_tela.py --secoes indicadores",
+        "python -c \"import sys;sys.path.insert(0,'scripts');import navegador,pathlib;u=pathlib.Path('web/execucao.html').resolve().as_uri()+'#eq=EQ%2024&fis=F1';h=navegador.dump_dom(u);print('NaN' in h);raise SystemExit(1 if 'NaN' in h else 0)\""
+      ],
+      "prd": [
+        "F1",
+        "R5",
+        "R6",
+        "R11",
+        "D9",
+        "D17"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO: 12 OK, rc 0, 390px 2 colunas sem overflow. BAIXA: cor do chip usa diferença bruta (0,04 p.p. aparece \"0,0 p.p.\" colorido)."
+    },
+    {
+      "id": "T13",
+      "titulo": "Gráficos SVG (web/js/graficos.js) e Status por dia",
+      "descricao": "(1) web/js/graficos.js → PAINEL.graficos, SVG puro (sem biblioteca; mesmo princípio do painel de metas): barrasEmpilhadas(series, opcoes) e barrasHorizontais(itens, opcoes), ambos devolvendo string SVG com viewBox e width='100%' (escala com o contêiner, nunca largura fixa em px que estoure 390 px), cores por var(--st-*) via atributo style/fill='var(...)', <title> em cada barra para dica, e atributos data-ref/data-valor repassados. barrasHorizontais aceita item.clicavel → role='button', tabindex='0', data-acao com chave/valor (o clique e Enter são ligados pela seção). (2) web/js/secoes/status_dia.js: barras empilhadas por dia com os 5 status nas cores fixas (R3), na ordem Executada, Parcial, Não executada, Sem retorno, Aguardando; eixo x 'dd/mm' (com mais de 14 dias, rótulo a cada 2 ou 7 dias); legenda com os 5 rótulos exatos; <title> 'dd/mm/aaaa — Executada: n; Parcial: n; …'. Grupo de cada dia com data-ref='dia.<AAAA-MM-DD>' data-valor=total; segmento com data-ref='dia.<AAAA-MM-DD>.<codigo>' só quando > 0. Sem obras → 'Sem dados no filtro'. Sem clique de filtro nesta seção (PRD só pede motivo, fiscal e equipe). Estilos em web/css/graficos.css.",
+      "dependeDe": [
+        "T11"
+      ],
+      "arquivos": [
+        "web/js/graficos.js",
+        "web/js/secoes/status_dia.js",
+        "web/css/graficos.css"
+      ],
+      "pontos": 3,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "desenho do componente SVG responsivo reutilizado por T14",
+      "criterios": [
+        "python scripts/conferir_tela.py --secoes dias sai 0",
+        "Cenário 'pers-tudo' (24 dias) cabe em 390 px sem rolagem horizontal da página"
+      ],
+      "verificacao": [
+        "python scripts/conferir_tela.py --secoes dias"
+      ],
+      "prd": [
+        "F1",
+        "R3"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 1,
+      "notas": "1ª: MÉDIA (eixo ~7,6 px a 390 px) corrigida; reverificada em Chrome via scripts/navegador.py: fonte efetiva 10,125 px (folga 0,125), scrollWidth=clientWidth em 390/768/1440, 24 grupos, sem sobreposição, 12 OK. Não verificado: eixo y individual, outros períodos, celular físico, tema escuro."
+    },
+    {
+      "id": "T14",
+      "titulo": "Motivos de não execução e Aderência por fiscal (clique filtra)",
+      "descricao": "Usar PAINEL.graficos.barrasHorizontais (T13); não alterar graficos.js (se faltar algo, registre em notas e peça). (1) web/js/secoes/motivos.js: barras da maior para a menor (ordem do resultado), rótulo do motivo, 'n (40,0%)'; cor var(--st-nao-executada); clique ou Enter chama ctx.acoes.alternarFiltro('mot', id); motivo ativo destacado e com aria-pressed='true'. data-ref mot.<id>.qtd e mot.<id>.pct. Sem não executadas → 'Sem não executadas no filtro'. (2) web/js/secoes/aderencia_fiscal.js: barras ordenadas (ordem do resultado), valor formato.pct e, ao lado, 'n programadas'; 'Sem fiscal' com destaque de alerta (var(--warn), ícone textual '!' e texto 'equipe sem fiscal vigente', R8); clique alterna o filtro fis (id ou 'sem'). data-ref fis.<id|sem>.aderencia e fis.<id|sem>.programadas. Estilos extras em web/css/graficos.css só com seletores prefixados #sec-motivos e #sec-aderencia-fiscal.",
+      "dependeDe": [
+        "T13"
+      ],
+      "arquivos": [
+        "web/js/secoes/motivos.js",
+        "web/js/secoes/aderencia_fiscal.js",
+        "web/css/graficos.css"
+      ],
+      "pontos": 2,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "duas seções com interação; padrão definido",
+      "criterios": [
+        "python scripts/conferir_tela.py --secoes motivos,fiscais sai 0",
+        "Clicar em 'Chuva ou condição climática' leva o hash a conter mot=1 e todas as seções recalculam; clicar de novo remove",
+        "'Sem fiscal' aparece com alerta no cenário 'sem-fiscal'"
+      ],
+      "verificacao": [
+        "python scripts/conferir_tela.py --secoes motivos,fiscais"
+      ],
+      "prd": [
+        "F1",
+        "R5",
+        "R7",
+        "R8"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO: 24 OK; motivos e aderência por fiscal conferidos contra gabarito; clique/Enter/Espaço; 390px fonte 10,13 px. MÉDIA de acessibilidade para T20: após Enter/Espaço a seção re-renderiza e o foco cai no body (2º Espaço não desfaz o filtro) — resolver de forma CENTRAL no app.js (restaurar foco por data-acao/data-acao-valor após render), vale também para filtros (T10) e tabela por equipe. BAIXAS: data-ref sem esc() em r.fiscal/m.motivo_id; encolher só no render (sem resize)."
+    },
+    {
+      "id": "T15",
+      "titulo": "Tabela genérica ordenável (web/js/tabela.js) e Tabela por equipe",
+      "descricao": "(1) web/js/tabela.js → PAINEL.tabela.render(el, def) com def = {id, colunas:[{chave, rotulo, tipo:'texto'|'inteiro'|'pct'|'data', ref?}], linhas, total?, ordem:{chave, dir}, busca?:{rotulo, campo}, idLinha?(l), refLinha?, aoClicarLinha?(l), aoClicarCelula?{chave: fn}, exportar?:{nome, titulo}}. Cabeçalhos clicáveis ordenam (asc/desc, aria-sort, números numericamente, null por último, texto com localeCompare 'pt-BR'); linha de total fixa no fim (não ordena); busca filtra só a tabela (substring, sem diferença de maiúsculas, trim) e mostra 'n linhas'; barra com botões 'CSV' e 'XLSX' que chamam PAINEL.exportar.baixar(formato, def, linhasVisiveis) se PAINEL.exportar.baixar existir (senão ficam desabilitados com title 'em construção'); guarda o estado de ordenação/busca por id entre re-renderizações; expõe PAINEL.tabela.linhasVisiveis(id). Tabela dentro de um contêiner com overflow-x:auto (a página não pode rolar na horizontal). (2) web/js/secoes/tabela_equipes.js: colunas Equipe, Fiscal, Programadas, Executadas, Parciais, Não executadas, Sem retorno, Aderência % (rótulos exatos), uma linha por equipe × fiscal (resultado.equipes), total = resultado.equipes_total, ordem inicial Equipe asc; clicar na equipe alterna o filtro eq; 'Sem fiscal' com alerta; data-ref eq.<equipe>|<fiscal>.<coluna> e eq.total.<coluna> (catálogo do PLANO.md); exportar nome 'equipes'. Estilos em web/css/tabelas.css.",
+      "dependeDe": [
+        "T11"
+      ],
+      "arquivos": [
+        "web/js/tabela.js",
+        "web/js/secoes/tabela_equipes.js",
+        "web/css/tabelas.css"
+      ],
+      "pontos": 3,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "componente reutilizado por T16 e T18",
+      "criterios": [
+        "python scripts/conferir_tela.py --secoes equipes sai 0",
+        "Ordenar por qualquer coluna funciona nos dois sentidos; o total continua no fim",
+        "No cenário 'f2-chuva', eq.total.nao_executadas = ind.nao_executadas"
+      ],
+      "verificacao": [
+        "python scripts/conferir_tela.py --secoes equipes"
+      ],
+      "prd": [
+        "F1",
+        "R5",
+        "R8"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO: 12 OK; ordenação, busca, clique filtra, Sem fiscal. BAIXAS: sem teste com valores nulos; XSS só por leitura. Exportar desabilitado até T18."
+    },
+    {
+      "id": "T16",
+      "titulo": "Listas: Obras não executadas e sem retorno; Executadas fora da programação",
+      "descricao": "Usar PAINEL.tabela (T15); não alterar tabela.js (se faltar algo, registre em notas). (1) web/js/secoes/pendentes.js: colunas Data, Equipe, Fiscal, Obra, Status, Motivo, Observação, Trecho do report (primeiros 80 caracteres do texto do report mais recente, com '…'; vazio se não houver); ordem inicial do resultado (data desc, equipe, obra); busca por código da obra (campo obra); status com selo na cor --st-* e o rótulo exato; clicar na linha (ou Enter) chama ctx.acoes.abrirDetalhe(id); linhas com data-ref='pend' data-id=<id>; exportar nome 'pendentes'. Sem linhas → 'Nenhuma obra não executada ou sem retorno no filtro'. (2) web/js/secoes/fora_programacao.js: dentro do <details id=sec-fora> (fechado por padrão), summary 'Executadas fora da programação (n)'; colunas Data, Equipe, Fiscal, Obra, Status, Trecho do report; clique abre o detalhe; data-ref='fora' data-id=<id>; exportar nome 'fora_programacao'. Lista curta: se n = 0, summary '(0)' e texto 'Nenhuma no filtro'. Estilos em web/css/tabelas.css com seletores prefixados #sec-pendentes e #sec-fora.",
+      "dependeDe": [
+        "T15"
+      ],
+      "arquivos": [
+        "web/js/secoes/pendentes.js",
+        "web/js/secoes/fora_programacao.js",
+        "web/css/tabelas.css"
+      ],
+      "pontos": 2,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "duas seções sobre componente pronto",
+      "criterios": [
+        "python scripts/conferir_tela.py --secoes pendentes,fora sai 0",
+        "A busca '9' reduz a lista e o contador; limpar a busca restaura",
+        "A seção fora da programação começa recolhida"
+      ],
+      "verificacao": [
+        "python scripts/conferir_tela.py --secoes pendentes,fora"
+      ],
+      "prd": [
+        "F1",
+        "R3",
+        "R7",
+        "R9"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO: 24 OK; clique/Enter abrem detalhe, Esc devolve foco, busca, recolhida, 390px, status com marca+texto. BAIXA p/ T20: MutationObserver criado a cada render sem disconnect (11 observers após 7 trocas); tabela.js não expõe tabindex/data-ref (preferível colocar direto no HTML). Nota: com mot ativo a lista \"fora\" fica vazia (fora não tem motivo) — confirmar que é o desejado. Não verificado: foco após Esc via Enter, exportação."
+    },
+    {
+      "id": "T17",
+      "titulo": "Detalhe da obra (linha da programação + report original + correção)",
+      "descricao": "web/js/secoes/detalhe.js → PAINEL.secoes.detalhe.abrir(id, ctx) e fechar(); web/css/detalhe.css. Painel modal (role='dialog', aria-modal='true', aria-labelledby) dentro de #detalhe; em telas <= 600 px ocupa a tela toda; desktop, largura máx. 720 px. Procura o id em dados.programacao e, se não achar, em dados.fora_programacao. Conteúdo, nesta ordem: título 'Obra <obra> — <equipe> — dd/mm/aaaa'; status final com selo da cor e rótulo exato, origem ('correção' | 'report' | 'automático', R2), fiscal (ou 'Sem fiscal' com alerta, R8), motivo e observação; seção 'Linha da programação' com as 12 colunas na ordem do PRD D15 (DATA, SEMANA, NOTA, STATUS, POSTE, INTERVENÇAO, PEP, DESCRIÇÃO, LOCALIDADE, EQUIPE, CLIENTES ATENDIDOS, OBSERVAÇÃO) em lista de definição, com o rótulo da coluna STATUS escrito 'STATUS (na programação)'; para item de fora_programacao, no lugar dela o aviso 'Obra fora da programação desta equipe nesta data (R9)'; seção 'Report original' com cada report (dd/mm/aaaa hh:mm, autor, texto em fonte mono com quebra de linha preservada), o mais recente marcado 'vale este (R4)', ou 'Sem report' ; seção 'Correção' quando houver (por, em, status e motivo corrigidos, justificativa). Fechar: botão 'Fechar' (x), tecla Esc e clique no fundo; o foco volta ao elemento que abriu. Abrir/fechar via ctx.acoes (hash det=<id>), para que o link com det abra direto. id inexistente → não abre e remove det do hash. Texto sempre escapado (formato.esc).",
+      "dependeDe": [
+        "T11"
+      ],
+      "arquivos": [
+        "web/js/secoes/detalhe.js",
+        "web/css/detalhe.css"
+      ],
+      "pontos": 2,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "modal acessível e responsivo; verificação parcialmente visual",
+      "criterios": [
+        "Abrir web/execucao.html#det=<id de uma linha com correção> mostra as 12 colunas, 2+ blocos (report e correção) e origem 'correção'",
+        "#det=<id de fora_programacao> mostra o aviso R9",
+        "Esc fecha e remove det do hash",
+        "Em 390 px o painel não causa rolagem horizontal"
+      ],
+      "verificacao": [
+        "python -c \"import sys,json,re,pathlib;sys.path.insert(0,'scripts');import navegador;t=pathlib.Path('web/ficticio/dados_ficticios.js').read_text(encoding='utf-8');d=json.loads(t[t.index('{'):t.rindex('}')+1]);l=[x for x in d['programacao'] if x['correcao']][0];h=navegador.dump_dom(pathlib.Path('web/execucao.html').resolve().as_uri()+'#det='+l['id']);ok=all(c in h for c in ['SEMANA','POSTE','INTERVENÇAO','CLIENTES ATENDIDOS','STATUS (na programação)','correção']);print(l['id'],ok);raise SystemExit(0 if ok else 1)\""
+      ],
+      "prd": [
+        "F1",
+        "R2",
+        "R4",
+        "R8",
+        "R9",
+        "D15"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO (Chrome real): P0004/R0001/P0008/inexistente, Esc, 390px, XSS. BAIXAS: nenhuma lista chama abrirDetalhe (T16 deve ligar); ordenação de reports por string assume offset -03:00. Não verificado: 2+ reports no modal, tema escuro."
+    },
+    {
+      "id": "T18",
+      "titulo": "Exportação CSV e XLSX das tabelas (web/js/exportar.js)",
+      "descricao": "PAINEL.exportar: (a) dados(def, linhas, ctx) → {cabecalho:[rótulos das colunas], linhas:[[valores crus]]} — exatamente as linhas visíveis (filtros, busca e ordenação em uso), mais a linha de total quando a tabela tiver; datas como texto dd/mm/aaaa; percentuais como número arredondado a 1 casa (cabeçalho 'Aderência (%)'); null → vazio. (b) csv(tab) → string: BOM UTF-8 + linhas com separador ';', CRLF, decimal com vírgula, aspas duplas quando o campo tem ';', aspas ou quebra de linha (aspas internas dobradas). (c) xlsx(tab, filtrosTexto) → workbook SheetJS: aba com a tabela (nomes: 'Equipes', 'Não executadas e sem retorno', 'Fora da programação'; máx. 31 caracteres) com números como números, e aba 'Filtros' com período (dd/mm/aaaa a dd/mm/aaaa), fiscal, equipe, status, motivo, busca, data de referência e 'Dados fictícios'. (d) baixar(formato, def, linhas) → gera e baixa 'execucao_<nome>_<AAAA-MM-DD>_a_<AAAA-MM-DD>.csv|xlsx' (Blob + a[download]; XLSX com XLSX.write type 'array'); usa window.XLSX carregado de web/vendor/sheetjs (T03), nunca CDN. Teste testes/js/exportar.test.mjs: carrega xlsx.full.min.js, formato, periodo, dados fictícios, metricas e exportar no vm; para o cenário 'f2-chuva' gera a tabela de equipes, confere que a linha de total do CSV tem o mesmo nao_executadas do gabarito, que o CSV começa com BOM e usa ';', e que XLSX.write → XLSX.read devolve as mesmas células (números como tipo n) e a aba 'Filtros'.",
+      "dependeDe": [
+        "T03",
+        "T15",
+        "T16"
+      ],
+      "arquivos": [
+        "web/js/exportar.js",
+        "testes/js/exportar.test.mjs"
+      ],
+      "pontos": 2,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "formato de arquivo e integração com SheetJS",
+      "criterios": [
+        "node --test testes/js/exportar.test.mjs passa",
+        "No navegador, os botões CSV e XLSX das 3 tabelas baixam arquivos que abrem no Excel com acentos corretos",
+        "Nenhuma URL externa em web/js/exportar.js"
+      ],
+      "verificacao": [
+        "node --test testes/js/exportar.test.mjs",
+        "grep -nE 'https?:' web/js/exportar.js ; test $? -eq 1"
+      ],
+      "prd": [
+        "F1",
+        "D16"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO (Chrome via navegador.py, 6 botões): CSV com BOM/;/CRLF, total = gabarito, 24 equipes + total; XLSX reabre igual ao CSV, números tipo n, sem fórmulas; injeção neutralizada; nome do arquivo sem caminho. BAIXA: neutralizar só olha o 1º caractere (\" =1+1\" com espaço antes não é neutralizado; Excel pode ou não tratar como fórmula). Busca da tabela não aparece na aba Filtros. Não verificado: abrir no Excel real (usuário), cabeçalho em negrito."
+    },
+    {
+      "id": "T19",
+      "titulo": "Capturas headless (celular/desktop, claro/escuro) com medida de overflow e layout",
+      "descricao": "scripts/capturar_telas.py, adaptado de ../painel-indicadores/scripts/capturar_telas.py (copiar, não importar), usando scripts/navegador.py. Grava em plano/visual/capturas/<estado>_<tema>_<largura>.png (página inteira) e medidas.json. Larguras 390 e 1440 para todos os estados; 768 só para 'padrao'. Temas claro e escuro (?tema=claro|escuro). Estados: padrao (sem hash), filtro (#p=pers&ini=2026-11-16&fim=2026-12-09&fis=F2&mot=1), vazio (#eq=EQ%2024&fis=F1), carregando (?simular=carregando), erro (?simular=erro), detalhe (#det=<id da primeira linha com correção>), fora-aberto (seção fora da programação aberta, via script que abre o <details>). medidas.json por captura: scrollWidth, innerWidth, overflow (scrollWidth > innerWidth), colunas da grade de indicadores (contagem de getComputedStyle(#sec-indicadores grade).gridTemplateColumns) e se #sec-motivos e #sec-aderencia-fiscal estão empilhados (mesmo offsetLeft) em 390. Sai com 1 se houver overflow, se em 390 a grade de indicadores não tiver 2 colunas ou se os gráficos não estiverem empilhados em 390. Não corrigir CSS nesta tarefa: só medir e registrar em notas o que falhou (T20 corrige).",
+      "dependeDe": [
+        "T12",
+        "T14",
+        "T16",
+        "T17",
+        "T18"
+      ],
+      "arquivos": [
+        "scripts/capturar_telas.py",
+        "plano/visual/capturas/"
+      ],
+      "pontos": 2,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "adaptação de script existente",
+      "criterios": [
+        "Gera 30 PNGs (7 estados × 2 temas × 2 larguras + padrao 768 nos 2 temas) e medidas.json",
+        "O script devolve código 1 quando há overflow (testado forçando um elemento largo numa cópia temporária, sem alterar web/)"
+      ],
+      "verificacao": [
+        "python scripts/capturar_telas.py"
+      ],
+      "prd": [
+        "F1"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "Verificador APROVADO: 30 PNGs + medidas.json, autoteste de overflow detecta; web/ intocado. MÉDIA p/ T20: o detector mede só scrollWidth do documento e NÃO pega tabelas cortadas por rolagem interna em 390 px (não confiar nele para isso). Problemas visuais (12) listados no relatório do executor e repassados à T20. Não verificado: demais PNGs, contraste do escuro em 390."
+    },
+    {
+      "id": "T20",
+      "titulo": "Ajustes de responsivo, temas e acessibilidade a partir das capturas",
+      "descricao": "Rodar python scripts/capturar_telas.py e olhar TODAS as capturas (Read nas PNGs). Corrigir só CSS (web/estilo.css, web/css/*.css) e, se inevitável, marcação mínima nas seções, para: nenhum overflow em 390/768/1440; indicadores em 2 colunas e gráficos empilhados no celular; contraste legível nos dois temas (texto sobre --st-* e selos); nada cortado ou sobreposto (rótulos dos gráficos, chips de filtro, cabeçalho das tabelas); foco visível (var(--foco)) em botões, barras clicáveis e linhas. Não mudar números, textos de regra nem JS de cálculo. Rodar de novo capturar_telas.py e conferir_tela.py (tem de continuar 0). Registrar em notas o que foi ajustado e quais capturas foram olhadas. | AMPLIAÇÃO (09/12/2026, após T19): além do CSS, T20 pode alterar web/js/graficos.js e a marcação mínima de web/js/secoes/{cabecalho,indicadores,status_dia,motivos,aderencia_fiscal,tabela_equipes}.js para os problemas visuais relatados na T19 (tabelas cortadas em 390, 7º indicador sozinho, rótulos truncados, Status por dia estreito em 1440, barra de valor 0, contraste do tema escuro para Aguardando/variações, cabeçalho/selo/logo, alinhamento de cartões e colunas numéricas, estados erro/carregando/vazio pobres). A correção de foco, observers e hash fica na T20b (arquivos disjuntos).",
+      "dependeDe": [
+        "T19"
+      ],
+      "arquivos": [
+        "web/estilo.css",
+        "web/css/layout.css",
+        "web/css/indicadores.css",
+        "web/css/graficos.css",
+        "web/css/tabelas.css",
+        "web/css/detalhe.css"
+      ],
+      "pontos": 3,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "julgamento visual sobre capturas; reversível",
+      "criterios": [
+        "python scripts/capturar_telas.py sai 0 (sem overflow; 2 colunas e gráficos empilhados em 390)",
+        "python scripts/conferir_tela.py continua saindo 0",
+        "Notas listam as capturas olhadas e os ajustes"
+      ],
+      "verificacao": [
+        "python scripts/capturar_telas.py",
+        "python scripts/conferir_tela.py"
+      ],
+      "prd": [
+        "F1"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 2,
+      "notas": "10/12/2026: CSS (estilo, layout, indicadores, graficos, tabelas), graficos.js (largura barra 72 se W>600), status_dia.js (viewBox 960 em >=1024 via matchMedia registrado 1x), motivos.js (rotW 282/300, rótulos inteiros). 1ª verificação REPROVADA: estado vazio cortado em 390 (corrigido: .tabela-vazia td alinhado à esquerda com quebra). Também: contraste dos chips no escuro 8,8:1/8,1:1; buraco da grade em 768. Capturas olhadas pelo orquestrador: padrao_claro_390, vazio_claro_390, padrao_escuro_1440. capturar_telas 30/0 falhas, conferir_tela 99 OK, conferir_interacao 58 OK, node 56/56. Pendente menor: cortar() em motivos.js ainda corta motivos > ~35 caracteres; contraste geral só visual."
+    },
+    {
+      "id": "T20b",
+      "titulo": "Acessibilidade e robustez: foco central, observers, hash invertido, escape, formatos",
+      "descricao": "Corrigir sem mudar cálculo nem regra: (1) FOCO CENTRAL: depois de cada re-render em web/js/app.js, restaurar o foco no elemento interativo equivalente (mesmo data-acao + data-acao-valor, ou mesmo id/controle de filtro, ou a mesma linha .tabela com data-id), para que Enter/Espaço repetidos em barras de motivos/fiscais, selects e botões de filtro e tabela por equipe funcionem só com teclado (2º Espaço desfaz o filtro); (2) T16: remover o MutationObserver de web/js/secoes/pendentes.js e fora_programacao.js (vazamento: 11 observers após 7 trocas) colocando tabindex=0/data-ref/data-id direto na marcação gerada (se necessário, via opção em web/js/tabela.js, que já está verificado: reexecute conferir_tela --secoes equipes,pendentes,fora depois); (3) T10: intervalo personalizado invertido (De 09/12 Até 16/11) deve normalizar o hash trocando ini/fim para que URL e campos fiquem coerentes com o período mostrado, em web/js/estado.js ou app.js, com teste Node; (4) T14: aplicar esc() nos data-ref/atributos montados em motivos.js e aderencia_fiscal.js com r.fiscal/m.motivo_id (BAIXA); (5) formato.js: dif(n) e pp() não devem exibir sinal '−0' (arredondar antes de decidir o sinal) e a cor do chip de variação em indicadores.js deve ser neutra quando o valor exibido arredonda para zero (BAIXA do T12) — com testes Node; (6) T18: neutralizar fórmula também quando houver espaço ou caracteres de controle antes de = + - @ (ex.: ' =1+1') em web/js/exportar.js, com teste. NÃO mexer em web/css/*.css, web/js/graficos.js nem nos arquivos de cálculo (metricas.js, periodo.js, dados.js). Arquivos: web/js/app.js, web/js/estado.js, web/js/tabela.js, web/js/formato.js, web/js/exportar.js, web/js/secoes/{pendentes,fora_programacao,motivos,aderencia_fiscal,indicadores}.js (somente as partes citadas), testes/js/*.test.mjs.",
+      "dependeDe": [
+        "T19"
+      ],
+      "arquivos": [
+        "web/js/app.js",
+        "web/js/estado.js",
+        "web/js/tabela.js",
+        "web/js/formato.js",
+        "web/js/exportar.js",
+        "web/js/secoes/pendentes.js",
+        "web/js/secoes/fora_programacao.js",
+        "web/js/secoes/motivos.js",
+        "web/js/secoes/aderencia_fiscal.js",
+        "web/js/secoes/indicadores.js",
+        "testes/js/estado.test.mjs",
+        "testes/js/formato.test.mjs",
+        "testes/js/exportar.test.mjs"
+      ],
+      "pontos": 3,
+      "tamanho": "M",
+      "agente": "executor",
+      "modelo": "sonnet",
+      "esforco": "medium",
+      "motivoEsforco": "vários pontos pequenos em arquivos já verificados; exige reconferir com conferir_tela e conferir_interacao",
+      "criterios": [
+        "Teclado: Enter/Espaço repetidos numa barra de motivo ou fiscal ativam e desfazem o filtro (conferir_interacao ganha o teste, passa)",
+        "Sem MutationObserver em pendentes.js e fora_programacao.js; trocas de hash não acumulam observers",
+        "Hash com ini>fim é normalizado e os campos De/Até mostram o intervalo correto",
+        "dif/pp nunca exibem '−0'; chip neutro quando o valor exibido é zero",
+        "' =1+1' é neutralizado no CSV",
+        "node --test testes/js/ passa; conferir_tela.py (todas as seções) e conferir_interacao.py continuam saindo 0"
+      ],
+      "verificacao": [
+        "node --test testes/js/",
+        "python scripts/conferir_tela.py",
+        "python scripts/conferir_interacao.py"
+      ],
+      "prd": [
+        "F1",
+        "R11"
+      ],
+      "verificacaoReal": [],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 2,
+      "notas": "Criada em 09/12/2026 a partir dos achados dos verificadores de T10, T12, T14, T16, T18 e T19. | 10/12/2026: código dos itens 1-6 já estava no commit \"inicio F1\". 1ª verificação REPROVADA (teste de observers vazio e check fixo em True em conferir_interacao.py); corrigido o script (hook antes da navegação, exige contagem não nula; checks reais de det= no Enter/Esc) e provado que detecta regressão (antes 1, depois 8 com observer reintroduzido). Verificado pelo orquestrador: grep MutationObserver web/js vazio; conferir_interacao 58 OK EXIT=0; node --test 56/56; conferir_tela 99 OK."
+    },
+    {
+      "id": "T21",
+      "titulo": "Verificação única da F1 (scripts/verificar_f1.py), comandos no AGENTS.md e LEIAME",
+      "descricao": "(1) scripts/verificar_f1.py roda em sequência e para no primeiro erro, imprimindo cada passo: gerar_ficticios.py + git diff --exit-code web/ficticio (determinismo; arquivo sem mudança); gerar_ficticios.py --verificar; referencia.py --validar; referencia.py --checar; node --test testes/js/; conferir_tela.py; capturar_telas.py; checagem de que web/ não contém 'supabase' nem URLs http(s) fora de web/vendor/ (comentários do tipo 'F2: …' sem URL são aceitos). (2) Preencher o bloco 'Comandos' do AGENTS.md (só esse bloco): instalar (nada a instalar: Python 3 e Node 18+ e Chrome ou Edge), rodar (abrir web/execucao.html no navegador), testar/verificar (python scripts/verificar_f1.py), publicar (indefinido, P5). (3) web/LEIAME.md curto: o que é, como abrir, parâmetros de URL (?tema, ?simular, hash de filtros), onde estão os dados fictícios e como regenerá-los, e que na F2 só web/js/dados.js muda.",
+      "dependeDe": [
+        "T20",
+        "T20b"
+      ],
+      "arquivos": [
+        "scripts/verificar_f1.py",
+        "AGENTS.md",
+        "web/LEIAME.md"
+      ],
+      "pontos": 1,
+      "tamanho": "P",
+      "agente": "executor-leve",
+      "modelo": "haiku",
+      "esforco": "low",
+      "motivoEsforco": "encadear comandos já existentes e documentar",
+      "criterios": [
+        "python scripts/verificar_f1.py sai 0",
+        "AGENTS.md alterado só no bloco Comandos"
+      ],
+      "verificacao": [
+        "python scripts/verificar_f1.py",
+        "git diff --stat AGENTS.md"
+      ],
+      "prd": [
+        "F1"
+      ],
+      "comUsuario": false,
+      "status": "verificado",
+      "tentativas": 1,
+      "notas": "10/12/2026: verificado pelo orquestrador: python scripts/verificar_f1.py EXIT 0 (8 passos + checagem web/); AGENTS.md só bloco Comandos (4+/4-); web/LEIAME.md criado. Exceção no passo h: linha de comentário \"F2:\" sem URL (web/js/dados.js:4)."
+    },
+    {
+      "id": "T22",
+      "titulo": "Aceite da F1 pelo responsável (layout e indicadores)",
+      "descricao": "Tarefa do usuário (D14): nenhum agente executa. O orquestrador mostra o checklist de verificacaoReal, as capturas de plano/visual/capturas e a lista de premissas provisórias (PRD F1 › Premissas da F1 e R11 provisória), e espera. Ajustes pedidos vão para docs/pedidos-de-alteracao.md (template); se mudarem regra, viram decisão no PRD e novas tarefas. Com o aceite: status verificado com a data em notas, F1 'entregue' no PRD, e o merge da branch na main fica a cargo do responsável (D18).",
+      "dependeDe": [
+        "T21"
+      ],
+      "arquivos": [
+        "docs/pedidos-de-alteracao.md",
+        "PRD.md"
+      ],
+      "pontos": 1,
+      "tamanho": "P",
+      "agente": "executor-leve",
+      "modelo": "haiku",
+      "esforco": "low",
+      "motivoEsforco": "decisão do usuário; agente/modelo só para cumprir o contrato — não delegar",
+      "criterios": [
+        "O responsável aprova layout e indicadores ou registra pedidos de alteração",
+        "Premissas provisórias confirmadas ou trocadas (R11 períodos; tabela por equipe × fiscal; 'N aguardando'; formato do CSV)"
+      ],
+      "verificacao": [
+        "Confirmação do usuário registrada em notas e em plano/progresso.md"
+      ],
+      "prd": [
+        "F1",
+        "R11",
+        "D14",
+        "D18"
+      ],
+      "verificacaoReal": [
+        "1. Abra web/execucao.html no Chrome ou Edge (duplo clique). Deve aparecer a faixa 'Protótipo — dados fictícios' e o período 'Semana 07/12/2026 a 09/12/2026'.",
+        "2. No terminal, rode: python scripts/referencia.py --resumo padrao. Os 6 indicadores da tela (Programadas, Executadas, Parciais, Não executadas, Aderência, Cobertura) devem ter exatamente esses números (semana: 98 / 49 / 8 / 9 / 74,2% / 98,0%).",
+        "3. Escolha Fiscal = Fiscal 2 e clique no motivo 'Chuva ou condição climática': todas as seções mudam; o gráfico de motivos mostra só Chuva (100%) e a lista 'Obras não executadas' tem o mesmo total do cartão Não executadas. Clique de novo no motivo para desfazer.",
+        "4. Clique em 'Sem fiscal' na Aderência por fiscal: aparece só a equipe sem fiscal, com alerta.",
+        "5. Escolha Fiscal = Fiscal 1: a lista de Equipe passa a mostrar só as equipes dele (EQ 24 não aparece). Para ver o estado vazio, abra o endereço web/execucao.html#p=semana&fis=F1&eq=EQ%2024: 'Sem dados no filtro' e '—' em Aderência e Cobertura (nenhum NaN).",
+        "6. Clique numa obra da lista 'Obras não executadas' (algumas têm o motivo 'Sem justificativa'): o detalhe mostra a linha da programação (12 colunas) e o report original; Esc fecha.",
+        "7. Abra 'Executadas fora da programação' e confira que há itens no período Mês.",
+        "8. Exporte a lista 'Obras não executadas' em CSV e em XLSX e abra os dois no Excel: acentos corretos, números como números, aba 'Filtros' no XLSX.",
+        "9. Alterne o tema claro/escuro no botão do cabeçalho.",
+        "10. Celular: veja as capturas em plano/visual/capturas/*_390.png (ou F12 → Ctrl+Shift+M, largura 390): indicadores em 2 colunas, gráficos um abaixo do outro, nada saindo da tela.",
+        "11. Estados: abra web/execucao.html?simular=carregando e web/execucao.html?simular=erro.",
+        "12. (D20) Confira também: o gráfico 'Programadas × executadas por dia' (passe o mouse num dia), o período anterior só com dias de atividade (passe o mouse no chip de variação de um cartão) e o filtro Motivo = Sem justificativa.",
+        "13. Responda: aprova? Quais premissas provisórias trocar? Pedidos em docs/pedidos-de-alteracao.md."
+      ],
+      "comUsuario": true,
+      "status": "verificado",
+      "tentativas": 0,
+      "notas": "comUsuario: o orquestrador não delega; pede ao usuário e marca aguardando-usuario. | 10/12/2026: F1 pronta para aceite. Checklist no progresso.md (revisão final). Decidir também P4 (Aguardando no denominador da Aderência) e R11 (comparação com a semana anterior completa). | 11/12/2026: ACEITE DA F1 dado pelo responsável. Decisões do aceite no PRD D19 (visual próprio, menu, telas Obras e Ranking, gráfico de linhas) e D20 (Aguardando fora do denominador da Aderência; período anterior só com dias com atividade, personalizado = N dias com atividade antes do início; fim do Sem retorno → Não executada sem justificativa; filtro de equipe por fiscal); formato do CSV e N aguardando confirmados; tabela por equipe retirada da tela. Pedidos PA-001 e PA-004 feitos; PA-002 e PA-003 seguem abertos (regras do ranking; campos da tela Obras na F2). Merge da branch na main fica a cargo do responsável (D18)."
+    }
+  ]
+}

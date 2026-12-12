@@ -1,0 +1,20 @@
+/* Base do painel: fontes, espaçamentos, raios e regras gerais. NENHUMA cor aqui:
+   todas as cores vêm de css/paleta.css (carregado depois). O visual do painel de metas foi descartado (D19). */
+:root{
+  --fonte:"Segoe UI","Selawik",Calibri,system-ui,-apple-system,Arial,sans-serif;
+  --fonte-mono:Consolas,"Cascadia Mono",ui-monospace,"Courier New",monospace;
+  --tx-xs:11px; --tx-sm:12.5px; --tx-md:14px; --tx-lg:15px; --tx-xl:27px;
+  --esp-1:4px; --esp-2:8px; --esp-3:12px; --esp-4:16px; --esp-5:24px; --esp-6:40px;
+  --raio-1:5px; --raio-2:8px; --raio-3:10px;
+}
+
+/* Base */
+*,*::before,*::after{ box-sizing:border-box; }
+[hidden]{ display:none !important; }
+html{ color-scheme: light dark; }
+:root[data-theme="light"]{ color-scheme: light; }
+:root[data-theme="dark"]{ color-scheme: dark; }
+body{ margin:0; background:var(--ground); color:var(--ink); font-family:var(--fonte); font-size:var(--tx-md); line-height:1.4; }
+
+/* Foco visível em qualquer controle */
+button:focus-visible,summary:focus-visible,a:focus-visible,[tabindex]:focus-visible{ outline:2px solid var(--foco); outline-offset:2px; }

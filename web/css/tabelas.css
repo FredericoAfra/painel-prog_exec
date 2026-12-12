@@ -1,0 +1,64 @@
+/* Tabelas (T15) */
+.tabela-barra{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--esp-2) var(--esp-3); margin-bottom:var(--esp-3); }
+.tabela-busca{ display:flex; align-items:center; gap:var(--esp-2); font-size:var(--tx-sm); color:var(--ink-mid); min-width:0; }
+.tabela-busca input{ font:inherit; font-size:var(--tx-md); color:var(--ink); background:var(--surface); border:1px solid var(--border-strong); border-radius:var(--raio-2); padding:var(--esp-2); min-width:0; width:180px; max-width:100%; box-sizing:border-box; }
+.tabela-contagem{ font-size:var(--tx-sm); color:var(--ink-weak); margin-right:auto; }
+.tabela-exportar[disabled]{ opacity:.5; cursor:not-allowed; }
+.tabela-rolagem{ overflow-x:auto; max-width:100%; }
+.tabela{ width:100%; border-collapse:collapse; font-size:var(--tx-md); font-variant-numeric:tabular-nums; }
+.tabela th,.tabela td{ padding:var(--esp-2) var(--esp-3); border-bottom:1px solid var(--border); white-space:nowrap; }
+.tabela .tx{ text-align:left; }
+.tabela .num{ text-align:right; }
+.tabela thead th{ background:var(--surface2); padding:0; font-weight:600; font-size:var(--tx-sm); color:var(--ink-mid); }
+.tabela-ordenar{ display:flex; align-items:center; justify-content:inherit; gap:var(--esp-1); width:100%; background:transparent; border:0; color:inherit; font:inherit; font-weight:600; padding:var(--esp-2) var(--esp-3); cursor:pointer; }
+.tabela th.num .tabela-ordenar{ justify-content:flex-end; }
+.tabela-ordenar:hover{ color:var(--ink); background:var(--surface3); }
+.tabela-ordenar:focus-visible,.tabela-celula-link:focus-visible{ outline:2px solid var(--foco); outline-offset:-2px; }
+.tabela-seta{ display:inline-block; min-width:1em; font-size:.8em; }
+.tabela tbody tr:hover{ background:var(--surface2); }
+.tabela tbody tr.ativa{ background:var(--marca-claro); color:var(--ink); }
+.tabela-celula-link{ background:transparent; border:0; padding:0; font:inherit; color:var(--accent); text-decoration:underline; text-underline-offset:2px; cursor:pointer; text-align:inherit; }
+.tabela tbody tr.ativa .tabela-celula-link{ color:var(--ink); }
+.tabela td.sem-fiscal{ color:var(--bad); font-weight:600; }
+.tabela td.sem-fiscal .tabela-celula-link{ color:var(--bad); }
+.tabela-pre{ font-weight:700; }
+.tabela-vazia td{ text-align:center; color:var(--ink-weak); }
+.tabela tfoot th,.tabela tfoot td{ font-weight:700; background:var(--surface3); border-top:2px solid var(--border-strong); border-bottom:0; text-align:left; }
+.tabela tfoot td.num{ text-align:right; }
+
+/* Listas de obras (T16) */
+#sec-pendentes .lista-vazia,#sec-fora .lista-vazia{ color:var(--ink-weak); margin:0; }
+#sec-pendentes .tabela tbody tr.clicavel,#sec-fora .tabela tbody tr.clicavel{ cursor:pointer; }
+#sec-pendentes .tabela tbody tr:focus-visible,#sec-fora .tabela tbody tr:focus-visible{ outline:2px solid var(--foco); outline-offset:-2px; }
+#sec-pendentes td.selo-st,#sec-fora td.selo-st{ font-weight:600; }
+#sec-pendentes td.st-executada .tabela-pre,#sec-fora td.st-executada .tabela-pre{ color:var(--st-executada); }
+#sec-pendentes td.st-parcial .tabela-pre,#sec-fora td.st-parcial .tabela-pre{ color:var(--st-parcial); }
+#sec-pendentes td.st-nao-executada .tabela-pre,#sec-fora td.st-nao-executada .tabela-pre{ color:var(--st-nao-executada); }
+#sec-pendentes td.trecho,#sec-fora td.trecho{ white-space:normal; min-width:220px; max-width:360px; color:var(--ink-mid); }
+#sec-fora > summary{ cursor:pointer; font-weight:600; font-size:var(--tx-lg, 1.1rem); }
+#sec-fora > summary:focus-visible{ outline:2px solid var(--foco); outline-offset:2px; }
+#sec-fora[open] > summary{ margin-bottom:var(--esp-3); }
+
+/* T20: cabeçalho numérico alinhado com os valores (seta não desloca o texto) */
+.tabela th.num .tabela-seta{ margin-right:calc(-1 * 1em); }
+.tabela-rolagem{ background:linear-gradient(to right,var(--surface) 30%,transparent),linear-gradient(to left,var(--surface) 30%,transparent) 100% 0,linear-gradient(to right,var(--p-sombra),transparent) 0 0,linear-gradient(to left,var(--p-sombra),transparent) 100% 0; background-repeat:no-repeat; background-size:32px 100%,32px 100%,12px 100%,12px 100%; background-attachment:local,local,scroll,scroll; }
+.tabela-rolagem:focus-visible{ outline:2px solid var(--foco); outline-offset:2px; }
+.tabela-barra .btn-filtro{ white-space:nowrap; }
+@media (max-width:600px){
+  .tabela{ font-size:var(--tx-sm); }
+  .tabela th,.tabela td{ padding:var(--esp-2); }
+  .tabela-ordenar{ padding:var(--esp-2); }
+  .tabela td:first-child,.tabela tfoot th:first-child{ position:sticky; left:0; background:var(--surface); z-index:1; }
+  .tabela tbody tr:hover td:first-child{ background:var(--surface2); }
+  .tabela tbody tr.ativa td:first-child{ background:var(--marca-claro); }
+  .tabela tfoot th:first-child{ background:var(--surface3); }
+  .tabela thead th:first-child{ position:sticky; left:0; z-index:2; }
+  .tabela-busca input{ width:140px; }
+  #sec-pendentes td.trecho,#sec-fora td.trecho{ min-width:180px; }
+}
+
+/* T20 (reprovação V1): estado vazio inteiro na largura visível em 390 */
+@media (max-width:600px){
+  .tabela-vazia td{ text-align:left; white-space:normal; }
+  .tabela-vazia td:first-child{ left:0; }
+}
