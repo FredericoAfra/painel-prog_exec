@@ -13,7 +13,7 @@ Detalhes do produto, dados, regras de cálculo e decisões: `PRD.md` (leia a se�
 # instalar: nada a instalar (Python 3, Node 18+ e Chrome ou Edge)
 # rodar: abrir web/execucao.html no navegador
 # testar/verificar: python scripts/verificar_f1.py
-# publicar: indefinido (PRD P5)
+# publicar: Vercel (PRD D21), configurado na F2
 ```
 
 ## Preferências (todos os projetos)
@@ -49,7 +49,7 @@ Detalhes do produto, dados, regras de cálculo e decisões: `PRD.md` (leia a se�
 - Visual próprio, não herdado do painel de metas (PRD D19): toda cor (fundo, textos, gráficos, status, menu) mora em `web/css/paleta.css`; nenhum outro CSS/JS tem cor fixa. Trocar o visual = editar só a paleta.
 - F1 não acessa o Supabase: todos os dados passam por uma única camada de dados, a única peça trocada na F2.
 - Não alterar o painel de metas (`../painel-indicadores`) nem suas tabelas; compartilhar só o que o `PRD.md` decidir (P5/P6).
-- Hospedagem ainda indefinida (Netlify × Vercel, `PRD.md` P5): não crie configuração de deploy antes da decisão.
+- Hospedagem: Vercel (PRD D21). Crie a configuração de deploy só na tarefa da F2 que a pedir; aplicar migrações e publicar é tarefa do usuário.
 <!-- Armadilhas e convenções técnicas aprendidas neste projeto, uma linha cada. Regra de negócio vai no PRD.md. -->
 
 ## Como trabalhar (plugin ai-kit no Claude Code)

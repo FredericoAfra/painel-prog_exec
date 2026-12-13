@@ -33,8 +33,8 @@ Deu certo quando: os superiores aprovam o protótipo (F1) e, com dados reais, um
 ## Fontes de dados
 | Fonte | Dono | Acesso | Grão (1 linha = ?) | Atualização |
 |---|---|---|---|---|
-| Programação (Google Sheets) | Programação de obras | **Somente leitura**; Apps Script próprio copia para `programacao` | data × equipe × obra (colunas DATA × EQUIPE × NOTA, D15) | a cada 15 min (sugestão) |
-| Reports do Telegram (grupo) | Equipes de campo | Bot no grupo → função serverless → `telegram_mensagens` → leitor do modelo → `reports_execucao` | 1 mensagem = 1 report de obra (a confirmar com o modelo fixo) | tempo real |
+| Programação (Google Sheets) | Programação de obras | **Somente leitura**; Apps Script próprio copia para `programacao`; aba única (D23) | data × equipe × obra (colunas DATA × EQUIPE × NOTA, D15) | a cada hora (D25) |
+| Reports do Telegram (grupo) | Equipes de campo | Bot próprio do responsável (base local por ora) → caminho até o Supabase a definir (P16); o desenho do PRD original (bot → função → `telegram_mensagens` → leitor do modelo → `reports_execucao`) fica como alternativa | 1 mensagem = 1 report de obra (a confirmar com o modelo fixo) | no dia seguinte (D25) |
 | Base do sistema (tempos de turno) | Sistema da empresa | Tela de importação do arquivo extraído do site | equipe × dia (turno) | diária; formato a confirmar (F4) |
 | Planilha de equipes (Excel) | Responsável do projeto | Importação inicial; depois telas de cadastro | equipe × fiscal × período de vigência | sob demanda |
 
@@ -45,11 +45,11 @@ Chaves comuns:
 ### Modelo de dados (alvo das F2–F5)
 | Tabela | Conteúdo | Chave e regras |
 |---|---|---|
-| `equipes` | Prefixo oficial, polo ou cidade, ativa | Reaproveitar a do painel de metas, se servir (P5) |
+| `equipes` | Prefixo oficial (ex.: PA-ALT-O001M), cidade, área, ativa | Compartilhada com o painel de metas, desde que as equipes batam (D21, P5) |
 | `fiscais` | Nome, contato, ativo | Nome único |
 | `equipe_fiscal` | Equipe, fiscal, início, fim | Um fiscal vigente por equipe em cada data; troca fecha o período anterior (R8) |
 | `equipe_alias` | Nome da equipe em cada fonte → prefixo oficial | Único por fonte e nome |
-| `programacao` | Data, equipe, código da obra (NOTA), demais colunas originais (D15), aba e linha de origem | Única por (data, equipe, obra); linha que some da planilha recebe `removida_em` e não é apagada |
+| `programacao` | Data, equipe, código da obra (NOTA), semana, STATUS da planilha, demais colunas originais (D15), linha de origem | Única por (data, equipe, obra); linha cancelada (STATUS) fica no banco e sai de Programadas (D23); linha que some da planilha recebe `removida_em` e não é apagada |
 | `telegram_mensagens` | Mensagem bruta: id, grupo, autor, texto, data e hora, situação da leitura | Guarda tudo, inclusive o que o leitor não entendeu |
 | `reports_execucao` | Data, equipe, obra, status informado, motivo, observação | Ligado à mensagem de origem; edição da mensagem atualiza o report |
 | `report_itens` | Itens executados e quantidades de cada report | Base da produção (F5) |
@@ -57,7 +57,7 @@ Chaves comuns:
 | `correcoes` | Status e motivo ajustados por fiscal ou administrador, com justificativa | Prevalece sobre o report; guarda quem e quando |
 | `precos_itens` | Item, unidade, preço unitário, vigência | Fonte a confirmar (F5) |
 | `turnos` | Equipe, data, tempos de deslocamento, execução e outros | Colunas definidas na F4 |
-| `sincronizacoes` | Cada cópia ou importação: início, fim, linhas, erros | Alimenta o "última atualização" |
+| `sincronizacoes` | Cada cópia ou importação: início, fim, linhas, erros (código, linha e mensagem, D24) | Alimenta o "última atualização" e o aviso de erro |
 
 View `v_execucao_programacao`: uma linha por obra programada (sem removidas), com status final, motivo, fiscal vigente na data e origem do status (correção, report ou automático). **Todos os indicadores do painel de execução saem dela.**
 
@@ -91,14 +91,18 @@ View `v_execucao_programacao`: uma linha por obra programada (sem removidas), co
   - `comUsuario`: o responsável do projeto aprova layout e indicadores (D14), com os ajustes pedidos registrados em `docs/pedidos-de-alteracao.md` (template) e, se mudarem regra, em *Decisões*. A validação com os superiores fica a cargo do responsável.
 
 ### F2 — Base de dados e programação real (planejada)
-- **O quê:** tabelas, view e RLS no Supabase (por migração versionada); importação da planilha de equipes para `equipes`, `fiscais` e `equipe_fiscal`; telas de cadastro com vigência; sincronização da programação por Apps Script independente (na conta que já tem leitura), que lê a planilha a cada 15 min e envia para uma função serverless, que grava no banco com a `service_role`; `equipe_alias` preenchida; o painel passa a mostrar as programadas reais, com status Aguardando ou Sem retorno até a F3.
+- **O quê:** tabelas, view e RLS no Supabase (por migração versionada); carga de `equipes`, `fiscais` e `equipe_fiscal` a partir da planilha de equipes (script versionado, P9, D28); sincronização da programação por Apps Script independente (na conta do responsável, que já tem leitura), que lê a **aba única** da planilha e envia para uma função serverless na Vercel, que grava no banco com a `service_role` (D21, D23, D25); `equipe_alias` só para nomes que fujam do prefixo oficial; aviso de erros da sincronização (D24); o painel passa a mostrar as programadas reais, com status Aguardando ou Não executada com motivo "Sem justificativa" (R3, D20) até chegarem os reports (F3). Sem login (D22): sem telas de cadastro; vigências por script. Entram também os pedidos PA-002 (ranking, D26) e PA-003 (tela Obras, D27) com dados reais.
 - **Exemplos:**
-  - Linha (10/12/2026, "EQ 05", obra 12345) na planilha → 1 linha em `programacao`; a próxima sincronização sem mudança não duplica.
-  - Borda: a linha some da planilha → recebe `removida_em` e sai de Programadas, mas continua no banco.
-  - Borda: o cabeçalho da planilha muda → a sincronização para sem gravar e registra o erro em `sincronizacoes`.
-- **Critérios de aceite:** a programação de um mês bate linha a linha com a planilha; toda equipe programada tem fiscal vigente ou gera alerta; o registro de sincronizações aparece no painel.
+  - Linha (10/12/2026, "PA-ALT-O001M", obra 12345) na planilha → 1 linha em `programacao`; a próxima sincronização sem mudança não duplica.
+  - Cancelamento: a linha tem o STATUS mudado para cancelada; a data não muda → a linha continua no banco com o novo STATUS e sai de Programadas (D23).
+  - Reprogramação: o programador insere uma nova linha com a nova data → nova linha em `programacao`; a antiga fica como está.
+  - Borda: a linha some da planilha (não esperado) → recebe `removida_em`, sai de Programadas, continua no banco.
+  - Borda: o cabeçalho da planilha muda → a sincronização para sem gravar, registra o erro em `sincronizacoes` e o aviso aparece (D24).
+  - Borda: EQUIPE desconhecida → a linha não é gravada como válida, entra no registro de erros e gera alerta (D24).
+- **Critérios de aceite:** a programação de um mês bate linha a linha com a planilha; toda equipe programada tem fiscal vigente ou gera alerta; o registro de sincronizações e os erros aparecem no painel e chegam por e-mail ao responsável; o acesso anônimo só lê e não escreve (teste por script); `comUsuario`: aplicar as migrações no Supabase e instalar o Apps Script.
 
-### F3 — Bot do Telegram: painel prioritário completo (planejada)
+### F3 — Bot do Telegram: painel prioritário completo (planejada; a redefinir, P16)
+> Nota de 12/12/2026: o responsável já criou um bot próprio, em paralelo (branch `feat/bot-report-diario`), que traz os reports das equipes para uma base ainda local. O webhook e o bot descritos abaixo (modelo do PRD original) podem não ser necessários; a F3 será redefinida antes de ser planejada (P16).
 - **O quê:** bot criado no BotFather, com modo de privacidade desativado (/setprivacy), no grupo; webhook em função serverless validado pelo token secreto no cabeçalho; a mensagem bruta é gravada antes de qualquer leitura; o leitor do modelo fixo extrai data, equipe, código da obra, status, motivo e itens; mensagem editada atualiza o report; fila de revisão (fora do modelo, obra ou equipe desconhecida); tela de correção do fiscal com justificativa; carga do histórico pelo export JSON do Telegram Desktop.
 - **Exemplos:**
   - Report no modelo, "obra 12345 executada" → `reports_execucao` com status Executada; a obra programada passa de Não executada sem justificativa (ou Aguardando) para Executada.
@@ -188,7 +192,7 @@ Interações: clicar num motivo, fiscal ou equipe filtra a página inteira (clic
 Estados: carregando, sem dados no filtro, erro. Celular: indicadores em 2 colunas e gráficos empilhados.
 Interface em português; datas dd/mm/aaaa; fuso America/Belem.
 
-Painéis futuros, com os mesmos filtros: Tempos de Turno (F4), Produção e Rankings (F5), Adoção do bot (F6). Telas de cadastro (F2), fila de revisão e correção (F3).
+Painéis futuros, com os mesmos filtros: Tempos de Turno (F4), Produção e Rankings (F5), Adoção do bot (F6). Telas de cadastro (adiadas até haver login, D22), fila de revisão e correção (F3).
 
 ## Indicadores e metas
 | Indicador | Fórmula | Unidade | Meta / faixas | Fonte |
@@ -204,11 +208,11 @@ Painéis futuros, com os mesmos filtros: Tempos de Turno (F4), Produção e Rank
 | Leitura automática (F3) | reports lidos sem intervenção ÷ reports no modelo | % | ≥ 95% (sugerida) | `telegram_mensagens` |
 
 ## Acesso e publicação
-- Login com Supabase Auth e RLS; perfis leitor, contribuidor e administrador (P6: o PRD original diz que são "os mesmos do painel de metas", mas o painel de metas hoje não tem login).
+- Na F2 não há login (D22): leitura anônima só do necessário, RLS ligado, nenhuma escrita anônima. O login com Supabase Auth e os perfis leitor, contribuidor e administrador ficam para a fase em que o fiscal corrige dados (F3); o painel de metas hoje não tem login.
 - Contribuidor só grava correções das equipes sob sua responsabilidade na data da obra; nenhuma escrita anônima.
 - Segredos (token do bot, `service_role`, token do webhook) só em variáveis de ambiente da hospedagem; nunca no código publicado.
-- Hospedagem: Netlify no PRD original × Vercel no painel de metas e nas convenções do kit (P5).
-- Atualização: programação a cada 15 min; reports em tempo real; tempos diários. "Última atualização" vem de `sincronizacoes`.
+- Hospedagem: Vercel (D21).
+- Atualização: programação a cada hora (D25); reports no dia seguinte; tempos diários. "Última atualização" vem de `sincronizacoes`.
 - F1 não publica dados reais e não acessa o banco.
 
 ## Fora do escopo
@@ -250,6 +254,15 @@ Painéis futuros, com os mesmos filtros: Tempos de Turno (F4), Produção e Rank
 | D18 | 09/12/2026 | Uma branch por fase, criada da `main` atualizada, com nome `feat/f<N>-<assunto-kebab>` (F1: `feat/f1-prototipo-execucao`); nada de commit direto na `main`; a fase só entra na `main` após o aceite, por merge feito pelo responsável | Regra do responsável (também no `AGENTS.md`) |
 | D19 | 11/12/2026 | O visual do painel de metas deixa de ser exigido e o visual antigo foi descartado. Vale o visual próprio do experimento (papel e tinta: sem cartões, cor só onde há problema; Executada e melhorias em verde, Parcial hachurado em amarelo; mini-barras na Aderência; marca HOJE; menu lateral retrátil com ilha animada; gráfico de linhas Programadas × Executadas por dia, com Executadas = Executada + Parcial). Toda cor fica em `web/css/paleta.css`. Telas novas **Obras** e **Ranking** (ordenado pela Aderência de fiscais e equipes) entram na F1; os campos município, dias restantes e % de conclusão da tela Obras dependem da importação da F2 (PA-003); regras do ranking em PA-002 | Decisão do responsável, a partir do experimento `feat/f1-experimento-visual-gauge` (PA-001) |
 | D20 | 11/12/2026 | (1) **Aguardando sai do denominador da Aderência**, para todos os períodos: Aderência = (Executadas + Parciais aderentes) ÷ (Programadas − Aguardando). (2) **Período anterior só com dias com atividade** (programação ou apontamento), pulando dias vazios: hoje/ontem → último dia com atividade antes; semana e mês → primeiros N dias com atividade da semana/mês anterior (N = dias com atividade do período atual); personalizado → N dias com atividade imediatamente antes. Semana segue de segunda a domingo. (3) **O status "Sem retorno" foi extinto**: programada sem report após o corte vira **Não executada com motivo "Sem justificativa"**, nova categoria no gráfico e no filtro de motivos; a Cobertura de report passa a ser (Programadas − sem justificativa) ÷ Programadas; o cartão "Sem retorno" saiu da faixa (6 indicadores). (4) **Filtro de equipe depende do fiscal**: com um fiscal escolhido, só as equipes dele aparecem; trocar o fiscal limpa a equipe incompatível | Respostas do responsável ao aceite da F1 (P4, R11) |
+| D21 | 12/12/2026 | Hospedagem na **Vercel**. Mesmo projeto Supabase do painel de metas, compartilhando a base de equipes, **desde que** as equipes do `equipes.xlsx` sejam as mesmas do painel de metas (conferência do responsável, P5). Tabelas novas deste projeto ficam separadas; nenhuma tabela do painel de metas é alterada sem decisão | Resposta do responsável; o painel de metas já publica na Vercel |
+| D22 | 12/12/2026 | A F2 **não tem login** (P6, opção a): RLS ligado, leitura anônima só do necessário, escrita só pela função serverless; cadastro de equipe × fiscal por script versionado; telas de cadastro e login ficam para a F3 | Resposta do responsável; a F2 só lê e exibe |
+| D23 | 12/12/2026 | Programação: **aba única** com toda a programação; EQUIPE vem no prefixo oficial; SEMANA é o número da semana (semana 50 em 12/12/2026). A linha **nunca é apagada do banco**. Cancelamento: só o STATUS muda, a data fica e **não há reprogramação** do cancelado; reprogramação é uma linha nova inserida pelo programador. Provisório: linha cancelada sai de Programadas (fica no banco e no detalhe); os valores do STATUS (o template traz "LIBERADA") dependem de P1. Ajusta D15: o STATUS da planilha não define o status de execução (R3) | Resposta do responsável (P1 a, b, c, e); o responsável acredita que o STATUS é da execução, mas o template mostra "LIBERADA", então só o cancelamento altera o painel até P1 |
+| D24 | 12/12/2026 | Erros da sincronização são **avisados e fáceis de achar**: cabeçalho diferente (para sem gravar), EQUIPE desconhecida, STATUS desconhecido, DATA ou NOTA inválida (linha vai para o registro de erros, as demais seguem). Cada erro grava código, linha e mensagem em `sincronizacoes`; o painel mostra uma faixa de alerta e o Apps Script manda e-mail ao responsável (endereço a informar) | Pedido do responsável (P1 f); o formato do aviso é proposta provisória |
+| D25 | 12/12/2026 | A programação não muda durante o dia, então a sincronização roda **a cada hora** (ajustável). Os reports chegam só no dia seguinte, coerente com o corte de 8h do dia seguinte (D10). A conta do Apps Script é a do responsável (P10) | Resposta do responsável |
+| D26 | 12/12/2026 | **Ranking (PA-002):** ordem decrescente de Aderência; empate desfeito por quem tem mais Executadas (substitui o desempate por programadas da F1; muda o JS, os dados fictícios e o cálculo de referência juntos). As demais decisões provisórias do PA-002 seguem valendo até contestação | Resposta do responsável |
+| D27 | 12/12/2026 | **Tela Obras (PA-003):** município = coluna LOCALIDADE; dias restantes = dias com programação da obra **depois da data de referência**; % de conclusão = dias Executada ÷ dias programados da obra (Parcial não conta). O período do filtro define **quais obras** aparecem, mas não corta datas: dias restantes, % e "data da última programação" olham todas as programações da obra, mesmo as posteriores ao período. Na Execução nenhum período passa da data de referência (premissa da F1) | Resposta do responsável (P4, parte aberta, e PA-003) |
+| D28 | 12/12/2026 | Carga das equipes a partir do `equipes.xlsx` (fora do git; 21 equipes, 5 fiscais, todas "EM OPERAÇÃO"; colunas EQUIPE, FISCAL, CIDADE, ÁREA e outras). O arquivo não tem vigência: a data de início das vigências iniciais é definida pelo responsável (P9) | Resposta do responsável |
+| D29 | 12/12/2026 | A disponibilidade das equipes (P15) virá de um site, extraída por um bot, como o bot de turnos do GPM. Fica fora da F2; as regras em R3, R5 e R6 seguem em aberto | Resposta do responsável |
 
 ## Glossário
 - **Programação** — planilha com o que cada equipe deve executar em cada dia.
@@ -263,23 +276,24 @@ Painéis futuros, com os mesmos filtros: Tempos de Turno (F4), Produção e Rank
 - **Fila de revisão** — mensagens que o leitor do modelo não conseguiu ler, para o fiscal tratar.
 - **Painel de metas** — painel de produtividade existente (`painel-indicadores`, a confirmar em P5).
 - **NOTA** — coluna da programação com o código da obra (D15).
-- **STATUS (coluna da programação)** — campo original da planilha; não é o status de execução (R3) e só aparece no detalhe da obra.
+- **STATUS (coluna da programação)** — campo original da planilha (o template traz "LIBERADA"); não é o status de execução (R3). Só a situação de cancelamento afeta o painel (D23); o restante aparece no detalhe da obra. Lista de valores: P1.
 - **Data de referência** — o "agora" usado nos cálculos de período e de status; na F1 é fixa e vem dos dados fictícios.
 - **Disponibilidade da equipe** — se a equipe podia trabalhar no dia (folga, férias, desmobilização); ainda não prevista (P15).
 
 ## Perguntas em aberto
-- **P1 — Amostra da programação** (responsável do projeto; F2): **respondida em parte (D15)** — colunas e NOTA como código da obra. Ainda aberto: abas (uma por mês? por semana?), como a EQUIPE aparece (prefixo oficial ou outro nome), significado e valores das colunas SEMANA e STATUS, se há cancelamento e como aparece.
+- **P1 — Amostra da programação** (responsável do projeto; F2): **respondida em quase tudo (D15, D23, D24)**. Ainda aberto: a lista completa de valores da coluna STATUS (o template só traz "LIBERADA") e qual deles indica cancelamento; de preferência uma amostra real de várias linhas, fora do git.
 - **P2 — Regras da gestão** (F1): horário de corte da Não executada sem justificativa (sugestão 8h do dia seguinte); lista oficial de motivos (pode começar com a sugerida).
 - **P3 — Parcial e datas** (gestão; F1): Parcial: regra provisória em D9/R5, revisão adiada por decisão do responsável. Ainda aberto: como tratar obra executada em data diferente da programada (conta como executada, fora da programação ou as duas)?
-- **P4 — Detalhes de cálculo** (gestão; F1): **fechado em 11/12/2026 (D17, D20)**: Aguardando conta como coberto e sai do denominador da Aderência; período anterior só com dias com atividade (R11). Ainda aberto: como contar obras programadas para datas futuras (na F1 nenhum período passa da data de referência) e a interpretação do personalizado (R11).
-- **P5 — Painel de metas e hospedagem:** o "painel de metas" é o `painel-indicadores`? Ele publica na **Vercel**, mas o PRD original fala em Netlify (funções para o webhook e o sync). Usar o mesmo projeto Supabase e a mesma tabela `equipes`?
-- **P6 — Login e perfis:** o PRD original diz que os perfis são os mesmos do painel de metas (Supabase Auth com RLS), mas o painel de metas hoje só tem leitura anônima e nenhum login. Criar Auth e perfis neste projeto?
+- **P4 — Detalhes de cálculo** (gestão; F1): **fechado (D17, D20, D27)**. Ainda aberto: a interpretação do período personalizado (R11).
+- **P5 — Painel de metas, hospedagem e Supabase:** hospedagem **fechada (D21: Vercel)**. Aberto: o responsável confere se as equipes do `equipes.xlsx` são as mesmas da tabela `equipes` do painel de metas (prefixos e quantidade); se forem, compartilham a tabela; se não, a F2 usa tabelas próprias.
+- **P6 — Login e perfis:** **fechada para a F2 (D22: sem login)**. Reabre na F3, quando o fiscal precisar corrigir dados.
 - **P7 — Exportação XLSX:** **fechada (D16)** — SheetJS Community Edition local em `web/vendor/`.
 - **P8 — Modelo fixo do report** e 3 a 5 reports reais (responsável; F1 desejável, F3).
-- **P9 — Planilha de equipes e fiscais (Excel)** (responsável; F2).
-- **P10 — Conta Google com leitura da programação** para o Apps Script (responsável; F2).
+- **P9 — Planilha de equipes e fiscais (Excel)** (responsável; F2): **recebida (D28)**. Aberto: a data de início das vigências iniciais e como tratar obras anteriores a ela (ficariam "Sem fiscal", R8).
+- **P10 — Conta Google com leitura da programação:** **respondida (D25)**: a conta do responsável. O responsável cola e autoriza o Apps Script e cria o gatilho (`comUsuario`).
 - **P11 — Tempos de turno:** é a mesma extração do painel de metas? Formato do arquivo (responsável; F4).
 - **P13 — Bot de solicitações de alteração da produção (F7):** a alteração é aplicada na hora pelo bot (com auditoria) ou só depois de aprovada por alguém (quem)? A mensagem traz equipe + obra + data + itens e quantidades novos, e justificativa? Por que o fiscal altera a produção: o report da equipe veio errado ou incompleto? Ele também altera o status por esse bot ou só pela tela (F3)?
 - **P14 — Produção em obra de vários dias (F5):** se o report de cada dia traz as quantidades só daquele dia, a produção soma sem duplicar; se traz o acumulado, duplica. Qual é o caso (P8/P12)?
 - **P12 — Preços e itens:** fonte dos preços e se os reports trazem itens e quantidades (responsável e gestão; F5).
-- **P15 — Disponibilidade das equipes** (responsável; avaliar na F2 junto com P9): folga, férias e desmobilização não são previstas; hoje `equipes` só tem `ativa`. Opção sugerida a avaliar: tabela `equipe_indisponibilidade` (equipe, início, fim, motivo), com impacto em R3 (dia indisponível não gera Não executada sem justificativa?), R5 e R6 (sai do denominador?). Na F1 toda equipe é considerada disponível em todos os dias.
+- **P15 — Disponibilidade das equipes** (responsável): a fonte será um site lido por um bot, como o dos turnos do GPM (D29), fora da F2. Aberto: a tabela `equipe_indisponibilidade` (equipe, início, fim, motivo) e o impacto em R3 (dia indisponível não gera Não executada sem justificativa?), R5 e R6 (sai do denominador?). Na F1 e na F2 toda equipe é considerada disponível em todos os dias.
+- **P16 — Bot de reports em paralelo e a F3** (responsável): o responsável criou um bot próprio (branch `feat/bot-report-diario`) que grava os reports numa base ainda local. Como esses dados chegam ao Supabase (o bot grava direto, ou uma rotina copia)? Em que formato (campos, status, motivos, itens)? Com isso, o webhook e o leitor do modelo da F3 continuam necessários ou são substituídos? Decidir antes de planejar a F3 (e antes da F2, se os reports forem usados já nela).
