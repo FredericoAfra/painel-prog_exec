@@ -45,21 +45,34 @@ Chaves comuns:
 ### Modelo de dados (alvo das F2–F5)
 | Tabela | Conteúdo | Chave e regras |
 |---|---|---|
-| `equipes` | Prefixo oficial (ex.: PA-ALT-O001M), cidade, área, ativa | Compartilhada com o painel de metas, desde que as equipes batam (D21, P5) |
+| `equipes` | Na F2, a tabela `public.equipes` do painel de metas (colunas `equipe`, `regional`, `cadastrada`, entre outras), só leitura: sem alteração e sem chave estrangeira apontando para ela (D21) | Prefixo oficial = `equipe`; conferida contra o `equipes.xlsx` na carga (P5) |
 | `fiscais` | Nome, contato, ativo | Nome único |
 | `equipe_fiscal` | Equipe, fiscal, início, fim | Um fiscal vigente por equipe em cada data; troca fecha o período anterior (R8) |
 | `equipe_alias` | Nome da equipe em cada fonte → prefixo oficial | Único por fonte e nome |
-| `programacao` | Data, equipe, código da obra (NOTA), semana, demais colunas originais (D15; STATUS guardado, mas sem uso, D23), linha de origem | Única por (data, equipe, obra); linha que some da planilha recebe `removida_em` e não é apagada |
+| `programacao` | Data, equipe, código da obra (NOTA), semana, localidade, `colunas` (jsonb com as 12 colunas originais da D15, nomes sem espaços nas pontas; STATUS guardado, mas sem uso, D23), linha de origem, criada e atualizada em, última sincronização em que foi vista | Única por (data, equipe, obra); linha que some da planilha recebe `removida_em` e não é apagada; se volta, `removida_em` é limpo |
 | `telegram_mensagens` | Mensagem bruta: id, grupo, autor, texto, data e hora, situação da leitura | Guarda tudo, inclusive o que o leitor não entendeu |
 | `reports_execucao` | Data, equipe, obra, status informado, motivo, observação | Ligado à mensagem de origem; edição da mensagem atualiza o report |
 | `report_itens` | Itens executados e quantidades de cada report | Base da produção (F5) |
-| `motivos` | Lista fechada de motivos de não execução | Pode ser desativado; motivo já usado nunca é apagado |
+| `motivos` | Lista fechada de motivos de não execução | Pode ser desativado; motivo já usado nunca é apagado; os 10 da lista inicial entram pela migração da F2 |
 | `correcoes` | Status e motivo ajustados por fiscal ou administrador, com justificativa | Prevalece sobre o report; guarda quem e quando |
 | `precos_itens` | Item, unidade, preço unitário, vigência | Fonte a confirmar (F5) |
 | `turnos` | Equipe, data, tempos de deslocamento, execução e outros | Colunas definidas na F4 |
-| `sincronizacoes` | Cada cópia ou importação: início, fim, linhas, erros (código, linha e mensagem, D24) | Alimenta o "última atualização" e o aviso de erro |
+| `sincronizacoes` | Cada cópia ou importação: início, fim, situação (`em_andamento`, `ok`, `ok_com_erros`, `erro`, `incompleta`, `remocao_bloqueada`, `abandonada`), origem (`apps-script` ou `teste`), linhas esperadas e recebidas, inseridas, atualizadas, restauradas, removidas, erros e avisos | Alimenta o "última atualização" (fim da última `ok` ou `ok_com_erros`) e a faixa de alerta |
+| `sincronizacao_erros` | Erros e avisos de cada sincronização: gravidade (`erro` ou `aviso`), código, linha da planilha, mensagem, valores da linha (D24) | Códigos em *Sincronização da programação* |
 
 View `v_execucao_programacao`: uma linha por obra programada (sem removidas), com status final, motivo, fiscal vigente na data e origem do status (correção, report ou automático). **Todos os indicadores do painel de execução saem dela.**
+Na F2 ela é `select * from fn_execucao_programacao(now())`: a função recebe a data de referência, para o painel e os testes usarem o mesmo instante (o painel lê o "agora" de `v_painel_meta` e chama a função com ele). Sem reports (P16), o status vem só da regra automática (R3), com origem "automático". Views auxiliares: `v_painel_meta` (agora em America/Belem, última atualização, última sincronização e seus erros) e `v_painel_equipes` (equipes com vigência ou programação, lidas de `public.equipes`). Os nomes novos não colidem com as tabelas do painel de metas; atenção: ele já tem `turnos`, e a F4 terá de usar outro nome.
+
+### Sincronização da programação (F2)
+- **Apps Script** (conta do responsável, D25; escopos: planilha só leitura, chamada externa, e-mail, gatilho): a cada 3 h lê a aba única; DATA por `getValues` (convertida para AAAA-MM-DD no fuso da planilha), demais colunas por `getDisplayValues` (texto como aparece). Localiza o cabeçalho nas 10 primeiras linhas (no template ele está na linha 2, e "DESCRIÇÃO " e "LOCALIDADE " têm espaço no fim: compara-se sem os espaços das pontas); ignora linhas totalmente vazias; envia em lotes de até 500 linhas. Propriedades do script (fora do git): `PLANILHA_ID`, `ABA` (opcional), `URL_API`, `SEGREDO`, `EMAIL_AVISO`.
+- **Função `POST /api/programacao`** (Vercel), com o cabeçalho `Authorization: Bearer <SINCRONIZACAO_SEGREDO>`; repassa ao banco com a chave secreta e nunca devolve nem registra chaves:
+  1. `{"acao":"iniciar","cabecalho":[...],"total_linhas":N,"origem":"apps-script"|"teste"}` → `{"ok":true,"id":<sincronização>}`. Cabeçalho diferente das 12 colunas da D15 → 422 `CABECALHO_DIFERENTE` (registrado; nada é gravado). Outra sincronização em andamento há menos de 30 min → 409 (a mais antiga vira `abandonada`).
+  2. `{"acao":"lote","id":…,"linhas":[{"linha":3,"data":"2026-12-10","equipe":"…","nota":"…","colunas":{…as 12 colunas…}}]}` (até 500) → `{"ok":true,"recebidas","gravadas","erros","avisos"}`.
+  3. `{"acao":"concluir","id":…}` → `{"ok":true,"status","inseridas","atualizadas","restauradas","removidas","erros","avisos","erros_lista":[até 50 erros {codigo, linha, mensagem}, sem os avisos]}`. Só uma sincronização completa (recebidas = total_linhas) marca linhas como removidas.
+  Falhas: 401 (segredo ausente ou errado, sem detalhe), 405 (método), 400 (JSON ou ação inválida), 413 (mais de 500 linhas), 502 (falha do banco, mensagem genérica).
+- **Banco:** funções `prog_sinc_iniciar`, `prog_sinc_lote` e `prog_sinc_concluir`, cada chamada numa transação, executáveis só pela `service_role`. Códigos (D24): `CABECALHO_DIFERENTE`, `EQUIPE_DESCONHECIDA` (nem em `public.equipes` nem em `equipe_alias`), `DATA_INVALIDA`, `NOTA_INVALIDA`, `SINCRONIZACAO_INCOMPLETA` e `REMOCAO_EM_MASSA` (erros); `LINHA_DUPLICADA` (aviso). `FALHA_ENVIO` (função fora do ar) só vai por e-mail.
+- **Variáveis de ambiente da Vercel:** `SUPABASE_URL` e `SUPABASE_CHAVE_PUBLICA` (geram `web/config.js` no build, como no painel de metas); `SUPABASE_CHAVE_SECRETA` e `SINCRONIZACAO_SEGREDO` (só a função lê).
+- **Migrações:** aplicadas pelo responsável no SQL Editor do Supabase, em ordem. Não usar `supabase db push`: o projeto é compartilhado com o painel de metas e o histórico de migrações do CLI conflitaria.
 
 ## Funcionalidades
 <!-- Status: planejada | em andamento | entregue. Ordem obrigatória: uma por vez, só avança com o aceite da anterior pelo responsável (D2). -->
@@ -75,7 +88,7 @@ View `v_execucao_programacao`: uma linha por obra programada (sem removidas), co
   - Com um fiscal escolhido, a lista de equipes mostra só as equipes dele (D20); trocar o fiscal limpa a equipe que não for dele. Combinação sem obras, vinda do endereço, mostra "sem dados no filtro".
   - Faixa visível "Protótipo — dados fictícios"; "última atualização" vem dos dados fictícios.
   - CSV: separador `;`, UTF-8 com BOM, decimal com vírgula, datas dd/mm/aaaa (abre direto no Excel em português).
-- **Plano:** `plano/PLANO.md` (branch `feat/f1-prototipo-execucao`, D18).
+- **Plano:** arquivado em `plano/arquivo/2026-12-11-feat-f1-prototipo-execucao/` (branch `feat/f1-prototipo-execucao`, D18).
 - **Exemplos:**
   - Filtro "Fiscal = F2" + clique no motivo "Chuva" → todos os indicadores, gráficos e tabelas mostram só obras de equipes do F2 com motivo Chuva; o total da tabela por equipe = Não executadas do indicador.
   - Período "semana" com 100 programadas, 70 executadas, 8 parciais, 22 não executadas (7 sem justificativa), nenhuma aguardando → Aderência 70,0% e Cobertura 93,0% (R5, R6, D20).
@@ -90,7 +103,7 @@ View `v_execucao_programacao`: uma linha por obra programada (sem removidas), co
   - Exportação CSV e XLSX das tabelas, com os filtros, a busca e a ordenação em uso; XLSX pela SheetJS Community Edition copiada para `web/vendor/` (D16), sem CDN.
   - `comUsuario`: o responsável do projeto aprova layout e indicadores (D14), com os ajustes pedidos registrados em `docs/pedidos-de-alteracao.md` (template) e, se mudarem regra, em *Decisões*. A validação com os superiores fica a cargo do responsável.
 
-### F2 — Base de dados e programação real (planejada)
+### F2 — Base de dados e programação real (planejada; plano em `plano/PLANO.md`, branch `feat/f2-base-programacao-real`)
 - **O quê:** tabelas, view e RLS no Supabase (por migração versionada); carga de `equipes`, `fiscais` e `equipe_fiscal` a partir da planilha de equipes (script versionado, P9, D28); sincronização da programação por Apps Script independente (na conta do responsável, que já tem leitura), que lê a **aba única** da planilha e envia para uma função serverless na Vercel, que grava no banco com a `service_role` (D21, D23, D25); `equipe_alias` só para nomes que fujam do prefixo oficial; aviso de erros da sincronização (D24); o painel passa a mostrar as programadas reais, com status Aguardando ou Não executada com motivo "Sem justificativa" (R3, D20) até chegarem os reports (F3). Sem login (D22): sem telas de cadastro; vigências por script. Entram também os pedidos PA-002 (ranking, D26) e PA-003 (tela Obras, D27) com dados reais.
 - **Exemplos:**
   - Linha (10/12/2026, "PA-ALT-O001M", obra 12345) na planilha → 1 linha em `programacao`; a próxima sincronização sem mudança não duplica.
@@ -99,7 +112,19 @@ View `v_execucao_programacao`: uma linha por obra programada (sem removidas), co
   - Borda: a linha some da planilha (não esperado) → recebe `removida_em`, sai de Programadas, continua no banco.
   - Borda: o cabeçalho da planilha muda → a sincronização para sem gravar, registra o erro em `sincronizacoes` e o aviso aparece (D24).
   - Borda: EQUIPE desconhecida → a linha não é gravada como válida, entra no registro de erros e gera alerta (D24).
+  - Ranking (D26), equipes no período 01–05/12/2026: C com 75,0% (1º); A com 50,0% e 2 Executadas (2º); B e D com 50,0% e 1 Executada cada (3º, empatadas, em ordem de nome). Pela regra da F1 (empate só pela aderência), A, B e D dividiriam o 2º lugar. Dados do caso em `testes/fixtures/pa002_pa003.json`.
+  - Obras (D27), referência 09/12/2026 10:00: obra programada em 03/12 (Parcial), 10/12 e 11/12 → dias restantes 2, conclusão 0,0%, última programação 11/12/2026, município = LOCALIDADE da linha de 11/12; obra programada em 01/12 para duas equipes (uma Executada, outra Não executada) → 1 dia programado, 1 dia Executada → 100,0%, mesmo com o filtro na equipe que não executou.
 - **Critérios de aceite:** a programação de um mês bate linha a linha com a planilha; toda equipe programada tem fiscal vigente ou gera alerta; o registro de sincronizações e os erros aparecem no painel e chegam por e-mail ao responsável; o acesso anônimo só lê e não escreve (teste por script); `comUsuario`: aplicar as migrações no Supabase e instalar o Apps Script.
+- **Premissas e interpretações do plano (provisórias; o aceite confirma ou troca):**
+  - Tela Obras (D27): os filtros (período, fiscal, equipe, status, motivo) escolhem quais obras aparecem e valem para Programações, Executadas e Dias com programação; dias restantes, % de conclusão, última programação e município usam **todas** as linhas não removidas da obra, de qualquer equipe e data. Município = LOCALIDADE da programação mais recente da obra. Um dia conta como "dia Executada" se ao menos uma linha da obra naquele dia está Executada; os dias programados incluem os futuros.
+  - Ranking (D26): mesma posição só com a mesma Aderência **e** o mesmo número de Executadas; persistindo o empate, ordem por nome. Os itens a, b e d do PA-002 seguem como na F1.
+  - Linha repetida na planilha com a mesma (DATA, EQUIPE, NOTA): vale a primeira; as outras viram aviso `LINHA_DUPLICADA` (P17).
+  - Proteção contra remoção em massa: se uma sincronização completa fosse marcar como removidas mais de 20 linhas **e** mais de 10% das linhas ativas, nada é removido, a sincronização fica `remocao_bloqueada` e o erro `REMOCAO_EM_MASSA` gera aviso (aba filtrada, trocada ou apagada por engano).
+  - Faixa "programação desatualizada" quando a última sincronização bem-sucedida tem mais de 6 h (dois ciclos, D25).
+  - E-mail (D24): enviado quando a sincronização falha (cabeçalho, envio, incompleta, remoção bloqueada) ou quando o conjunto de erros muda em relação ao último e-mail; avisos não geram e-mail. Evita repetir o mesmo e-mail a cada 3 h.
+  - NOTA inválida = vazia (o formato da NOTA não foi informado; nenhuma outra regra).
+  - Sem reports (P16), toda programada já passada do corte vira Não executada "Sem justificativa": a Aderência real fica perto de 0% até a F3. É o esperado nesta fase.
+  - Equipes: `public.equipes` do painel de metas, só leitura (D21); CIDADE e ÁREA do `equipes.xlsx` não são carregadas na F2 (nenhuma tela usa e a tabela compartilhada não é alterada).
 
 ### F3 — Bot do Telegram: painel prioritário completo (planejada; a redefinir, P16)
 > Nota de 12/12/2026: o responsável já criou um bot próprio, em paralelo (branch `feat/bot-report-diario`), que traz os reports das equipes para uma base ainda local. O webhook e o bot descritos abaixo (modelo do PRD original) podem não ser necessários; a F3 será redefinida antes de ser planejada (P16).
@@ -211,7 +236,7 @@ Painéis futuros, com os mesmos filtros: Tempos de Turno (F4), Produção e Rank
 - Na F2 não há login (D22): leitura anônima só do necessário, RLS ligado, nenhuma escrita anônima. O login com Supabase Auth e os perfis leitor, contribuidor e administrador ficam para a fase em que o fiscal corrige dados (F3); o painel de metas hoje não tem login.
 - Contribuidor só grava correções das equipes sob sua responsabilidade na data da obra; nenhuma escrita anônima.
 - Segredos (token do bot, `service_role`, token do webhook) só em variáveis de ambiente da hospedagem; nunca no código publicado.
-- Hospedagem: Vercel (D21).
+- Hospedagem: Vercel (D21): site estático `web/` (com `config.js` gerado no build) e a função `api/programacao` (ver *Sincronização da programação*).
 - Atualização: programação a cada 3 horas (D25); reports no dia seguinte; tempos diários. "Última atualização" vem de `sincronizacoes`.
 - F1 não publica dados reais e não acessa o banco.
 
@@ -274,6 +299,8 @@ Painéis futuros, com os mesmos filtros: Tempos de Turno (F4), Produção e Rank
 - **Aderência** — R5. **Cobertura de report** — R6.
 - **Executada fora da programação** — R9.
 - **Fila de revisão** — mensagens que o leitor do modelo não conseguiu ler, para o fiscal tratar.
+- **Sincronização** — uma cópia completa da aba da programação para o banco, enviada em lotes e registrada em `sincronizacoes`.
+- **Linha removida** — linha que estava na planilha e sumiu; fica no banco com `removida_em` e sai de Programadas (D6).
 - **Painel de metas** — painel de produtividade existente (`painel-indicadores`, a confirmar em P5).
 - **NOTA** — coluna da programação com o código da obra (D15).
 - **STATUS (coluna da programação)** — campo original da planilha (o template traz "LIBERADA"): pendências e fases da obra, não a execução (R3). Não é usada (D23); pode aparecer no detalhe da obra.
@@ -297,3 +324,4 @@ Painéis futuros, com os mesmos filtros: Tempos de Turno (F4), Produção e Rank
 - **P12 — Preços e itens:** fonte dos preços e se os reports trazem itens e quantidades (responsável e gestão; F5).
 - **P15 — Disponibilidade das equipes** (responsável): a fonte será um site lido por um bot, como o dos turnos do GPM (D29), fora da F2. Aberto: a tabela `equipe_indisponibilidade` (equipe, início, fim, motivo) e o impacto em R3 (dia indisponível não gera Não executada sem justificativa?), R5 e R6 (sai do denominador?). Na F1 e na F2 toda equipe é considerada disponível em todos os dias.
 - **P16 — Bot de reports em paralelo e a F3** (responsável): os reports ainda não chegam ao Supabase; o responsável pode fazer essa mudança. **Não entram na F2** (o propósito da F2 é a programação real); entram na F3. Aberto: formato dos reports no bot (campos, status, motivos, itens) e se o webhook e o leitor do modelo seguem necessários. Decidir antes de planejar a F3.
+- **P17 — Linhas repetidas na programação** (responsável; F2): a planilha pode ter a mesma NOTA duas vezes para a mesma equipe no mesmo dia (ex.: dois postes)? Provisório: vale a primeira linha e as outras viram aviso `LINHA_DUPLICADA`, sem e-mail. Se for comum, a chave da R1 (data × equipe × obra) precisa ser revista.
