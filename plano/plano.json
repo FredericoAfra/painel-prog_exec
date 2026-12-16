@@ -44,9 +44,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": ""
+      "notas": "PGlite 0.6.3 instalado. Executor: npm ci ok, node --test testes/banco 6/6, sem skips. Para ler a versao use package-lock.json (exports bloqueia require do package.json do pglite). Teste leva ~14 s. | VERIFICADO (verificador haiku): npm ci ok, node --test 6/6, 42501 no insert anonimo. Baixa: teste nao confere a mensagem do erro."
     },
     {
       "id": "T02",
@@ -88,9 +88,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": ""
+      "notas": " | Executor opus: 18/18 testes (12 novos). Alem da spec: grant all explicito a service_role, advisory lock no gatilho, search_path e indice extra em equipe_fiscal. Nao verificado: banco Supabase real (T21), nomes das sequences identity, concorrencia real. | Copilot INCOMPLETE: MED fiscais sem coluna contato (PRD: nome, contato, ativo); MED sem notify pgrst reload schema e sem endurecer default privileges para objetos futuros; LOW equipe_alias.nome aceita vazio; LOW testes nao cobrem defaults futuros. | VERIFICADO (opus 18/18 testes, 18 mutacoes pegas, sequences conferidas) + Copilot INCOMPLETE tratado: contato ausente em fiscais (PRD diverge do plano; decisao do usuario, nao bloqueia); reload schema refutado (Supabase recarrega em DDL, nao verificado no projeto real); default privileges refutado (projeto compartilhado, afetaria o painel de metas, D21); LOW alias vazio/tab, fim=infinity, gatilho invoker (lembrar na F3). Regra para T03: revoke execute das funcoes prog_sinc_* de public, anon, authenticated."
     },
     {
       "id": "T03",
@@ -132,9 +132,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
-      "tentativas": 0,
-      "notas": ""
+      "status": "verificado",
+      "tentativas": 3,
+      "notas": " | Toda prog_sinc_* deve devolver jsonb com ok true/false; sem ok a API responde 502 (T05). | Do T06: dataIso nao valida o calendario; o banco deve devolver DATA_INVALIDA para datas como 2026-02-31. | Do verificador da T02: toda funcao nova precisa de revoke execute from public, anon, authenticated (o Supabase da EXECUTE a anon por padrao); nao usar alter default privileges (projeto compartilhado). | Executor opus: 45/45 testes banco (18 novos), 11 mutacoes pegas. Decisoes a conferir: codigo novo PARAMETROS_INVALIDOS (nao esta no PRD); concluir incompleta/remocao_bloqueada = ok:true; erros sem linha gravam linha null (Apps Script mostra Linha null); linhas com erro viram candidatas a remocao (protegido so pelo limite de remocao em massa); service_role precisa de SELECT em public.equipes (conferir no projeto real). | REJEITADA pelo Copilot (HIGH: linhas com erro viram candidatas a remocao) e APROVADA com 3 MEDIA pelo opus (mesmo risco; denominador do bloqueio inclui linhas desta sync - caso aba trocada; origem teste pode remover linhas reais). Correcao: sem remocao quando ha erro de linha; denominador = ativas antes da sync; teste nunca remove nem conta como ultima atualizacao; completude por linhas distintas; limites int/bigint e lote<=500 no SQL; borda de 10%; registrar PARAMETROS_INVALIDOS e REMOCAO_ADIADA no PRD; Linha null no e-mail. | Correcao (opus): sem remocao com erro de linha (REMOCAO_ADIADA); denominador = ativas antes; origem teste so valida; completude por linhas distintas; limites id/linha/500; borda 10% (exato remove); e-mail Geral. node banco 51/51, apps-script 72/72, api 21/21. Mutacoes M1-M9 pegas; faltam M10 (views teste) e M11/M12 (Logica.gs) por memoria insuficiente. Risco aberto: aba trocada insere 900 linhas novas ativas (so bloqueia remover as antigas). | Copilot 2a rodada INCOMPLETE (2 MED): origem teste confere linhas distintas so pela contagem (sincronizacao.sql ~386); assinatura de e-mail cobre so os 50 primeiros erros (Logica.gs:109 / sql:457). Verificador opus da 2a rodada foi interrompido por limite de uso: refazer. M10/M11/M12 nao rodadas. | Correcao 2 (opus): teste so confere contagem (limitacao documentada); assinatura de e-mail inclui total quando lista cortada em 50. banco 52/52, apps-script 73/73, api 21/21. Reverificacao opus+Copilot em andamento. | VERIFICADO 14/12/2026: opus APROVADO (banco 52/52, apps-script 73/73, api 21/21; M10/M11 pegas; M12b nao pega, impacto nulo); Copilot 3a rodada: nenhum caminho de perda de linha valida; unico MED = e-mail nao reenvia com >50 erros se total igual (aceito). RISCOS ABERTOS (decisao do responsavel): (1) aba trocada: 900 linhas erradas ficam ativas e bloqueiam remocao seguinte, saida so por SQL manual; mitigacoes: quarentena das linhas inseridas no ramo remocao_bloqueada, ABA obrigatoria no Codigo.gs, ou documentar SQL de desbloqueio; (2) uma linha ruim permanente desliga a remocao e o acumulo depois trava por >10%; (3) aba esvaziada com <=20 ativas remove todas (reversivel); (4) e-mail repetido a cada 3h se erro persistente. | 14/12/2026 decisao do usuario: aba obrigatoria PROG_OBRA_EXPS (Codigo.gs, sem getSheets()[0]) + quarentena das linhas inseridas quando remocao_bloqueada. Executor opus: apps-script 79/79, banco 55/55, api 21/21, mutacoes pegas. Reverificacao (opus+Copilot) do delta em andamento. | Delta aba/quarentena REPROVADO pelo opus (ALTA: quarentena nao persistia, 2a execucao ruim restaurava as 900 e a 3a removia as 100 certas; Copilot MED SQL manual sem guarda). Corrigido: coluna programacao.quarentena persistente + check, lote nao restaura linha em quarentena, liberacao so em sync nao bloqueada, SQL manual em do$$ com guardas. banco 59/59, apps-script 79/79, api 21/21, mutacoes pegas. Nova reverificacao em andamento. | 4a rodada: Copilot APROVOU; opus REPROVOU (ALTA: linhas erradas ativas em ramos sem quarentena - ok_com_erros, incompleta, restauradas - entram no denominador da rodada seguinte; a aba errada passa pela regra dos 10 por cento e remove as certas com status ok sem e-mail; MED: remocao em massa legitima com linhas novas fica presa na quarentena sem saida documentada). Escalado para depurador (opus). | Depurador (opus): causa raiz = lote ativava linhas na hora. Desenho: so sincronizacao CONFIRMADA (completa, origem real, nao bloquearia) muda o conjunto de ativas; lote insere/restaura como pendente (quarentena); concluir confirmado ativa as pendentes vistas; passo 3 manual = aceite (remove N, ativa Q). banco 63/63, apps-script 79/79, api 21/21, 7 mutacoes pegas. Trade-off a confirmar pelo responsavel: remocao em massa legitima exige aceite manual (P5-2). Reverificacao opus+Copilot em andamento. | VERIFICADO 14/12/2026 (4a rodada): opus APROVADO (banco 63/63, apps-script 79/79, api 21/21; sondas A,B2,C,F3,D,P2,K,V,Z sem perda de linha certa; mutacoes pegas exceto guarda de status do aceite). Copilot REJECT so por 2 MED residuais aceitos (aba errada quase igual passa pela regra de 10 por cento; linha orfa em quarentena). RESIDUAIS para tarefa de acompanhamento antes do aceite da F2: (MED1) e-mail nao considera quarentena>0 e ok_com_erros cronico esconde linhas novas sem aviso, e passo 3 recusa ok_com_erros; (MED2) passo 2 do LEIAME nao cobre linhas criadas em sincronizacao incompleta anterior (usar atualizada_em=fim); BAIXAS: sobrescrita de valores por sync nao confirmada, teste da guarda de status do aceite, contagem restauradas infla, texto do e-mail. PERGUNTA ao responsavel: a planilha real apaga semanas antigas periodicamente (>20 linhas e >10 por cento)? Se sim, cada limpeza exige aceite manual."
     },
     {
       "id": "T04",
@@ -177,9 +177,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": ""
+      "notas": " | Do verificador da T14: dados que chegam ao front (view/camada de dados) NAO podem incluir linhas com removida_em preenchido (D27/R1). | Executor: 25/25 testes banco; caso (f) 773 linhas, 0 divergencias de fiscal/posterior/status contra o gabarito. Migracao 20261215120200_f2_views.sql. Ordem real com a migracao da T03 (20261215120100) ainda nao exercitada. | VERIFICADO (haiku): 27/27 testes, caso (f) 773 linhas sem divergencia; fronteira 07:59/08:00 e fim inclusivo cobertos pelos casos (a) e (c). Medias: (1) o gabarito (f) usa ref 09/12 10:00 e nao exercita a hora do corte nem a data de fim de vigencia (mutacoes pegas so por (a) e (c)); (2) sincronizacao_erros.dados (jsonb, valores de linhas rejeitadas) fica legivel por anon via leitura_publica: decidir column-level grant ou view (T03/T11). Ordem real das 3 migracoes ainda nao exercitada (T03 em andamento)."
     },
     {
       "id": "T05",
@@ -215,9 +215,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
-      "tentativas": 0,
-      "notas": "O grep de require deve listar só módulos nativos (crypto). Contrato fixado no PRD; não depende de T03 para começar."
+      "status": "verificado",
+      "tentativas": 1,
+      "notas": "O grep de require deve listar só módulos nativos (crypto). Contrato fixado no PRD; não depende de T03 para começar. | Executor: 12 testes OK. Codigos nao definidos no contrato: 405=METODO_INVALIDO, lote sem array=LINHAS_INVALIDAS, ok:false desconhecido=400. | REPROVADO (opus): codigo correto, mas teste de segredo errado tem tamanho diferente (15 x 16) e nunca chega ao timingSafeEqual (mutacao return true passa); faltam limite exato de 500, prefixo Bearer, SINCRONIZACAO_INVALIDA=400, ok:false desconhecido=400. PRD linha Falhas sem os codigos da funcao. Vercel: JSON invalido pode virar 400 pelo runtime (nao verificado; conferir no T24/T25). | Correcao (executor opus): 21 testes, 5 mutacoes pegas; API agora devolve 502 FALHA_BANCO se o banco responder 2xx sem ok:true; PRD linha Falhas completada. | VERIFICADO (opus, 2a rodada): 21 testes, mutacoes pegas. Lacunas de teste (nao bloqueiam): console.error do caminho 2xx sem ok nao tem teste de vazamento (MEDIA); corpo da requisicao no log nao e testado; falta teste com json() que lanca; PRD deveria dizer que SINCRONIZACAO_SEGREDO ausente da 401 e nao 500. Nao verificado: runtime Vercel real, Node 18, funcoes prog_sinc_* reais."
     },
     {
       "id": "T06",
@@ -230,10 +230,10 @@
       ],
       "pontos": 3,
       "tamanho": "M",
-      "motor": "dsh",
+      "motor": "claude",
       "agente": "executor",
-      "modelo": "dsh",
-      "esforco": "high",
+      "modelo": "sonnet",
+      "esforco": "medium",
       "motivoEsforco": "funções puras com regras fechadas no plano e teste automático",
       "criterios": [
         "node --test testes/apps-script/ passa com todos os casos",
@@ -253,9 +253,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": ""
+      "notas": "Do verificador da T05: deveEnviarEmail deve enviar tambem quando o envio falhar por qualquer resposta nao 2xx (ex.: 401 NAO_AUTORIZADO), via resultado.falhaEnvio. | Motor trocado dsh->claude em 14/12/2026 (usuario sem dsh). | Executor: 10 testes OK. deveEnviarEmail: falhaEnvio truthy sempre envia (cobre 401 etc.); T07 deve gravar a assinatura devolvida. | VERIFICADO (haiku): 10 testes + casos extras. Baixas: dataIso nao valida calendario (31/02 passa, o banco deve acusar DATA_INVALIDA - conferir em T03); corpo do e-mail pode ter 23 linhas; assinatura devolvida em erro/incompleta e a anterior (T07 deve gravar a assinatura devolvida)."
     },
     {
       "id": "T07",
@@ -297,9 +297,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
-      "tentativas": 0,
-      "notas": ""
+      "status": "verificado",
+      "tentativas": 2,
+      "notas": " | Do verificador da T05: qualquer resposta nao 2xx da API (401 NAO_AUTORIZADO, 400, 422, 409...) deve virar falha que dispara e-mail (D24), nao so excecao de rede/5xx; ajustar tambem deveEnviarEmail (T06) para cobrir falhaEnvio por HTTP. | Executor: 29 testes OK (19 novos). Escopos: spreadsheets.readonly, script.external_request, script.send_mail, script.scriptapp (docs em apps-script/LEIAME.md). Qualquer resposta nao 2xx ou ok:false vira falhaEnvio e e-mail. Nao verificado: execucao real no Apps Script. | REPROVADO (haiku): ALTA - erro ao ler a planilha (aba ausente, openById invalido, getValues) propaga sem e-mail (Codigo.gs _executar/sincronizar); sem teste. Baixas: ini.dados.id nao validado; formato de erros/avisos nao conferido com a API. | Correcao (opus): 45 testes; FALHA_LEITURA e PROPRIEDADE_AUSENTE novos (registrar no PRD); ok===true exigido; concluir com status desconhecido vira FALHA_ENVIO; mesmo erro de leitura em 2 execucoes envia 2 e-mails (assinatura preservada). Falta catch geral para excecao inesperada apos a leitura. | REPROVADO 2a vez (haiku): ALTA - localizarCabecalho/montarLinhas (Codigo.gs ~119-121) fora de try; excecao inesperada escapa sem e-mail. Baixas: MailApp.sendEmail falhando escapa (documentar no LEIAME); getResponseCode fora do try; URLs da doc nao estao nas notas. Escalado para depurador (opus). | Depurador (opus): catch geral em sincronizar() + catch do MailApp em _avisar; 57 testes; mutacoes pegas (sem catch geral 8 falham; sem catch do MailApp 4 falham). Docs: developers.google.com/apps-script/concepts/scopes, /reference/url-fetch/url-fetch-app, /reference/mail/mail-app, /reference/script/script-app. Riscos: texto da excecao descartado (e-mail nao diz qual erro); MailApp sem cota termina como sucesso (so log). testarAvisoErro sem catch (manual). | VERIFICADO (opus 3a rodada: aprovado, 4 mutacoes pegas) + ajustes finais (validacao de erros_lista, Number() nos logs, etapa na mensagem, codigos no PRD): 71 testes, mutacao sem validacao = 11 falhas; rodado pelo orquestrador. Em aberto para T24: everyHours(3) nao confirmado no Apps Script real (fallback 4 h); MailApp sem cota termina como sucesso (so log)."
     },
     {
       "id": "T08",
@@ -312,9 +312,9 @@
       ],
       "pontos": 1,
       "tamanho": "P",
-      "motor": "dsh",
+      "motor": "claude",
       "agente": "executor-leve",
-      "modelo": "dsh",
+      "modelo": "haiku",
       "esforco": "low",
       "motivoEsforco": "módulo pequeno, só biblioteca padrão, teste automático",
       "criterios": [
@@ -331,9 +331,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": ""
+      "notas": "Motor trocado dsh->claude em 14/12/2026 (usuario sem dsh). | Executor: 10 testes py OK (4 do xlsx). Nao testado com xlsx real (Excel/Sheets); formulas e datas com estilo saem como texto bruto. | VERIFICADO (haiku): 10 testes py, casos manuais com shared/inline strings, rich text, coluna AB, Target absoluto. Baixas: row sem atributo r quebra; linhas fora de ordem/duplicadas deslocam indices; booleanos/erros saem como texto bruto. Nao testado com xlsx real do Excel/Sheets (T09/T22 usam o equipes.xlsx real)."
     },
     {
       "id": "T09",
@@ -376,9 +376,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": ""
+      "notas": " | Executor: 23 testes py, node 27 testes banco, SQL idempotente testado em PGlite (inclui apostrofo no nome). Nao rodado sobre equipes.xlsx real (T22). Decisao: EQUIPE repetida com --sql aborta (saida 2). | VERIFICADO (haiku): 23 testes py, 2 testes de carga, escape de aspas/; --, idempotencia, sem DELETE/TRUNCATE, saida so com contagens, dados/ ignorado. Media: a carga nao troca fiscal de equipe ja carregada (not exists por equipe); so --conferir acusa. Para uma troca futura de fiscal, fechar a vigencia anterior e abrir outra por script proprio (R8/D6). Baixas: P5 com equipe duplicada, NUL no escape. Nao executado sobre equipes.xlsx real (T22)."
     },
     {
       "id": "T10",
@@ -414,9 +414,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": ""
+      "notas": " | Executor: 15 testes py (5 novos). Paginacao e consulta real nao testadas; alias so via --alias-json (equipe_alias nao e legivel por anon): desvio da descricao. | VERIFICADO (haiku): 23 testes py; paginacao testada (1000+1000+5, 1000+0, 0) sem off-by-one; chave nunca impressa. Media: alias so via --alias-json (o responsavel deve exportar de equipe_alias; sem ele a equipe aliasada aparece em So no banco com a dica, sem falso BATE). NOTA so com strip. Consulta real ao Supabase nao verificada (T25)."
     },
     {
       "id": "T11",
@@ -451,9 +451,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": ""
+      "notas": " | Do verificador da T04: conferir/decidir leitura anonima de sincronizacao_erros.dados e de programacao.colunas (dados de obra e cliente) - D22 e leitura publica. | Decisao D31 (14/12/2026): opcao A, leitura anonima aceita; nao exigir restricao de colunas. | Executor sonnet: 32 testes py OK (9 novos). Nao rodado contra Supabase real (T21). | VERIFICADO (haiku, 14/12/2026): 32 testes OK; cobre todos os objetos T02-T04. Baixas: excecoes http.client fora de OSError viram traceback; urllib segue redirect; equipe_alias sem checagem de escrita; exit 2 sem teste. Falta rodar contra o Supabase real na T21."
     },
     {
       "id": "T12",
@@ -492,9 +492,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": ""
+      "notas": "Executor: fixture 3 cenarios OK; gabarito regravado, --validar e --checar 0; web/ficticio inalterado. Ranking: 44 de 213 itens mudaram de posicao, 8 de 24 listas em ordem diferente. JS (web/js) diverge do gabarito ate T13. | VERIFICADO (haiku): fixture, validar, checar saem 0; gabarito deterministico; recalculo manual do cenario periodo confere. Baixa: referencia.py le web/ficticio/dados_ficticios.js (base da F1, nao web/js). Nao rodado: testes de mutacao do validar_cenario."
     },
     {
       "id": "T13",
@@ -510,10 +510,10 @@
       ],
       "pontos": 3,
       "tamanho": "M",
-      "motor": "dsh",
+      "motor": "claude",
       "agente": "executor",
-      "modelo": "dsh",
-      "esforco": "high",
+      "modelo": "sonnet",
+      "esforco": "medium",
       "motivoEsforco": "regra de negócio com gabarito e fixture automáticos",
       "criterios": [
         "node --test testes/js/ passa (gabarito e fixture)",
@@ -533,9 +533,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": ""
+      "notas": "Motor trocado dsh->claude em 14/12/2026 (usuario sem dsh). | Executor: node --test testes/js 70/70 (12 cenarios do gabarito + 3 da fixture). Adicionou executadas em aderencia_fiscal. Telas nao rodadas (T14 confirma). | VERIFICADO (haiku): 70 testes JS, conferir_tela 123 OK, recalculo manual confere; mutacao do desempate (programadas) e pega pelo gabarito (8 falhas) mas NAO pela fixture (media: acrescentar caso de empate com mais programadas e menos executadas). conferir_interacao nao rodou (PermissionError no perfil temporario do navegador, ambiente): rodar na T14/T18."
     },
     {
       "id": "T14",
@@ -552,10 +552,10 @@
       ],
       "pontos": 2,
       "tamanho": "M",
-      "motor": "dsh",
+      "motor": "claude",
       "agente": "executor",
-      "modelo": "dsh",
-      "esforco": "high",
+      "modelo": "sonnet",
+      "esforco": "medium",
       "motivoEsforco": "renderização sobre componente pronto, com conferência automática contra o gabarito",
       "criterios": [
         "python scripts/conferir_tela.py --secoes obras,ranking sai 0",
@@ -576,9 +576,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": ""
+      "notas": "Motor trocado dsh->claude em 14/12/2026 (usuario sem dsh). | Executor: conferir_tela 123 OK, conferir_interacao 77 OK, secoes obras/ranking 24 OK. Alem da lista: web/js/tabela.js (opcao valorCru) e web/css/gauge.css (largura .rk-prog, sem cor). Sem captura visual. PermissionError do navegador ocorre quando duas execucoes do navegador rodam ao mesmo tempo (colisao no perfil temporario). | VERIFICADO (haiku): conferir_tela 123 OK, secoes 24 OK, conferir_interacao 77 OK, sem cor fixa nova, numeros vem de metricas.js. Medias: desempate do municipio por ordem alfabetica nao esta no PRD (registrar premissa); linhas removidas (removida_em) nao sao filtradas no front - a camada de dados/view da F2 (T04, T15) deve excluir; coluna .rk-prog mais larga sem captura (T18). Gabarito e JS seguem a mesma regra do mesmo fluxo: aderencia ao PRD conferida por leitura."
     },
     {
       "id": "T15",
@@ -623,9 +623,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": ""
+      "notas": " | Do verificador da T14: dados que chegam ao front (view/camada de dados) NAO podem incluir linhas com removida_em preenchido (D27/R1). | Executor sonnet: node js 80/80, conferir_tela 123 OK, conferir_interacao 77 OK. Nao testado contra Supabase real; banner fixo de dados ficticios fica para T16. | VERIFICADO (haiku, 14/12/2026): node js 80/80, conferir_tela 123 OK, conferir_interacao 77 OK; paginacao com order; sem escrita alem da RPC; sem service_role. Baixas: corpo nao-JSON em 200; ?fonte=supabase aceito em file://. Nao testado contra Supabase real; unicidade de v_painel_equipes.prefixo e order/limit na RPC a conferir na T21/T25."
     },
     {
       "id": "T16",
@@ -643,10 +643,10 @@
       ],
       "pontos": 3,
       "tamanho": "M",
-      "motor": "dsh",
+      "motor": "claude",
       "agente": "executor",
-      "modelo": "dsh",
-      "esforco": "high",
+      "modelo": "sonnet",
+      "esforco": "medium",
       "motivoEsforco": "seção nova com regras fechadas; 5 arquivos, a maioria com mudança de poucas linhas",
       "criterios": [
         "Abrindo web/execucao.html?simular=alerta: faixa com 3 erros e 1 aviso; ?simular=atrasada: 'Programação sem atualização desde …'; sem simular: faixa oculta e selo de protótipo visível",
@@ -667,9 +667,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": "Critério 1 é conferido automaticamente na T18 (conferir_tela --secoes estado). O grep de cor em layout.css pode acusar cores que já existiam antes: compare com git diff e só conte as linhas novas."
+      "notas": "Critério 1 é conferido automaticamente na T18 (conferir_tela --secoes estado). O grep de cor em layout.css pode acusar cores que já existiam antes: compare com git diff e só conte as linhas novas. | Motor trocado dsh->claude em 14/12/2026 (usuario sem dsh). | Executor sonnet: node js 87/87, conferir_tela 123 OK, conferir_interacao 77 OK, grep cores vazio. Faixa nao vista no navegador (T18). | VERIFICADO (haiku, 14/12/2026) por leitura e testes (87/87, 123 OK, 77 OK, sem cor literal, texto escapado). Visual no navegador (?simular=alerta/atrasada, 390 px, tema escuro) NAO feito: cabe a T18. Baixas: linha 0 mostra 0; data-ref sinc.* ausentes quando faixa oculta (conforme regra)."
     },
     {
       "id": "T17",
@@ -706,9 +706,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": "Nomes PAINEL_CONFIG/supabaseUrl/chavePublica fixados no plano (usados pela T15); pode rodar em paralelo com ela."
+      "notas": "Nomes PAINEL_CONFIG/supabaseUrl/chavePublica fixados no plano (usados pela T15); pode rodar em paralelo com ela. | Executor: 6 testes OK. Criado scripts/gerar_config_web.mjs (buildCommand usa node: doc da Vercel nao garante python3). Docs: vercel.com/docs/project-configuration/vercel-json, /builds/build-image, /builds/configure-a-build, /functions/runtimes/node-js. Nao confirmado: api/ na raiz com outputDirectory web (conferir no 1o deploy). | Verificador opus: APROVADO, 6 testes OK, validacoes py e mjs testadas com casos adversariais, segredos fora do config.js, vercel.json confere com o schema oficial. PENDENTE: conteudo de .env.exemplo nao lido (permissao Read(.env.*) bloqueia; nao contornado) - usuario confere que so ha nomes. Baixas: mjs aceita URL com caminho codificado (%2e%2e) que o py recusa; URLs com ? ou # vazios e porta passam nos dois; .gitignore config.js vale para qualquer pasta (um futuro web/js/config.js sairia do git). | Usuario confirmou em 14/12/2026 que .env.exemplo esta correto."
     },
     {
       "id": "T18",
@@ -725,10 +725,10 @@
       ],
       "pontos": 3,
       "tamanho": "M",
-      "motor": "dsh",
+      "motor": "claude",
       "agente": "executor",
-      "modelo": "dsh",
-      "esforco": "high",
+      "modelo": "sonnet",
+      "esforco": "medium",
       "motivoEsforco": "extensão de scripts existentes + conferência visual humana das capturas",
       "criterios": [
         "python scripts/conferir_tela.py --secoes estado sai 0 com os 3 casos novos",
@@ -746,9 +746,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": ""
+      "notas": "Motor trocado dsh->claude em 14/12/2026 (usuario sem dsh). | VERIFICADO pelo orquestrador 15/12/2026: conferir_tela --secoes estado 18 OK (rodado por mim); medidas.json sem overflow em 47 entradas; capturei e vi atrasada_claro_390 (faixa legivel); executor viu alerta 390/1440, obras 390, ranking 390. Nao vistas: demais temas/larguras (so medicao automatica). Obs: exec. quebra de linha no ranking 390 e mensagem do erro quebra em 2 linhas (aceitos)."
     },
     {
       "id": "T19",
@@ -774,10 +774,10 @@
       ],
       "pontos": 2,
       "tamanho": "M",
-      "motor": "dsh",
+      "motor": "claude",
       "agente": "executor",
-      "modelo": "dsh",
-      "esforco": "high",
+      "modelo": "sonnet",
+      "esforco": "medium",
       "motivoEsforco": "encadear comandos existentes e documentar; AGENTS.md só no bloco Comandos",
       "criterios": [
         "python scripts/verificar_f2.py sai 0",
@@ -793,9 +793,9 @@
       ],
       "verificacaoReal": [],
       "comUsuario": false,
-      "status": "pendente",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": ""
+      "notas": "Motor trocado dsh->claude em 14/12/2026 (usuario sem dsh). | 15/12/2026: verificar_f2.py saiu 0 (15 passos OK); git diff AGENTS.md só no bloco Comandos (4 linhas); verificar_f1.py delega (início conferido; saída completa só pelo verificar_f2)."
     },
     {
       "id": "T20",
@@ -828,9 +828,9 @@
         "Responder: qual das alternativas a–d vale (e, se b ou c, o texto ou a coluna exata, com um exemplo)."
       ],
       "comUsuario": true,
-      "status": "pendente",
+      "status": "verificado",
       "tentativas": 0,
-      "notas": "comUsuario: o orquestrador não delega; pede ao usuário e marca aguardando-usuario."
+      "notas": "comUsuario: o orquestrador não delega; pede ao usuário e marca aguardando-usuario. | Pergunta ao usuario: como o cancelamento aparece na planilha (STATUS nao sera usado)? | Respondido pelo usuario em 14/12/2026: opcao d, cancelamento nao vem da planilha, virá dos reports (F3). PRD D30."
     },
     {
       "id": "T21",

@@ -83,3 +83,8 @@ navegador.py, conferir_tela.py, conferir_interacao.py. Secoes sem dados = NAO IM
 - PRD: F2 ganhou exemplos de D26/D27, premissas provisórias do plano, contrato da sincronização (API, funções, códigos de erro, variáveis), tabela `sincronizacao_erros`, views `v_painel_meta`/`v_painel_equipes`, `fn_execucao_programacao(ref)`, P17 (linhas repetidas).
 - Conferido nas fontes em 14/12/2026: cabeçalho do template na linha 2 com "DESCRIÇÃO " e "LOCALIDADE " com espaço no fim; `equipes.xlsx` com 21 linhas e as colunas listadas na T09; `public.equipes` do painel de metas (colunas pelas migrações dele); sem Postgres/Docker/openpyxl na máquina.
 - Em aberto antes do aceite: P1 (cancelamento, T20) e P17.
+
+## 15/12/2026 — T19 verificada
+- Criado scripts/verificar_f2.py (passos da F1 + testes banco/api/apps-script, unittest, fixture PA-002/003, checagens h1 segredos, h2 URLs em web/, h3 config.js/.env fora do git); verificar_f1.py só delega. AGENTS.md (bloco Comandos), web/LEIAME.md e supabase/LEIAME.md atualizados.
+- Evidência: `python scripts/verificar_f2.py` -> 'F2 verificada: 15 passos OK' EXIT 0.
+- Próximo: T21 (usuário aplica as migrações no Supabase).
