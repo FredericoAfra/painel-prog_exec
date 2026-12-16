@@ -2,5 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "node scripts/gerar_config_web.mjs",
-  "outputDirectory": "web"
+  "outputDirectory": "web",
+  "rewrites": [
+    { "source": "/", "destination": "/execucao.html" }
+  ]
 }
