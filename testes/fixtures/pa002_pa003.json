@@ -1,0 +1,636 @@
+{
+ "descricao": "Fixture PA-002/PA-003 (T12). Base no formato do contrato; o 'esperado' foi escrito à mão a partir do PRD (D26, D27) e de plano/PLANO.md, não gerado pelo código. aderencia = [num, den].",
+ "dados": {
+  "meta": {
+   "referencia": "2026-12-09T10:00:00-03:00"
+  },
+  "fiscais": [
+   {
+    "id": "F1",
+    "nome": "Fiscal 1"
+   },
+   {
+    "id": "F2",
+    "nome": "Fiscal 2"
+   }
+  ],
+  "motivos": [
+   {
+    "id": 1,
+    "nome": "Chuva ou condição climática",
+    "exige_observacao": false
+   },
+   {
+    "id": 2,
+    "nome": "Falta de material",
+    "exige_observacao": false
+   },
+   {
+    "id": 3,
+    "nome": "Sem desligamento ou autorização da concessionária",
+    "exige_observacao": false
+   }
+  ],
+  "equipes": [
+   {
+    "prefixo": "EQ A"
+   },
+   {
+    "prefixo": "EQ B"
+   },
+   {
+    "prefixo": "EQ C"
+   },
+   {
+    "prefixo": "EQ D"
+   }
+  ],
+  "vigencias": [
+   {
+    "equipe": "EQ A",
+    "fiscal": "F1",
+    "inicio": "2026-11-01",
+    "fim": null
+   },
+   {
+    "equipe": "EQ B",
+    "fiscal": "F1",
+    "inicio": "2026-11-01",
+    "fim": null
+   },
+   {
+    "equipe": "EQ C",
+    "fiscal": "F2",
+    "inicio": "2026-11-01",
+    "fim": null
+   },
+   {
+    "equipe": "EQ D",
+    "fiscal": "F2",
+    "inicio": "2026-11-01",
+    "fim": null
+   }
+  ],
+  "programacao": [
+   {
+    "id": "X01",
+    "data": "2026-12-01",
+    "equipe": "EQ A",
+    "obra": "100",
+    "fiscal": "F1",
+    "status": "Executada",
+    "motivo_id": null,
+    "observacao": "",
+    "origem": "report",
+    "tem_programacao_posterior": false,
+    "prog": {
+     "LOCALIDADE": "Município 1",
+     "NOTA": "100",
+     "EQUIPE": "EQ A",
+     "DATA": "01/12/2026"
+    }
+   },
+   {
+    "id": "X02",
+    "data": "2026-12-02",
+    "equipe": "EQ A",
+    "obra": "101",
+    "fiscal": "F1",
+    "status": "Executada",
+    "motivo_id": null,
+    "observacao": "",
+    "origem": "report",
+    "tem_programacao_posterior": false,
+    "prog": {
+     "LOCALIDADE": "Município 1",
+     "NOTA": "101",
+     "EQUIPE": "EQ A",
+     "DATA": "02/12/2026"
+    }
+   },
+   {
+    "id": "X03",
+    "data": "2026-12-03",
+    "equipe": "EQ A",
+    "obra": "102",
+    "fiscal": "F1",
+    "status": "Não executada",
+    "motivo_id": 1,
+    "observacao": "",
+    "origem": "report",
+    "tem_programacao_posterior": false,
+    "prog": {
+     "LOCALIDADE": "Município 1",
+     "NOTA": "102",
+     "EQUIPE": "EQ A",
+     "DATA": "03/12/2026"
+    }
+   },
+   {
+    "id": "X04",
+    "data": "2026-12-04",
+    "equipe": "EQ A",
+    "obra": "103",
+    "fiscal": "F1",
+    "status": "Não executada",
+    "motivo_id": null,
+    "observacao": "",
+    "origem": "automático",
+    "tem_programacao_posterior": false,
+    "prog": {
+     "LOCALIDADE": "Município 1",
+     "NOTA": "103",
+     "EQUIPE": "EQ A",
+     "DATA": "04/12/2026"
+    }
+   },
+   {
+    "id": "X05",
+    "data": "2026-12-01",
+    "equipe": "EQ B",
+    "obra": "100",
+    "fiscal": "F1",
+    "status": "Não executada",
+    "motivo_id": 2,
+    "observacao": "",
+    "origem": "report",
+    "tem_programacao_posterior": false,
+    "prog": {
+     "LOCALIDADE": "Município 1",
+     "NOTA": "100",
+     "EQUIPE": "EQ B",
+     "DATA": "01/12/2026"
+    }
+   },
+   {
+    "id": "X06",
+    "data": "2026-12-02",
+    "equipe": "EQ B",
+    "obra": "104",
+    "fiscal": "F1",
+    "status": "Executada",
+    "motivo_id": null,
+    "observacao": "",
+    "origem": "report",
+    "tem_programacao_posterior": false,
+    "prog": {
+     "LOCALIDADE": "Município 1",
+     "NOTA": "104",
+     "EQUIPE": "EQ B",
+     "DATA": "02/12/2026"
+    }
+   },
+   {
+    "id": "X07",
+    "data": "2026-12-01",
+    "equipe": "EQ C",
+    "obra": "105",
+    "fiscal": "F2",
+    "status": "Executada",
+    "motivo_id": null,
+    "observacao": "",
+    "origem": "report",
+    "tem_programacao_posterior": false,
+    "prog": {
+     "LOCALIDADE": "Município 1",
+     "NOTA": "105",
+     "EQUIPE": "EQ C",
+     "DATA": "01/12/2026"
+    }
+   },
+   {
+    "id": "X08",
+    "data": "2026-12-02",
+    "equipe": "EQ C",
+    "obra": "106",
+    "fiscal": "F2",
+    "status": "Parcial",
+    "motivo_id": null,
+    "observacao": "",
+    "origem": "report",
+    "tem_programacao_posterior": true,
+    "prog": {
+     "LOCALIDADE": "Município 1",
+     "NOTA": "106",
+     "EQUIPE": "EQ C",
+     "DATA": "02/12/2026"
+    }
+   },
+   {
+    "id": "X09",
+    "data": "2026-12-03",
+    "equipe": "EQ C",
+    "obra": "107",
+    "fiscal": "F2",
+    "status": "Parcial",
+    "motivo_id": null,
+    "observacao": "",
+    "origem": "report",
+    "tem_programacao_posterior": true,
+    "prog": {
+     "LOCALIDADE": "Município 2",
+     "NOTA": "107",
+     "EQUIPE": "EQ C",
+     "DATA": "03/12/2026"
+    }
+   },
+   {
+    "id": "X10",
+    "data": "2026-12-04",
+    "equipe": "EQ C",
+    "obra": "108",
+    "fiscal": "F2",
+    "status": "Não executada",
+    "motivo_id": 3,
+    "observacao": "",
+    "origem": "report",
+    "tem_programacao_posterior": false,
+    "prog": {
+     "LOCALIDADE": "Município 1",
+     "NOTA": "108",
+     "EQUIPE": "EQ C",
+     "DATA": "04/12/2026"
+    }
+   },
+   {
+    "id": "X11",
+    "data": "2026-12-08",
+    "equipe": "EQ C",
+    "obra": "106",
+    "fiscal": "F2",
+    "status": "Não executada",
+    "motivo_id": null,
+    "observacao": "",
+    "origem": "automático",
+    "tem_programacao_posterior": false,
+    "prog": {
+     "LOCALIDADE": "Município 1",
+     "NOTA": "106",
+     "EQUIPE": "EQ C",
+     "DATA": "08/12/2026"
+    }
+   },
+   {
+    "id": "X12",
+    "data": "2026-12-10",
+    "equipe": "EQ C",
+    "obra": "107",
+    "fiscal": "F2",
+    "status": "Aguardando",
+    "motivo_id": null,
+    "observacao": "",
+    "origem": "automático",
+    "tem_programacao_posterior": true,
+    "prog": {
+     "LOCALIDADE": "Município 2",
+     "NOTA": "107",
+     "EQUIPE": "EQ C",
+     "DATA": "10/12/2026"
+    }
+   },
+   {
+    "id": "X13",
+    "data": "2026-12-11",
+    "equipe": "EQ C",
+    "obra": "107",
+    "fiscal": "F2",
+    "status": "Aguardando",
+    "motivo_id": null,
+    "observacao": "",
+    "origem": "automático",
+    "tem_programacao_posterior": false,
+    "prog": {
+     "LOCALIDADE": "Município 3",
+     "NOTA": "107",
+     "EQUIPE": "EQ C",
+     "DATA": "11/12/2026"
+    }
+   },
+   {
+    "id": "X14",
+    "data": "2026-12-03",
+    "equipe": "EQ D",
+    "obra": "109",
+    "fiscal": "F2",
+    "status": "Executada",
+    "motivo_id": null,
+    "observacao": "",
+    "origem": "report",
+    "tem_programacao_posterior": false,
+    "prog": {
+     "LOCALIDADE": "Município 1",
+     "NOTA": "109",
+     "EQUIPE": "EQ D",
+     "DATA": "03/12/2026"
+    }
+   },
+   {
+    "id": "X15",
+    "data": "2026-12-05",
+    "equipe": "EQ D",
+    "obra": "110",
+    "fiscal": "F2",
+    "status": "Não executada",
+    "motivo_id": 1,
+    "observacao": "",
+    "origem": "report",
+    "tem_programacao_posterior": false,
+    "prog": {
+     "LOCALIDADE": "Município 1",
+     "NOTA": "110",
+     "EQUIPE": "EQ D",
+     "DATA": "05/12/2026"
+    }
+   }
+  ],
+  "fora_programacao": []
+ },
+ "cenarios": [
+  {
+   "nome": "periodo",
+   "filtros": {
+    "p": "pers",
+    "ini": "2026-12-01",
+    "fim": "2026-12-05"
+   },
+   "esperado": {
+    "ranking": {
+     "equipes": [
+      {
+       "equipe": "EQ C",
+       "fiscal": "F2",
+       "pos": 1,
+       "aderencia": [
+        3,
+        4
+       ],
+       "executadas": 1
+      },
+      {
+       "equipe": "EQ A",
+       "fiscal": "F1",
+       "pos": 2,
+       "aderencia": [
+        2,
+        4
+       ],
+       "executadas": 2
+      },
+      {
+       "equipe": "EQ B",
+       "fiscal": "F1",
+       "pos": 3,
+       "aderencia": [
+        1,
+        2
+       ],
+       "executadas": 1
+      },
+      {
+       "equipe": "EQ D",
+       "fiscal": "F2",
+       "pos": 3,
+       "aderencia": [
+        1,
+        2
+       ],
+       "executadas": 1
+      }
+     ],
+     "fiscais": [
+      {
+       "fiscal": "F2",
+       "pos": 1,
+       "aderencia": [
+        4,
+        6
+       ],
+       "executadas": 2
+      },
+      {
+       "fiscal": "F1",
+       "pos": 2,
+       "aderencia": [
+        3,
+        6
+       ],
+       "executadas": 3
+      }
+     ]
+    },
+    "obras_ordem": [
+     "107",
+     "106",
+     "110",
+     "103",
+     "108",
+     "102",
+     "109",
+     "101",
+     "104",
+     "100",
+     "105"
+    ],
+    "obras": {
+     "100": {
+      "programadas": 2,
+      "executadas": 1,
+      "dias": 1,
+      "ultima_data": "2026-12-01",
+      "dias_restantes": 0,
+      "conclusao": 100.0,
+      "municipio": "Município 1"
+     },
+     "101": {
+      "programadas": 1,
+      "executadas": 1,
+      "dias": 1,
+      "ultima_data": "2026-12-02",
+      "dias_restantes": 0,
+      "conclusao": 100.0,
+      "municipio": "Município 1"
+     },
+     "102": {
+      "programadas": 1,
+      "executadas": 0,
+      "dias": 1,
+      "ultima_data": "2026-12-03",
+      "dias_restantes": 0,
+      "conclusao": 0.0,
+      "municipio": "Município 1"
+     },
+     "103": {
+      "programadas": 1,
+      "executadas": 0,
+      "dias": 1,
+      "ultima_data": "2026-12-04",
+      "dias_restantes": 0,
+      "conclusao": 0.0,
+      "municipio": "Município 1"
+     },
+     "104": {
+      "programadas": 1,
+      "executadas": 1,
+      "dias": 1,
+      "ultima_data": "2026-12-02",
+      "dias_restantes": 0,
+      "conclusao": 100.0,
+      "municipio": "Município 1"
+     },
+     "105": {
+      "programadas": 1,
+      "executadas": 1,
+      "dias": 1,
+      "ultima_data": "2026-12-01",
+      "dias_restantes": 0,
+      "conclusao": 100.0,
+      "municipio": "Município 1"
+     },
+     "106": {
+      "programadas": 1,
+      "executadas": 0,
+      "dias": 1,
+      "ultima_data": "2026-12-08",
+      "dias_restantes": 0,
+      "conclusao": 0.0,
+      "municipio": "Município 1"
+     },
+     "107": {
+      "programadas": 1,
+      "executadas": 0,
+      "dias": 1,
+      "ultima_data": "2026-12-11",
+      "dias_restantes": 2,
+      "conclusao": 0.0,
+      "municipio": "Município 3"
+     },
+     "108": {
+      "programadas": 1,
+      "executadas": 0,
+      "dias": 1,
+      "ultima_data": "2026-12-04",
+      "dias_restantes": 0,
+      "conclusao": 0.0,
+      "municipio": "Município 1"
+     },
+     "109": {
+      "programadas": 1,
+      "executadas": 1,
+      "dias": 1,
+      "ultima_data": "2026-12-03",
+      "dias_restantes": 0,
+      "conclusao": 100.0,
+      "municipio": "Município 1"
+     },
+     "110": {
+      "programadas": 1,
+      "executadas": 0,
+      "dias": 1,
+      "ultima_data": "2026-12-05",
+      "dias_restantes": 0,
+      "conclusao": 0.0,
+      "municipio": "Município 1"
+     }
+    }
+   }
+  },
+  {
+   "nome": "periodo-eq-b",
+   "filtros": {
+    "p": "pers",
+    "ini": "2026-12-01",
+    "fim": "2026-12-05",
+    "eq": "EQ B"
+   },
+   "esperado": {
+    "ranking": {
+     "equipes": [
+      {
+       "equipe": "EQ B",
+       "fiscal": "F1",
+       "pos": 1,
+       "aderencia": [
+        1,
+        2
+       ],
+       "executadas": 1
+      }
+     ],
+     "fiscais": [
+      {
+       "fiscal": "F1",
+       "pos": 1,
+       "aderencia": [
+        1,
+        2
+       ],
+       "executadas": 1
+      }
+     ]
+    },
+    "obras_ordem": [
+     "104",
+     "100"
+    ],
+    "obras": {
+     "104": {
+      "programadas": 1,
+      "executadas": 1,
+      "dias": 1,
+      "ultima_data": "2026-12-02",
+      "dias_restantes": 0,
+      "conclusao": 100.0,
+      "municipio": "Município 1"
+     },
+     "100": {
+      "programadas": 1,
+      "executadas": 0,
+      "dias": 1,
+      "ultima_data": "2026-12-01",
+      "dias_restantes": 0,
+      "conclusao": 100.0,
+      "municipio": "Município 1"
+     }
+    }
+   }
+  },
+  {
+   "nome": "semana-seguinte",
+   "filtros": {
+    "p": "pers",
+    "ini": "2026-12-06",
+    "fim": "2026-12-09"
+   },
+   "esperado": {
+    "ranking": {
+     "equipes": [
+      {
+       "equipe": "EQ C",
+       "fiscal": "F2",
+       "pos": 1,
+       "aderencia": [
+        0,
+        1
+       ],
+       "executadas": 0
+      }
+     ]
+    },
+    "obras_ordem": [
+     "106"
+    ],
+    "obras": {
+     "106": {
+      "programadas": 1,
+      "executadas": 0,
+      "dias": 1,
+      "ultima_data": "2026-12-08",
+      "dias_restantes": 0,
+      "conclusao": 0.0,
+      "municipio": "Município 1"
+     }
+    }
+   }
+  }
+ ]
+}

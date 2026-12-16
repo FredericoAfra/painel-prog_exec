@@ -13,7 +13,7 @@ Saída: <estado>_<tema>_<largura>.png (página inteira) e medidas.json com, por 
 innerWidth, scrollHeight, overflow (scrollWidth > innerWidth), colunas da grade de indicadores e, em 390,
 se #sec-motivos e #sec-aderencia-fiscal estão empilhados (mesmo offsetLeft e tops diferentes).
 Larguras 390 e 1440 em todos os estados; 768 só em 'padrao'. Temas claro e escuro (?tema=).
-Estados: padrao, filtro, vazio, carregando, erro, detalhe, fora-aberto, obras, ranking (telas do menu lateral).
+Estados: padrao, filtro, vazio, carregando, erro, detalhe, fora-aberto, obras, ranking, alerta (erros abertos), atrasada (telas do menu lateral).
 Código de saída 1 se houver overflow, se em 390 a grade de indicadores não tiver 2 colunas ou se os
 gráficos não estiverem empilhados em 390 (checagens de grade/empilhamento só nos estados com dados:
 os que mostram as seções de indicadores e gráficos preenchidas). Não corrige CSS: só mede.
@@ -50,7 +50,10 @@ ESTADOS = {
     "fora-aberto": ("", ""),
     "obras": ("", "#v=obras"),
     "ranking": ("", "#v=ranking"),
+    "alerta": ("simular=alerta", ""),
+    "atrasada": ("simular=atrasada", ""),
 }
+JS_ABRIR_ERROS = "(function(){var d=document.querySelector('#sec-sincronizacao details');if(d)d.open=true;return !!d;})()"
 JS_ABRIR_FORA = "(function(){var d=document.getElementById('sec-fora');if(d)d.open=true;return !!d;})()"
 
 JS_MEDIR = r"""(function(){
@@ -114,6 +117,9 @@ def capturar(s, pagina, estado, tema, largura, saida, det_id):
         s.esperar("document.body.dataset.pronto==='1'", 20, "data-pronto=1")
     if estado == "fora-aberto":
         s.js(JS_ABRIR_FORA)
+    if estado == "alerta":
+        if not s.js(JS_ABRIR_ERROS):
+            raise RuntimeError("alerta: <details> de erros não encontrado em #sec-sincronizacao")
     s.drenar(0.6)  # fontes, gráficos e layout assentarem
     med = s.js(JS_MEDIR)
     med["overflow"] = med["scrollWidth"] > med["innerWidth"]

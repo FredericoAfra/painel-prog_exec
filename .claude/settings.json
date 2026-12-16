@@ -15,8 +15,8 @@
   "extraKnownMarketplaces": {
     "ai-projects-template": {
       "source": {
-        "source": "directory",
-        "path": "C:\\Users\\User\\OneDrive - Amper Elinsa\\Documentos\\PARA-AE\\01-PROJETOS\\AI.Projects.Template"
+        "source": "github",
+        "repo": "FredericoAfra/AI.Projects.Template"
       }
     }
   }

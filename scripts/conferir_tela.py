@@ -51,11 +51,17 @@ class Leitor(HTMLParser):
         self.pronto = None
         self.conteudo = set()
         self._pilha = []   # ids de container ativos por nível
+        self.sinc_hidden = None    # #sec-sincronizacao tem atributo hidden? (None = não existe)
+        self.proto_hidden = None   # .prototipo tem atributo hidden? (None = não existe)
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == "body":
             self.pronto = a.get("data-pronto")
+        if a.get("id") == "sec-sincronizacao":
+            self.sinc_hidden = "hidden" in a
+        if "prototipo" in (a.get("class") or "").split() and self.proto_hidden is None:
+            self.proto_hidden = "hidden" in a
         if a.get("data-estado") is not None and a.get("id") == "conteudo":
             self.estado = a["data-estado"]
         ref = a.get("data-ref")
@@ -105,6 +111,20 @@ def igual(esp, obt):
     return abs(o - float(esp)) <= TOL
 
 
+CAMPOS_TEXTO = ("municipio", "ultima_data")
+
+
+def igual_texto(esp, obt):
+    """Comparação exata de texto (município, data AAAA-MM-DD); None do gabarito = vazio."""
+    return (esp or "") == (obt or "")
+
+
+def comparar(ref, esp, obt):
+    if ref.startswith("ob.") and ref.rsplit(".", 1)[-1] in CAMPOS_TEXTO:
+        return igual_texto(esp, obt)
+    return igual(esp, obt)
+
+
 def fmt(v):
     return "''" if v is None else repr(v)
 
@@ -136,15 +156,17 @@ def esperado(cen, secao):
             e[f"lin.{d}.executadas"] = st.get("executada", 0) + st.get("parcial", 0)
     elif secao == "obras":
         for o in cen["obras"]:
-            for c in ("programadas", "executadas", "dias"):
+            for c in ("programadas", "executadas", "dias", "dias_restantes", "conclusao"):
+                e[f"ob.{o['obra']}.{c}"] = o[c]
+            for c in ("municipio", "ultima_data"):
                 e[f"ob.{o['obra']}.{c}"] = o[c]
     elif secao == "ranking":
         rk = cen["ranking"]
         for f in rk["fiscais"]:
-            for c in ("pos", "aderencia", "programadas"):
+            for c in ("pos", "aderencia", "programadas", "executadas"):
                 e[f"rk.fis.{f['fiscal']}.{c}"] = f[c]
         for q in rk["equipes"]:
-            for c in ("pos", "aderencia", "programadas"):
+            for c in ("pos", "aderencia", "programadas", "executadas"):
                 e[f"rk.eq.{q['equipe']}|{q['fiscal']}.{c}"] = q[c]
         if rk["sem_fiscal"]:
             e["rk.sem.aderencia"] = rk["sem_fiscal"]["aderencia"]
@@ -195,7 +217,7 @@ def conferir_secao(cen, secao, p):
             if zero_ok and v == 0:
                 continue
             dif.append(f"ausente: {r} (esperado {fmt(v)})")
-        elif not igual(v, presentes[r]):
+        elif not comparar(r, v, presentes[r]):
             dif.append(f"{r}: esperado {fmt(v)}, obtido {presentes[r]!r}")
     for r in presentes:
         if r not in esp:
@@ -248,10 +270,15 @@ def main():
 
     if "estado" in secoes and not a.cenario:
         base = g["cenarios"][0]["hash"]
-        sims = [("carregando", "carregando", False), ("erro", "erro", True), ("vazio", "vazio", True)]
+        # (query, estado esperado, pronto, {data-ref: valor esperado}, sinc oculta?, protótipo oculto?)
+        sims = [("carregando", "carregando", False, {}, None, None), ("erro", "erro", True, {}, None, None),
+                ("vazio", "vazio", True, {}, None, None),
+                ("alerta", "ok", True, {"sinc.erros": "3", "sinc.status": "ok_com_erros"}, False, None),
+                ("atrasada", "ok", True, {"sinc.atrasada": "1"}, False, None),
+                (None, "ok", True, {}, True, False)]   # sem simular: faixa oculta, selo do protótipo visível
         with ThreadPoolExecutor(3) as ex:
-            res = list(ex.map(lambda x: ler(dump(url_de(base, f"?simular={x[0]}"))), sims))
-        for (q, esp, pronto), p in zip(sims, res):
+            res = list(ex.map(lambda x: ler(dump(url_de(base, f"?simular={x[0]}" if x[0] else ""))), sims))
+        for (q, esp, pronto, refs, sinc_h, proto_h), p in zip(sims, res):
             dif = []
             if p.estado != esp:
                 dif.append(f"data-estado: esperado {esp!r}, obtido {p.estado!r}")
@@ -259,7 +286,14 @@ def main():
                 dif.append("body data-pronto != '1'")
             if not pronto and p.pronto == "1":
                 dif.append("carregando não deveria ter data-pronto='1'")
-            linhas.append(("FALHOU" if dif else "OK", f"?simular={q} / estado", dif))
+            for r, v in refs.items():
+                if p.refs.get(r) != v:
+                    dif.append(f"{r}: esperado {v!r}, obtido {p.refs.get(r)!r}")
+            if sinc_h is not None and p.sinc_hidden is not sinc_h:
+                dif.append(f"#sec-sincronizacao hidden: esperado {sinc_h}, obtido {p.sinc_hidden}")
+            if proto_h is not None and p.proto_hidden is not proto_h:
+                dif.append(f".prototipo hidden: esperado {proto_h}, obtido {p.proto_hidden}")
+            linhas.append(("FALHOU" if dif else "OK", f"?simular={q or '(nenhum)'} / estado", dif))
 
     for st, nome, dif in linhas:
         print(f"{st:<17} {nome}")

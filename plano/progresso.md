@@ -77,3 +77,14 @@ navegador.py, conferir_tela.py, conferir_interacao.py. Secoes sem dados = NAO IM
 - Pendente: `plano/visual/capturas/` (versionadas) estão com o visual antigo; regenerar com `python scripts/verificar_f1.py` (regrava as capturas) quando o responsável confirmar. Aceite da T22 segue com o responsável.
 - **11/12/2026 — ACEITE DA F1 (T22 verificada).** Dado pelo responsável após revisar o protótipo, as capturas regeneradas (`plano/visual/capturas/`) e as decisões D19 e D20. `verificar_f1.py`: 9 passos + checagem de `web/` OK (exit 0). Pedidos PA-001 e PA-004 feitos; **PA-002** (regras do ranking) e **PA-003** (município, dias restantes e % de conclusão da tela Obras) seguem abertos e vão para a F2. Merge da `feat/f1-prototipo-execucao` na `main` por conta do responsável (D18); a F2 só começa depois.
 - Antes de iniciar a F2: conferir as *Perguntas em aberto* do PRD das quais ela depende (AGENTS.md › Regras) e a decisão de hospedagem/Supabase (P5, P6).
+
+## 14/12/2026 — Plano da F2 (arquiteto)
+- Plano da F1 arquivado em `plano/arquivo/2026-12-11-feat-f1-prototipo-execucao/` (git mv). Novo `plano/plano.json` e `plano/PLANO.md` na branch `feat/f2-base-programacao-real`: 26 tarefas (2 G, 17 M, 7 P; dsh 7, Claude 13, usuário 6).
+- PRD: F2 ganhou exemplos de D26/D27, premissas provisórias do plano, contrato da sincronização (API, funções, códigos de erro, variáveis), tabela `sincronizacao_erros`, views `v_painel_meta`/`v_painel_equipes`, `fn_execucao_programacao(ref)`, P17 (linhas repetidas).
+- Conferido nas fontes em 14/12/2026: cabeçalho do template na linha 2 com "DESCRIÇÃO " e "LOCALIDADE " com espaço no fim; `equipes.xlsx` com 21 linhas e as colunas listadas na T09; `public.equipes` do painel de metas (colunas pelas migrações dele); sem Postgres/Docker/openpyxl na máquina.
+- Em aberto antes do aceite: P1 (cancelamento, T20) e P17.
+
+## 15/12/2026 — T19 verificada
+- Criado scripts/verificar_f2.py (passos da F1 + testes banco/api/apps-script, unittest, fixture PA-002/003, checagens h1 segredos, h2 URLs em web/, h3 config.js/.env fora do git); verificar_f1.py só delega. AGENTS.md (bloco Comandos), web/LEIAME.md e supabase/LEIAME.md atualizados.
+- Evidência: `python scripts/verificar_f2.py` -> 'F2 verificada: 15 passos OK' EXIT 0.
+- Próximo: T21 (usuário aplica as migrações no Supabase).

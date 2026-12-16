@@ -114,7 +114,7 @@
     linhas.forEach(function (l) { var k = fiscalChave(l.fiscal); (gf[k] = gf[k] || []).push(l); });
     var aderFiscal = Object.keys(gf).map(function (k) {
       var c = contagem(gf[k]);
-      return { fiscal: k, programadas: c.programadas, aderentes: c.executadas + c.parciais_aderentes, aderencia: c.aderencia };
+      return { fiscal: k, programadas: c.programadas, executadas: c.executadas, aderentes: c.executadas + c.parciais_aderentes, aderencia: c.aderencia };
     }).sort(function (a, b) {
       var an = a.aderencia == null, bn = b.aderencia == null;
       if (an !== bn) return an ? 1 : -1;
@@ -138,25 +138,45 @@
       return o;
     }).sort(function (a, b) { return cmpTxt(a.equipe, b.equipe) || cmpTxt(a.fiscal, b.fiscal); });
 
-    // Obras no período: uma linha por obra (nº da obra), com o que a programação já permite calcular.
-    // Município, prazo restante e % de conclusão não existem nos dados da F1: ficam para a importação (F2).
+    // Obras (D27): o filtro escolhe quais obras aparecem e vale para programadas, executadas, dias e equipes.
+    // Município, dias restantes, % de conclusão e última programação olham TODAS as linhas da obra (sem filtros).
+    var todasObra = {};
+    dados.programacao.forEach(function (l) { (todasObra[l.obra] = todasObra[l.obra] || []).push(l); });
+    var refDia = String(dados.meta.referencia).slice(0, 10);
+    function visaoObra(ls) {
+      var dias = {}, exec = {}, maior = '';
+      ls.forEach(function (l) {
+        dias[l.data] = 1;
+        if (l.status === ROTULOS.executada) exec[l.data] = 1;
+        if (l.data > maior) maior = l.data;
+      });
+      var datas = Object.keys(dias), nd = datas.length;
+      var cands = ls.filter(function (l) { return l.data === maior; }).map(function (l) {
+        return String((l.prog && l.prog.LOCALIDADE) || '').trim();
+      }).filter(function (m) { return m !== ''; }).sort(cmpTxt);
+      return {
+        ultima_data: maior,
+        dias_restantes: datas.filter(function (d) { return d > refDia; }).length,
+        conclusao: nd > 0 ? (Object.keys(exec).length / nd) * 100 : null,
+        municipio: cands.length ? cands[0] : ''
+      };
+    }
     var go = {};
     linhas.forEach(function (l) { (go[l.obra] = go[l.obra] || []).push(l); });
     var obras = Object.keys(go).map(function (k) {
       var ls = go[k], eq = {}, dd = {};
       ls.forEach(function (l) { eq[l.equipe] = 1; dd[l.data] = 1; });
-      var c = contagem(ls);
-      var ultima = ls.reduce(function (a, l) { return l.data > a ? l.data : a; }, '');
-      return { obra: k, equipes: Object.keys(eq).sort(cmpTxt), programadas: c.programadas, executadas: c.executadas, dias: Object.keys(dd).length, ultima_data: ultima };
+      var c = contagem(ls), v = visaoObra(todasObra[k] || ls);
+      return { obra: k, municipio: v.municipio, equipes: Object.keys(eq).sort(cmpTxt), programadas: c.programadas, executadas: c.executadas, dias: Object.keys(dd).length, dias_restantes: v.dias_restantes, conclusao: v.conclusao, ultima_data: v.ultima_data };
     }).sort(function (a, b) { return cmpTxt(b.ultima_data, a.ultima_data) || cmpTxt(a.obra, b.obra); });
 
-    // Ranking por aderência. Empate divide a posição (1, 2, 2, 4). Sem aderência (sem programadas Aderentes na base) fica sem posição.
+    // Ranking (D26): aderência desc, depois executadas desc, depois id. Posição só é dividida com aderência E executadas iguais. Sem aderência (sem programadas Aderentes na base) fica sem posição.
     function posicionar(lista) {
-      var pos = 0, ant = null;
+      var pos = 0, ant = null, antExec = null;
       return lista.map(function (x, i) {
         if (x.aderencia == null) return Object.assign({}, x, { pos: null });
-        if (ant === null || Math.abs(x.aderencia - ant) > 1e-9) pos = i + 1;
-        ant = x.aderencia;
+        if (ant === null || Math.abs(x.aderencia - ant) > 1e-9 || x.executadas !== antExec) pos = i + 1;
+        ant = x.aderencia; antExec = x.executadas;
         return Object.assign({}, x, { pos: pos });
       });
     }
@@ -164,13 +184,13 @@
       var an = a.aderencia == null, bn = b.aderencia == null;
       if (an !== bn) return an ? 1 : -1;
       if (!an && Math.abs(a.aderencia - b.aderencia) > 1e-9) return b.aderencia - a.aderencia;
-      return b.programadas - a.programadas || cmpTxt(a.id, b.id);
+      return b.executadas - a.executadas || cmpTxt(a.id, b.id);
     }
     var rkFiscais = posicionar(aderFiscal.filter(function (f) { return f.fiscal !== 'sem'; }).map(function (f) {
-      return { id: f.fiscal, fiscal: f.fiscal, programadas: f.programadas, aderencia: f.aderencia };
+      return { id: f.fiscal, fiscal: f.fiscal, programadas: f.programadas, executadas: f.executadas, aderencia: f.aderencia };
     }).sort(porAderencia));
     var rkEquipes = posicionar(equipes.map(function (e) {
-      return { id: e.equipe + '|' + e.fiscal, equipe: e.equipe, fiscal: e.fiscal, programadas: e.programadas, aderencia: e.aderencia };
+      return { id: e.equipe + '|' + e.fiscal, equipe: e.equipe, fiscal: e.fiscal, programadas: e.programadas, executadas: e.executadas, aderencia: e.aderencia };
     }).sort(porAderencia));
     var semFiscal = aderFiscal.filter(function (f) { return f.fiscal === 'sem'; })[0] || null;
 

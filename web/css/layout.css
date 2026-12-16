@@ -51,3 +51,15 @@ main{ padding-top:var(--esp-4); padding-bottom:var(--esp-6); display:flex; flex-
 .estado-erro{ border:1px solid var(--bad); display:flex; flex-direction:column; align-items:center; gap:var(--esp-3); }
 .estado-erro p{ margin:0; }
 .estado-vazio{ color:var(--ink-mid); }
+
+/* Faixa de alerta da sincronização (T16) */
+.faixa-sinc{ background:var(--warn-bg); color:var(--ink); border:1px solid var(--warn); border-radius:var(--raio-2); padding:var(--esp-3) var(--esp-4); min-width:0; }
+.faixa-sinc[hidden],.prototipo[hidden]{ display:none; }
+.sinc-msg{ margin:0; font-size:var(--tx-sm); font-weight:600; }
+.sinc-msg + .sinc-msg{ margin-top:var(--esp-2); }
+.sinc-detalhes{ margin-top:var(--esp-2); font-size:var(--tx-sm); }
+.sinc-detalhes summary{ cursor:pointer; }
+.sinc-rolagem{ overflow-x:auto; max-width:100%; margin-top:var(--esp-2); }
+.sinc-tabela{ border-collapse:collapse; width:100%; }
+.sinc-tabela th,.sinc-tabela td{ text-align:left; padding:var(--esp-1) var(--esp-2); border-bottom:1px solid var(--border); white-space:nowrap; }
+.sinc-tabela td:last-child{ white-space:normal; min-width:12em; }

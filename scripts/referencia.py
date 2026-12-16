@@ -8,6 +8,8 @@ Uso:
   python scripts/referencia.py --checar        recalcula e compara com o gabarito gravado (sai 1 se diferir)
   python scripts/referencia.py --validar       confere os dados fictícios contra as regras e a
                                                coerência interna de cada cenário (sai 1 se falhar)
+  python scripts/referencia.py --fixture ARQ   calcula os cenários de uma fixture (base + 'esperado' escrito à mão) e
+                                               compara (sai 1 se diferir, dizendo cenário e campo)
   python scripts/referencia.py --resumo NOME   imprime os indicadores do cenário em português
 
 Só biblioteca padrão. Datas são civis ('AAAA-MM-DD'); horários sempre com -03:00 (America/Belem).
@@ -247,7 +249,7 @@ def calcular_cenario(dados: dict, cen: dict) -> dict:
     ader_f = []
     for chave, ls in grupos_f.items():
         ind = indicadores(ls)
-        ader_f.append({"fiscal": chave, "programadas": ind["programadas"],
+        ader_f.append({"fiscal": chave, "programadas": ind["programadas"], "executadas": ind["executadas"],
                        "aderentes": ind["executadas"] + ind["parciais_aderentes"],
                        "base": ind["programadas"] - ind["aguardando"],  # denominador da aderência (D20); só auxiliar
                        "aderencia": ind["aderencia"]})
@@ -268,40 +270,55 @@ def calcular_cenario(dados: dict, cen: dict) -> dict:
     ind_atual = indicadores(atual)
     equipes_total = {k: ind_atual[k] for k in COLUNAS_EQ}
 
-    # Obras do período (tela Obras): uma linha por obra; última programação desc, obra asc.
-    # Município, prazo restante e % de conclusão não existem na F1 (ficam para a importação, F2).
+    # Obras (tela Obras, D27): o conjunto filtrado (período + filtros) escolhe as obras e dá programadas, executadas,
+    # dias e equipes; ultima_data, dias_restantes, conclusao e municipio olham TODAS as linhas da obra (sem filtros).
     por_obra: dict[str, list[dict]] = {}
     for l in atual:
         por_obra.setdefault(l["obra"], []).append(l)
-    obras = [{"obra": ob, "programadas": len(ls), "executadas": sum(1 for l in ls if l["status"] == "Executada"),
-              "dias": len({l["data"] for l in ls}), "equipes": sorted({l["equipe"] for l in ls}),
-              "ultima_data": max(l["data"] for l in ls)} for ob, ls in por_obra.items()]
+    todas_obra: dict[str, list[dict]] = {}
+    for l in P:
+        todas_obra.setdefault(l["obra"], []).append(l)
+    obras = []
+    for ob, ls in por_obra.items():
+        tl = todas_obra[ob]
+        datas = {l["data"] for l in tl}
+        datas_exec = {l["data"] for l in tl if l["status"] == "Executada"}
+        ultima = max(datas)
+        locs = sorted({(l["prog"].get("LOCALIDADE") or "").strip() for l in tl if l["data"] == ultima} - {""})
+        obras.append({"obra": ob, "programadas": len(ls), "executadas": sum(1 for l in ls if l["status"] == "Executada"),
+                      "dias": len({l["data"] for l in ls}), "equipes": sorted({l["equipe"] for l in ls}),
+                      "ultima_data": ultima,
+                      "dias_restantes": sum(1 for x in datas if d(x) > ref),
+                      "conclusao": 100 * len(datas_exec) / len(datas),
+                      "municipio": locs[0] if locs else ""})
     obras.sort(key=lambda o: o["obra"])
     obras.sort(key=lambda o: o["ultima_data"], reverse=True)
 
-    # Ranking por aderência (tela Ranking). Ordem: aderência desc (fração exata), programadas desc, id asc;
-    # empate divide a posição (1, 2, 2, 4); "Sem fiscal" fica fora do ranking de fiscais.
+    # Ranking por aderência (tela Ranking, D26). Ordem: aderência desc (fração exata), executadas desc, id asc;
+    # divide a posição só com aderência E executadas iguais (1, 2, 3, 3, 5); "Sem fiscal" fica fora do ranking de fiscais.
     def ranquear(itens: list[dict]) -> list[dict]:
-        itens = sorted(itens, key=lambda x: (x["_fr"] is None, -(x["_fr"] or 0), -x["programadas"], x["_id"]))
+        itens = sorted(itens, key=lambda x: (x["_fr"] is None, -(x["_fr"] or 0), -x["executadas"], x["_id"]))
         saida, pos, ant = [], 0, None
         for i, x in enumerate(itens):
             if x["_fr"] is None:
                 p = None
             else:
-                if ant is None or x["_fr"] != ant:
+                chave = (x["_fr"], x["executadas"])
+                if ant is None or chave != ant:
                     pos = i + 1
-                ant = x["_fr"]
+                ant = chave
                 p = pos
             saida.append({k: v for k, v in x.items() if not k.startswith("_")} | {"pos": p})
         return saida
 
-    rk_fiscais = ranquear([{"fiscal": x["fiscal"], "programadas": x["programadas"], "aderencia": x["aderencia"],
+    rk_fiscais = ranquear([{"fiscal": x["fiscal"], "programadas": x["programadas"], "executadas": x["executadas"], "aderencia": x["aderencia"],
                             "_fr": fracao(x["aderentes"], x["base"]), "_id": x["fiscal"]}
                            for x in ader_f if x["fiscal"] != "sem"])
     rk_equipes = []
     for (eq, fis) in sorted(grupos_e):
         ind = indicadores(grupos_e[(eq, fis)])
-        rk_equipes.append({"equipe": eq, "fiscal": fis, "programadas": ind["programadas"], "aderencia": ind["aderencia"],
+        rk_equipes.append({"equipe": eq, "fiscal": fis, "programadas": ind["programadas"], "executadas": ind["executadas"],
+                           "aderencia": ind["aderencia"],
                            "_fr": fracao(ind["executadas"] + ind["parciais_aderentes"], ind["programadas"] - ind["aguardando"]), "_id": f"{eq}|{fis}"})
     rk_equipes = ranquear(rk_equipes)
     sem = next((x for x in ader_f if x["fiscal"] == "sem"), None)
@@ -333,7 +350,7 @@ def calcular_cenario(dados: dict, cen: dict) -> dict:
         "indicadores_anterior": indicadores(anterior),
         "status_por_dia": spd,
         "motivos": motivos,
-        "aderencia_fiscal": [{k: v for k, v in x.items() if k != "base"} for x in ader_f],  # "base" é só auxiliar
+        "aderencia_fiscal": [{k: v for k, v in x.items() if k not in ("base", "executadas")} for x in ader_f],  # só auxiliares
         "equipes": equipes,
         "equipes_total": equipes_total,
         "pendentes": [l["id"] for l in pend],
@@ -508,7 +525,7 @@ def validar_dados(dados: dict, F: Falhas):
              "F1: linha depois da referência que não está Aguardando")
 
 
-def validar_cenario(c: dict, F: Falhas):
+def validar_cenario(c: dict, F: Falhas, dados: dict | None = None):
     n = c["nome"]
     for chave in ("indicadores", "indicadores_anterior"):
         ind = c[chave]
@@ -556,6 +573,23 @@ def validar_cenario(c: dict, F: Falhas):
     for chave in ("fiscais", "equipes"):
         ads = [x["aderencia"] for x in rk[chave] if x["aderencia"] is not None]
         F.checar(ads == sorted(ads, reverse=True), f"[{n}] ranking de {chave} fora de ordem")
+        itens = [x for x in rk[chave] if x["aderencia"] is not None]
+        # D26: (aderência desc, executadas desc); posição compartilhada só com ambos iguais
+        F.checar(all(not (a["aderencia"] == b["aderencia"] and a["executadas"] < b["executadas"])
+                     for a, b in zip(itens, itens[1:])),
+                 f"[{n}] ranking de {chave} fora de ordem (aderência, executadas)")
+        for i, x in enumerate(itens):
+            if i and (x["aderencia"], x["executadas"]) == (itens[i - 1]["aderencia"], itens[i - 1]["executadas"]):
+                F.checar(x["pos"] == itens[i - 1]["pos"], f"[{n}] ranking de {chave}: empate total com posições diferentes")
+            else:
+                F.checar(x["pos"] == i + 1, f"[{n}] ranking de {chave}: posição {x['pos']} ≠ {i + 1} sem empate total")
+    for o in c["obras"]:
+        F.checar(0 <= o["conclusao"] <= 100, f"[{n}] obra {o['obra']}: conclusao fora de 0–100")
+        F.checar(o["dias_restantes"] >= 0, f"[{n}] obra {o['obra']}: dias_restantes < 0")
+        if dados is not None:  # ultima_data ≥ maior data da obra dentro do período
+            no_per = [l["data"] for l in dados["programacao"]
+                      if l["obra"] == o["obra"] and c["periodo"]["inicio"] <= l["data"] <= c["periodo"]["fim"]]
+            F.checar(not no_per or o["ultima_data"] >= max(no_per), f"[{n}] obra {o['obra']}: ultima_data < maior data do período")
     F.checar(len(set(c["pendentes"])) == len(c["pendentes"]), f"[{n}] pendente repetido")
 
 
@@ -659,12 +693,77 @@ def imprimir_resumo(dados: dict, c: dict):
     print(f"Fora da programação: {len(c['fora_programacao'])} {c['fora_programacao']}")
 
 
+# ----------------------------------------------------------------------------- fixture (PA-002/PA-003)
+def comparar_fixture(c: dict, esp: dict, nome: str) -> list[str]:
+    """Compara o cenário calculado com o 'esperado' da fixture (escrito à mão). Devolve as diferenças."""
+    erros: list[str] = []
+
+    def ig(campo: str, obtido, esperado):
+        if obtido != esperado:
+            erros.append(f"[{nome}] {campo}: obtido {obtido!r} ≠ esperado {esperado!r}")
+
+    def ader(x):  # aderência esperada como [num, den]
+        return None if x is None else x[0] / x[1] * 100
+
+    for chave, rot in (("equipes", "ranking.equipes"), ("fiscais", "ranking.fiscais")):
+        if chave not in esp.get("ranking", {}):
+            continue
+        obt, ex = c["ranking"][chave], esp["ranking"][chave]
+        id_ = (lambda x: f"{x['equipe']}|{x['fiscal']}") if chave == "equipes" else (lambda x: x["fiscal"])
+        ig(f"{rot} (ordem)", [id_(x) for x in obt], [id_(x) for x in ex])
+        for o, e in zip(obt, ex):
+            for k in ("pos", "executadas"):
+                ig(f"{rot}[{id_(e)}].{k}", o[k], e[k])
+            a, b = o["aderencia"], ader(e["aderencia"])
+            if (a is None) != (b is None) or (a is not None and abs(a - b) > 1e-9):
+                erros.append(f"[{nome}] {rot}[{id_(e)}].aderencia: obtido {a!r} ≠ esperado {b!r}")
+    if "obras_ordem" in esp:
+        ig("obras (ordem)", [o["obra"] for o in c["obras"]], esp["obras_ordem"])
+    por_obra = {o["obra"]: o for o in c["obras"]}
+    for ob, e in esp.get("obras", {}).items():
+        o = por_obra.get(ob)
+        if o is None:
+            erros.append(f"[{nome}] obras[{ob}]: ausente")
+            continue
+        for k, v in e.items():
+            if k == "conclusao":
+                if abs(o[k] - v) > 1e-9:
+                    erros.append(f"[{nome}] obras[{ob}].conclusao: obtido {o[k]!r} ≠ esperado {v!r}")
+            else:
+                ig(f"obras[{ob}].{k}", o[k], v)
+    return erros
+
+
+def rodar_fixture(arq: Path | None) -> int:
+    if arq is None:
+        print("uso: --fixture ARQUIVO.json")
+        return 1
+    fx = json.loads(arq.read_text(encoding="utf-8"))
+    dados = fx["dados"]
+    F = Falhas()
+    erros: list[str] = []
+    for cen in fx["cenarios"]:
+        c = calcular_cenario(dados, cen)
+        validar_cenario(c, F, dados)
+        erros += comparar_fixture(c, cen["esperado"], cen["nome"])
+    erros += F.itens
+    if erros:
+        print(f"FALHOU: {len(erros)} diferença(s) na fixture {arq.name}")
+        for m in erros:
+            print("  - " + m)
+        return 1
+    print(f"OK: fixture {arq.name}: {len(fx['cenarios'])} cenários conferem com o esperado ({F.ok} checagens internas)")
+    return 0
+
+
 # ----------------------------------------------------------------------------- main
 def main(argv: list[str]) -> int:
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
         pass
+    if argv and argv[0] == "--fixture":
+        return rodar_fixture(Path(argv[1]) if len(argv) > 1 else None)
     texto = ler_texto_dados()
     dados = ler_dados(texto)
     cenarios = ler_cenarios()
@@ -707,7 +806,7 @@ def main(argv: list[str]) -> int:
         validar_dados(dados, F)
         cens = {c["nome"]: calcular_cenario(dados, c) for c in cenarios}
         for c in cens.values():
-            validar_cenario(c, F)
+            validar_cenario(c, F, dados)
         validar_expectativas(cens, F)
         if F.itens:
             print(f"FALHOU: {len(F.itens)} problema(s) ({F.ok} checagens ok)")

@@ -212,7 +212,7 @@ html[data-menu="recolhido"] .menu-toggle svg{ transform:rotate(180deg); }
 #sec-ranking{ display:grid; grid-template-columns:minmax(0,1fr); gap:var(--esp-5); }
 .rk-painel > h2{ font-size:13px; font-weight:600; margin:0 0 var(--esp-3); }
 .rk-lista{ list-style:none; margin:0; padding:0; }
-.rk-linha{ display:grid; grid-template-columns:26px minmax(96px,1.3fr) minmax(72px,2fr) 56px 66px; grid-template-areas:"pos nome barra valor prog"; align-items:center; gap:var(--esp-3); width:100%; min-height:32px; padding:0 var(--esp-2); background:transparent; border:0; border-bottom:1px solid var(--border); color:var(--ink); font:inherit; font-size:13px; text-align:left; cursor:pointer; }
+.rk-linha{ display:grid; grid-template-columns:26px minmax(96px,1.3fr) minmax(72px,2fr) 56px 128px; grid-template-areas:"pos nome barra valor prog"; align-items:center; gap:var(--esp-3); width:100%; min-height:32px; padding:0 var(--esp-2); background:transparent; border:0; border-bottom:1px solid var(--border); color:var(--ink); font:inherit; font-size:13px; text-align:left; cursor:pointer; }
 .rk-linha:hover{ background:var(--surface2); }
 .rk-linha.ativo{ background:var(--surface3); }
 .rk-linha:focus-visible{ outline:2px solid var(--foco); outline-offset:-2px; }
@@ -232,7 +232,7 @@ html[data-menu="recolhido"] .menu-toggle svg{ transform:rotate(180deg); }
   .rk-painel + .rk-painel{ border-left:1px solid var(--border); padding-left:var(--esp-5); }
 }
 @media (max-width:600px){
-  .rk-linha{ grid-template-columns:24px minmax(0,1fr) 56px; grid-template-areas:"pos nome valor" "pos barra prog"; row-gap:var(--esp-1); padding-top:var(--esp-2); padding-bottom:var(--esp-2); min-height:44px; }
+  .rk-linha{ grid-template-columns:24px minmax(0,1fr) 108px; grid-template-areas:"pos nome valor" "pos barra prog"; row-gap:var(--esp-1); padding-top:var(--esp-2); padding-bottom:var(--esp-2); min-height:44px; }
 }
 
 /* gráfico de linhas (Programadas x executadas por dia) */

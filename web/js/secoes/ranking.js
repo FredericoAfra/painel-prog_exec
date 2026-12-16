@@ -19,7 +19,7 @@
         '<span class="rk-barra' + (abaixo ? ' rk-barra--alerta' : '') + '" aria-hidden="true"><i style="width:' + largura + '%"></i>' +
         (typeof media === 'number' ? '<u style="left:' + Math.max(0, Math.min(100, media)) + '%"></u>' : '') + '</span>' +
         '<span class="rk-valor" data-ref="' + f.esc(it.ref) + '.aderencia" data-valor="' + (ader == null ? '' : ader) + '">' + f.pct(ader) + '</span>' +
-        '<span class="rk-prog"><span data-ref="' + f.esc(it.ref) + '.programadas" data-valor="' + it.programadas + '">' + f.int(it.programadas) + '</span> prog.</span>' +
+        '<span class="rk-prog"><span data-ref="' + f.esc(it.ref) + '.programadas" data-valor="' + it.programadas + '">' + f.int(it.programadas) + '</span> prog. · <span data-ref="' + f.esc(it.ref) + '.executadas" data-valor="' + (it.executadas == null ? '' : it.executadas) + '">' + f.int(it.executadas) + '</span> exec.</span>' +
         '</button></li>';
     }).join('') + '</ol>';
   }
@@ -35,12 +35,12 @@
       return;
     }
     var fis = rk.fiscais.map(function (r) {
-      return { pos: r.pos, nome: nomes[r.fiscal] || r.fiscal, aderencia: r.aderencia, programadas: r.programadas, ref: 'rk.fis.' + r.fiscal,
+      return { pos: r.pos, nome: nomes[r.fiscal] || r.fiscal, aderencia: r.aderencia, programadas: r.programadas, executadas: r.executadas, ref: 'rk.fis.' + r.fiscal,
         acao: 'fis', valorAcao: r.fiscal, ativo: ctx.estado.fis === r.fiscal, titulo: (nomes[r.fiscal] || r.fiscal) + ': aderência ' + f.pct(r.aderencia) + ' (clique para filtrar)' };
     });
     var eqs = rk.equipes.map(function (r) {
       var fnome = r.fiscal === 'sem' ? 'Sem fiscal' : (nomes[r.fiscal] || r.fiscal);
-      return { pos: r.pos, nome: r.equipe, extra: fnome, aderencia: r.aderencia, programadas: r.programadas, ref: 'rk.eq.' + r.equipe + '|' + r.fiscal,
+      return { pos: r.pos, nome: r.equipe, extra: fnome, aderencia: r.aderencia, programadas: r.programadas, executadas: r.executadas, ref: 'rk.eq.' + r.equipe + '|' + r.fiscal,
         acao: 'eq', valorAcao: r.equipe, ativo: ctx.estado.eq === r.equipe, titulo: r.equipe + ' (' + fnome + '): aderência ' + f.pct(r.aderencia) + ' (clique para filtrar)' };
     });
     var sem = rk.sem_fiscal;
@@ -48,7 +48,7 @@
       ? '<p class="rk-sem" role="note">! Sem fiscal vigente: <b data-ref="rk.sem.aderencia" data-valor="' + (sem.aderencia == null ? '' : sem.aderencia) + '">' + f.pct(sem.aderencia) + '</b> · ' +
         '<span data-ref="rk.sem.programadas" data-valor="' + sem.programadas + '">' + f.int(sem.programadas) + '</span> prog. (fora do ranking)</p>'
       : '';
-    var legenda = '<p class="rk-legenda">Traço na barra: aderência geral do período (' + f.pct(media) + '). Vermelho: abaixo dela. Empate divide a posição.</p>';
+    var legenda = '<p class="rk-legenda">Traço na barra: aderência geral do período (' + f.pct(media) + '). Vermelho: abaixo dela. Empate: mesma aderência e mesmas executadas.</p>';
     el.innerHTML = '<div class="rk-painel"><h2>Ranking de fiscais</h2>' + lista(fis, media, f) + semHtml + legenda + '</div>' +
       '<div class="rk-painel"><h2>Ranking de equipes</h2>' + lista(eqs, media, f) + '</div>';
 
