@@ -3,9 +3,9 @@
   var P = (window.PAINEL = window.PAINEL || {});
   P.secoes = P.secoes || {};
 
-  var ORDEM = ['cabecalho', 'filtros', 'indicadores', 'status_dia', 'motivos', 'aderencia_fiscal', 'serie_dia', 'pendentes', 'fora_programacao', 'obras', 'ranking'];
+  var ORDEM = ['sincronizacao', 'cabecalho', 'filtros', 'indicadores', 'status_dia', 'motivos', 'aderencia_fiscal', 'serie_dia', 'pendentes', 'fora_programacao', 'obras', 'ranking'];
   var ELEMENTOS = {
-    cabecalho: 'sec-cabecalho', filtros: 'sec-filtros', indicadores: 'sec-indicadores', status_dia: 'sec-status-dia',
+    sincronizacao: 'sec-sincronizacao', cabecalho: 'sec-cabecalho', filtros: 'sec-filtros', indicadores: 'sec-indicadores', status_dia: 'sec-status-dia',
     motivos: 'sec-motivos', aderencia_fiscal: 'sec-aderencia-fiscal', serie_dia: 'sec-serie',
     pendentes: 'sec-pendentes', fora_programacao: 'sec-fora', obras: 'sec-obras', ranking: 'sec-ranking'
   };

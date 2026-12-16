@@ -25,6 +25,8 @@ function igual(cenario, chave, obtido, esperado) {
     assert.ok(typeof obtido === 'number' && Math.abs(obtido - esperado) <= 1e-9, `${rot}: obtido ${obtido}, esperado ${esperado}`);
   } else if (esperado === null) {
     assert.ok(obtido === null, `${rot}: obtido ${obtido}, esperado null`);
+  } else if (Array.isArray(esperado)) {
+    assert.deepEqual(Array.from(obtido), esperado, rot);
   } else {
     assert.equal(obtido, esperado, rot);
   }
@@ -61,6 +63,10 @@ for (const g of gab.cenarios) {
     compLista(n, 'aderencia_fiscal', r.aderencia_fiscal, g.aderencia_fiscal);
     compLista(n, 'equipes', r.equipes, g.equipes);
     compObj(n, 'equipes_total', r.equipes_total, g.equipes_total);
+    compLista(n, 'obras', r.obras, g.obras);
+    compLista(n, 'ranking.fiscais', r.ranking.fiscais, g.ranking.fiscais);
+    compLista(n, 'ranking.equipes', r.ranking.equipes, g.ranking.equipes);
+    if (g.ranking.sem_fiscal) compObj(n, 'ranking.sem_fiscal', r.ranking.sem_fiscal, g.ranking.sem_fiscal);
     assert.deepEqual(r.pendentes.map((l) => l.id), g.pendentes, `cenário '${n}', chave 'pendentes'`);
     assert.deepEqual(r.fora_programacao.map((l) => l.id), g.fora_programacao, `cenário '${n}', chave 'fora_programacao'`);
     assert.deepEqual(r.filtros, g.filtros, `cenário '${n}', chave 'filtros'`);

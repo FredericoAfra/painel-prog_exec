@@ -1,0 +1,10 @@
+{
+  "name": "painel-prog_exec",
+  "private": true,
+  "scripts": {
+    "test:banco": "node --test testes/banco/"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
+}

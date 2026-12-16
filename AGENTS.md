@@ -10,10 +10,10 @@ Detalhes do produto, dados, regras de cálculo e decisões: `PRD.md` (leia a se�
 
 ## Comandos
 ```
-# instalar: nada a instalar (Python 3, Node 18+ e Chrome ou Edge)
-# rodar: abrir web/execucao.html no navegador
-# testar/verificar: python scripts/verificar_f1.py
-# publicar: Vercel (PRD D21), configurado na F2
+# instalar: npm ci (só para os testes do banco); Python 3, Node 18+, Chrome ou Edge
+# rodar: abrir web/execucao.html (dados fictícios) ou a URL da Vercel (dados reais)
+# testar/verificar: python scripts/verificar_f2.py
+# publicar: Vercel (PRD D21): vercel.json; variáveis em PRD › Sincronização da programação
 ```
 
 ## Preferências (todos os projetos)

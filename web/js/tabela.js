@@ -99,6 +99,8 @@
       var refBase = ehTotal ? (def.refTotal || 'total') : (def.refLinha ? def.refLinha(l) : null);
       if (col.tipo !== 'texto' && col.tipo !== 'data' && refBase) { // datas não são números conferíveis
         attrs = ' data-ref="' + esc(refBase + '.' + (col.ref || col.chave)) + '" data-valor="' + (ehNum(v) ? String(v) : '') + '"';
+      } else if (col.valorCru && refBase && !ehTotal) { // opt-in: texto/data com valor cru (data AAAA-MM-DD) para conferência
+        attrs = ' data-ref="' + esc(refBase + '.' + (col.ref || col.chave)) + '" data-valor="' + esc(v === null || v === undefined ? '' : String(v)) + '"';
       }
       return '<' + (ehTotal && primeira ? 'th scope="row"' : 'td') + ' class="' + cls.join(' ') + '"' + attrs + '>' + conteudo + '</' + (ehTotal && primeira ? 'th' : 'td') + '>';
     }
